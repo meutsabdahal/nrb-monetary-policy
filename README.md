@@ -25,6 +25,7 @@ measurements that agree with NRB's human translation of the same document?*
 ```
 01_build_registry   -> data/registry/corpus_registry.csv
 02_extract_text     -> EN/NE text + reports/extraction_audit.csv  (Devanagari audit)
+02b_audit_legacy_decoding -> reports/legacy_decoding_audit.csv    (decoder evidence)
 03_translate        -> MT-English via IndicTrans2 (npi_Deva -> eng_Latn)
 04_score_measures   -> LM + stance + FinBERT on BOTH English renderings
 05_align_sentences  -> MT vs NRB-English sentence pairs (multilingual embeddings)
@@ -69,8 +70,16 @@ make test       # fast, model-free correctness tests
   by design; populate from verified NRB sources. H1 depends on them; never
   guess.
 - **Read the Devanagari audit.** `reports/extraction_audit.csv` flags garbled
-  extractions. `pdfplumber` can silently mangle Devanagari; failed docs need
-  OCR (`pip install .[ocr]` + system tesseract `nep` pack).
+  extractions. Every NRB Nepali PDF in this corpus is typeset in legacy 8-bit
+  fonts (Preeti and relatives) whose glyphs sit on Latin codepoints, so a plain
+  `pdfplumber` extraction returns ASCII carrier text at Devanagari ratio 0.00.
+  `nrbnlp.legacy_fonts` decodes those runs; anything the mapping does not cover
+  is counted (`unmapped_chars`), never guessed. Documents that still fail the
+  audit need OCR (`pip install .[ocr]` + system tesseract `nep` pack).
+- **Read the decoding audit.** `make decode-audit` cross-checks the decoder
+  against Tesseract `nep` OCR of sampled pages and lists every unmapped
+  codepoint with the words it occurs in. The decoder is a hand-built mapping
+  table, so it is evidence, not assertion, exactly like the stance lexicon.
 - **Eyeball the 2015-adjacent translations yourself.** You read Nepali; one bad
   translation on a shock-period document distorts H2.
 - **The stance lexicon is a seed.** `data/stance_lexicon/hawkish_dovish.yaml`

@@ -1,4 +1,4 @@
-.PHONY: install registry extract translate score align validate all test clean
+.PHONY: install registry extract decode-audit translate score align validate all test clean
 
 # Prefer this checkout's virtualenv, then python3, then python. Override with
 # `make PYTHON=/path/to/python <target>`. Bare `python` does not exist on many
@@ -15,6 +15,11 @@ registry:
 
 extract:
 	$(PYTHON) scripts/02_extract_text.py
+
+# Evidence for the legacy-font decoder: mapping coverage plus agreement with
+# Tesseract `nep` OCR on sampled pages. Needs system tesseract + poppler.
+decode-audit:
+	$(PYTHON) scripts/02b_audit_legacy_decoding.py
 
 translate:
 	$(PYTHON) scripts/03_translate.py

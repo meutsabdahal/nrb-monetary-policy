@@ -221,3 +221,7 @@ __marimo__/
 # Nothing under here is version controlled; the pipeline regenerates
 # data/interim, data/processed and data/registry from the raw PDFs.
 data/
+
+CLAUDE.md
+notes/
+reports/*.csv
