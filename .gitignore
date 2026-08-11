@@ -216,3 +216,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# data: source PDFs, licensed lexicons, extracted text and derived tables.
+# Nothing under here is version controlled; the pipeline regenerates
+# data/interim, data/processed and data/registry from the raw PDFs.
+data/

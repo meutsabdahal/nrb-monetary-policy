@@ -1,0 +1,93 @@
+# =====================================================================
+# NRB Monetary Policy NLP: Validation Experiment configuration
+# Single source of truth for paths, model IDs, and decision thresholds.
+# Every module reads from here so nothing is hard-coded in the code.
+# =====================================================================
+
+project:
+  name: "nrb-mp-nlp-validation"
+  # This experiment validates the NMT pipeline on the POST-2019 subset
+  # (documents that exist in BOTH Devanagari and NRB-English) before
+  # committing to translating the pre-2019 corpus.
+  scope: "post-2019 bilingual validation gate"
+  random_seed: 42
+
+paths:
+  # All paths are RELATIVE TO THE PROJECT ROOT (the directory holding this
+  # config/ folder); nrbnlp.config resolves them. Absolute paths also work but
+  # make the repository non-portable; prefer relative.
+  #
+  # Raw PDFs. Keep OUT of git (see .gitignore). Organise as:
+  #   data/raw/en/<doc_id>.pdf   (NRB's unofficial English)
+  #   data/raw/ne/<doc_id>.pdf   (authoritative Devanagari)
+  # Files keeping NRB's own download names ("Monetary Policy for 19-20
+  # (76-77).pdf") are matched on their Bikram Sambat year pair instead; rename
+  # to <doc_id>.pdf if two files in a folder cover the same year.
+  raw_en: "data/raw/en"
+  raw_ne: "data/raw/ne"
+  registry_csv: "data/registry/corpus_registry.csv"
+  interim: "data/interim"          # extracted + translated text
+  processed: "data/processed"      # scored measures per document
+  reports: "reports"
+  lm_master_dict: "data/lexicons/Loughran-McDonald_MasterDictionary_1993-2025.csv"
+  stance_lexicon: "data/stance_lexicon/hawkish_dovish.yaml"
+
+models:
+  # IndicTrans2 (AI4Bharat) Indic->English. Distilled 200M runs on CPU/Colab-free.
+  # Upgrade to ai4bharat/indictrans2-indic-en-1B if you have GPU/RAM headroom.
+  translation_model: "ai4bharat/indictrans2-indic-en-dist-200M"
+  translation_src_lang: "npi_Deva"   # Nepali, Devanagari script
+  translation_tgt_lang: "eng_Latn"   # English, Latin script
+  translation_batch_size: 8
+  translation_max_tokens: 256
+
+  # FinBERT: inference only, never fine-tuned. A pre-calibrated instrument.
+  finbert_model: "ProsusAI/finbert"
+  finbert_batch_size: 16
+
+  # Multilingual sentence encoder used ONLY for sentence alignment
+  # (MT-English vs human-English via the Nepali source). CPU-friendly.
+  aligner_model: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+
+# ---------------------------------------------------------------------
+# Decision-gate thresholds. See validation.py.
+# Governing principle: translation disagreement must be SMALL relative to
+# the shock-vs-stable gap H2 aims to detect. These are practical proxies.
+# ---------------------------------------------------------------------
+thresholds:
+  # LM uncertainty proportion (primary H2 measure), document level
+  lm_uncertainty_mad_pp: 0.5        # max acceptable mean abs. diff (percentage points)
+  lm_spearman_min: 0.80             # rank preservation across the ~7 docs
+  lm_bias_pvalue_min: 0.05          # Wilcoxon p BELOW this => systematic bias (fail)
+
+  # Hawkish-dovish stance index, document level
+  stance_direction_agreement_min: 0.90   # fraction of docs with same sign
+  stance_spearman_min: 0.80
+
+  # FinBERT, document level (treat as descriptive: only ~7 points)
+  finbert_doc_pearson_min: 0.70
+
+  # FinBERT, sentence level (real statistical power)
+  finbert_sent_kappa_min: 0.60      # Cohen's kappa, hawkish/dovish/neutral labels
+  finbert_sent_label_agreement_min: 0.75
+  finbert_sent_pearson_min: 0.70
+
+  # Sentence alignment
+  alignment_similarity_min: 0.60    # cosine floor to accept an aligned pair
+
+# Extraction-quality audit (Devanagari is the fragile step)
+audit:
+  min_devanagari_char_ratio: 0.50   # below => extraction likely garbled -> OCR
+  max_replacement_char_ratio: 0.01  # U+FFFD proportion ceiling
+
+# The post-2019 validation set. Fill governor/policy_rate/direction from
+# VERIFIED NRB sources before running Module 10; do NOT guess these,
+# H1 depends on them. fiscal_year_bs is the Nepali fiscal year.
+validation_documents:
+  - {doc_id: "mp_2076_77", fiscal_year_bs: "2076/77", gregorian: "2019/20"}
+  - {doc_id: "mp_2077_78", fiscal_year_bs: "2077/78", gregorian: "2020/21"}
+  - {doc_id: "mp_2078_79", fiscal_year_bs: "2078/79", gregorian: "2021/22"}
+  - {doc_id: "mp_2079_80", fiscal_year_bs: "2079/80", gregorian: "2022/23"}
+  - {doc_id: "mp_2080_81", fiscal_year_bs: "2080/81", gregorian: "2023/24"}
+  - {doc_id: "mp_2081_82", fiscal_year_bs: "2081/82", gregorian: "2024/25"}
+  - {doc_id: "mp_2082_83", fiscal_year_bs: "2082/83", gregorian: "2025/26"}
