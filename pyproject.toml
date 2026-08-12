@@ -16,14 +16,20 @@ dependencies = [
     "pdfplumber>=0.10",
     "nltk>=3.8",
     "matplotlib>=3.7",
-    "transformers>=4.40",
+    # Upper bound is load-bearing: the IndicTrans2 checkpoint ships its own
+    # modeling/tokenizer code (trust_remote_code) written against transformers
+    # 4.x. On transformers 5 that code fails to import at all
+    # (transformers.onnx was removed, SpecialTokensMixin init changed), so
+    # stage 03 cannot run. See src/nrbnlp/translation.py.
+    "transformers>=4.44,<5",
     "torch>=2.1",
     "sentence-transformers>=2.6",
 ]
 
 [project.optional-dependencies]
-# Translation pre/post-processing for IndicTrans2
-translate = ["IndicTransToolkit"]
+# Translation pre/post-processing for IndicTrans2. sentencepiece is required
+# by the checkpoint's own tokenizer code, which transformers loads on demand.
+translate = ["IndicTransToolkit", "sentencepiece"]
 # OCR fallback for garbled Devanagari PDFs
 ocr = ["pytesseract", "pdf2image"]
 dev = ["pytest>=7.4"]
