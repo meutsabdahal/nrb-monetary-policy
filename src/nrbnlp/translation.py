@@ -121,16 +121,25 @@ class IndicTranslator:
         A sentence tokenised to `translation_max_tokens` was probably cut off,
         which silently drops source text from the measurement. The count is
         returned so a caller can report it rather than lose it.
+
+        Batches are filled in length order and the results put back in document
+        order afterwards. Padding is to the longest member of a batch, and the
+        corpus mixes 20-token prose with 250-token annex blocks, so document
+        order wastes most of the compute on padding. The processor's
+        placeholder-entity queue is FIFO, so each batch is still preprocessed
+        and postprocessed as a unit, only the grouping changes.
         """
         self._lazy_load()
         cfg = self.cfg.models
         src, tgt = cfg.translation_src_lang, cfg.translation_tgt_lang
         bs = cfg.translation_batch_size
-        out: list[str] = []
+        out: list[str] = [""] * len(sentences)
         at_cap = 0
+        order = sorted(range(len(sentences)), key=lambda i: len(sentences[i]))
 
-        for i in range(0, len(sentences), bs):
-            batch = sentences[i : i + bs]
+        for i in range(0, len(order), bs):
+            idx = order[i : i + bs]
+            batch = [sentences[j] for j in idx]
             prepped = self._processor.preprocess_batch(batch, src_lang=src, tgt_lang=tgt)
             enc = self._tokenizer(
                 prepped,
@@ -154,7 +163,8 @@ class IndicTranslator:
             decoded = self._tokenizer.batch_decode(
                 gen, skip_special_tokens=True, clean_up_tokenization_spaces=True
             )
-            out.extend(self._processor.postprocess_batch(decoded, lang=tgt))
+            for j, translated in zip(idx, self._processor.postprocess_batch(decoded, lang=tgt)):
+                out[j] = translated
         return out, at_cap
 
     def translate_document(self, nepali_text: str) -> dict:
