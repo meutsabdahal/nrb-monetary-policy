@@ -95,6 +95,78 @@ def _page_text_by_font(page, unmapped: Counter | None) -> str:
     return "\n".join(lines)
 
 
+def _in_any_bbox(obj: dict, bboxes: list[tuple]) -> bool:
+    """True if an object's centre falls inside any bbox (x0, top, x1, bottom)."""
+    cx = (obj["x0"] + obj["x1"]) / 2
+    cy = (obj["top"] + obj["bottom"]) / 2
+    return any(x0 <= cx <= x1 and top <= cy <= bottom for x0, top, x1, bottom in bboxes)
+
+
+def _page_text_with_tables(page) -> str:
+    """Extract a page, reading table cells individually instead of across rows.
+
+    The monetary-policy review tables are laid out as
+    `S.N. | policy provision | implementation status`. pdfplumber's default
+    assembly reads along the printed line, so the status cell lands spliced
+    into the middle of the policy sentence ("...not to collect any penalty or
+    Directive has been issued on 25 May 2021. additional charges..."). Emitting
+    each cell as its own line keeps the two columns from merging.
+
+    Applies to the English PDFs only. The Nepali path is font-run based and
+    assembles its own lines, so it never enters here.
+    """
+    tables = sorted(page.find_tables(), key=lambda t: t.bbox[1])
+    if not tables:
+        return page.extract_text(**_ROTATED_DIRS) or ""
+
+    # Walk the page top to bottom, alternating prose bands and table cells, so
+    # reading order survives. Emitting all prose first and all cells afterwards
+    # would reorder the page and join text that was never adjacent.
+    parts: list[str] = []
+    y = 0.0
+    for table in tables:
+        top, bottom = table.bbox[1], table.bbox[3]
+        if top > y:
+            parts.append(_band_text(page, y, top))
+        if _is_upright_region(page, table.bbox):
+            for row in table.extract():
+                for cell in row:
+                    if cell and cell.strip():
+                        parts.append(" ".join(cell.split()))
+        else:
+            # `Table.extract` ignores the rotated char/line directions, so on a
+            # sideways annex it returns the text reversed ("sutatS
+            # noitatnemelpmI"). Those pages keep the band path, which honours
+            # _ROTATED_DIRS. Only the upright review tables need cell splitting.
+            parts.append(_band_text(page, top, bottom))
+        y = max(y, bottom)
+    if y < page.height:
+        parts.append(_band_text(page, y, page.height))
+    return "\n".join(p for p in parts if p and p.strip())
+
+
+def _is_upright_region(page, bbox: tuple, min_share: float = 0.9) -> bool:
+    """True when a region's characters are predominantly upright."""
+    chars = [c for c in page.chars if _in_any_bbox(c, [bbox])]
+    if not chars:
+        return True
+    upright = sum(1 for c in chars if c.get("upright", True))
+    return upright / len(chars) >= min_share
+
+
+def _band_text(page, top: float, bottom: float) -> str:
+    """Text of a full-width horizontal band, tolerating degenerate crops."""
+    top = max(0.0, min(top, page.height))
+    bottom = max(0.0, min(bottom, page.height))
+    if bottom - top < 1.0:
+        return ""
+    try:
+        band = page.crop((0, top, page.width, bottom))
+    except ValueError:  # pragma: no cover - crop outside page bounds
+        return ""
+    return band.extract_text(**_ROTATED_DIRS) or ""
+
+
 def extract_pdf_text(pdf_path: str | Path, decode_legacy: bool = True,
                      unmapped: Counter | None = None) -> str:
     """Extract text from a PDF, page by page, preserving reading order.
@@ -112,7 +184,7 @@ def extract_pdf_text(pdf_path: str | Path, decode_legacy: bool = True,
             if legacy:
                 pages.append(_page_text_by_font(page, unmapped))
             else:
-                pages.append(page.extract_text(**_ROTATED_DIRS) or "")
+                pages.append(_page_text_with_tables(page))
     return "\n".join(pages)
 
 
