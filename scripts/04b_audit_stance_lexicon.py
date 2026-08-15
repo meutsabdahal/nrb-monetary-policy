@@ -37,7 +37,7 @@ import pandas as pd
 
 from nrbnlp.config import load_config
 from nrbnlp.registry import load_registry
-from nrbnlp.stance_index import _count_term, load_stance_lexicon
+from nrbnlp.stance_index import _count_term, load_stance_lexicon, load_stance_rules
 
 # Minimum |MT - human| hit gap before a term gets a full evidence section.
 GAP_THRESHOLD = 3
@@ -66,22 +66,58 @@ def _tokens(text):
     return re.findall(r"[a-z]+", text.lower())
 
 
-def _term_sentences(sentences, term):
-    """Indices of sentences where the term fires, using the SAME matcher as
-    stance_index so counts here cannot drift from the measured index."""
-    return [i for i, s in enumerate(sentences) if _count_term(term, s.lower()) > 0]
+def _term_sentences(sentences, term, rules):
+    """Indices of sentences where the term fires, using the SAME matcher and the
+    SAME disambiguation rules as stance_index, so audit counts cannot drift
+    from the measured index."""
+    return [i for i, s in enumerate(sentences) if _count_term(term, s.lower(), rules) > 0]
 
 
-def _candidate_wordings(examples):
-    """Content words in counterpart sentences but absent from the term's own
-    sentences. Suggestive only: observed frequency, not a proposal."""
-    counter = Counter()
+def _ngrams(toks, n):
+    return [" ".join(toks[i:i + n]) for i in range(len(toks) - n + 1)]
+
+
+def _content_ngrams(text, own_toks):
+    """Unigrams to trigrams worth proposing: content words, not already in the
+    term's own sentence. Multi-word forms matter because the register variants
+    are phrases ("mandatory cash ratio"), not single words."""
+    toks = _tokens(text)
+    out = []
+    for n in (1, 2, 3):
+        for g in _ngrams(toks, n):
+            parts = g.split()
+            if all(p in _STOP or len(p) <= 3 for p in parts):
+                continue
+            if n == 1 and (parts[0] in own_toks or len(parts[0]) <= 3):
+                continue
+            out.append(g)
+    return out
+
+
+def _candidate_wordings(examples, background):
+    """Rank candidate wordings by KEYNESS, not raw frequency.
+
+    Raw counts surface whatever is common in central-bank prose. Keyness scores
+    an n-gram by how much more often it appears in this term's counterpart
+    sentences than in counterpart sentences generally, which is what lifts
+    "mandatory cash ratio" above "financial institutions".
+    """
+    local = Counter()
     for own, other in examples:
-        own_toks = set(_tokens(own))
-        for t in _tokens(other):
-            if len(t) > 3 and t not in _STOP and t not in own_toks:
-                counter[t] += 1
-    return counter.most_common(MAX_CANDIDATES)
+        for g in set(_content_ngrams(other, set(_tokens(own)))):
+            local[g] += 1
+    n_local = max(len(examples), 1)
+    n_bg = max(sum(background.values()), 1)
+
+    scored = []
+    for g, c in local.items():
+        if c < 2 and len(g.split()) == 1:
+            continue  # a single word seen once is noise
+        p_local = c / n_local
+        p_bg = (background.get(g, 0) + 0.5) / n_bg
+        scored.append((g, c, p_local / p_bg))
+    scored.sort(key=lambda x: -x[2])
+    return [(g, c) for g, c, _ in scored[:MAX_CANDIDATES]]
 
 
 def main():
@@ -91,7 +127,9 @@ def main():
     reports = cfg.path("reports")
     reports.mkdir(parents=True, exist_ok=True)
 
-    hawkish, dovish = load_stance_lexicon(str(cfg.path("stance_lexicon")))
+    stance_path = str(cfg.path("stance_lexicon"))
+    hawkish, dovish = load_stance_lexicon(stance_path)
+    rules = load_stance_rules(stance_path)
     terms = [(t, "hawkish") for t in hawkish] + [(t, "dovish") for t in dovish]
 
     pairs_all = json.loads((processed / "aligned_pairs.json").read_text(encoding="utf-8"))
@@ -120,8 +158,8 @@ def main():
                 hu2mt[p["human_idx"]] = p["mt_idx"]
 
         for term, side in terms:
-            mt_idx = _term_sentences(mt_sents, term)
-            hu_idx = _term_sentences(hu_sents, term)
+            mt_idx = _term_sentences(mt_sents, term, rules)
+            hu_idx = _term_sentences(hu_sents, term, rules)
             hits[term]["mt"] += len(mt_idx)
             hits[term]["human"] += len(hu_idx)
             per_doc_rows.append({
@@ -206,6 +244,15 @@ def main():
         L.append("or evidence the seed list was drawn from a different register.\n\n")
         L.append(", ".join(f"`{t}`" for t in dead) + "\n\n")
 
+    # Background n-gram distribution over ALL counterpart sentences, so keyness
+    # is measured against ordinary central-bank prose rather than nothing.
+    background = Counter()
+    for t, _ in terms:
+        for key in ("mt", "human"):
+            for _own, other in examples[t][key]:
+                for g in set(_content_ngrams(other, set())):
+                    background[g] += 1
+
     L.append("## Evidence by term\n\n")
     gap_terms = [
         (t, s) for t, s in terms
@@ -224,10 +271,10 @@ def main():
         if not ex:
             L.append("No aligned counterpart sentences available for this term.\n\n")
             continue
-        cands = _candidate_wordings(ex)
+        cands = _candidate_wordings(ex, background)
         if cands:
-            L.append(f"Words frequent in the aligned {other_name} counterpart but ")
-            L.append(f"absent from the {own_name} sentence:\n\n")
+            L.append(f"Candidate {other_name} wordings, ranked by keyness against ")
+            L.append("all counterpart sentences (count in brackets):\n\n")
             L.append(", ".join(f"`{w}` ({c})" for w, c in cands) + "\n\n")
         L.append(f"Paired examples ({min(len(ex), MAX_EXAMPLES)} of {len(ex)}):\n\n")
         for own, other in ex[:MAX_EXAMPLES]:
