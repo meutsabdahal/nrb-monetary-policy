@@ -74,8 +74,13 @@ class FinBERTDoc:
     sentences: list[dict] = field(default_factory=list)
 
 
-def score_document(doc_id: str, text: str, model: FinBERT) -> FinBERTDoc:
-    sents = split_sentences_english(text)
+def score_document(
+    doc_id: str, text: str, model: FinBERT, sentences: list[str] | None = None
+) -> FinBERTDoc:
+    """Score a document. Pass `sentences` to score a pre-selected segment list
+    (Stage 04 supplies the prose-filtered segments so that FinBERT, the LM
+    lexicon and the stance index all measure exactly the same text)."""
+    sents = sentences if sentences is not None else split_sentences_english(text)
     scored = model.score_sentences(sents)
     weights = [s["n_tokens"] for s in scored]
     wsum = sum(weights) or 1

@@ -6,6 +6,13 @@ For each document, compute LM scores, stance index, and FinBERT tone on:
   * NRB's unofficial English              -> suffix _human
 Writes data/processed/measures.csv (document level) and per-document FinBERT
 sentence JSONs for the sentence-level agreement stage.
+
+All three instruments read ONE prose corpus per rendering: the document is
+segmented, statistical-annex debris is filtered out (see preprocessing
+`is_prose_segment`), and the retained segments are what LM, stance and FinBERT
+each measure. Scoring the instruments on different text would make their
+disagreements uninterpretable. Retention counts go into measures.csv so the
+exclusion is auditable rather than silent.
 """
 
 import json
@@ -15,15 +22,21 @@ import pandas as pd
 from nrbnlp.config import load_config
 from nrbnlp.finbert import FinBERT, score_document
 from nrbnlp.lm_scoring import load_lm_dictionary, score_lm, lm_to_dict
+from nrbnlp.preprocessing import filter_prose_segments, split_sentences_english
 from nrbnlp.registry import load_registry
 from nrbnlp.stance_index import load_stance_lexicon, score_stance, stance_to_dict
 
 
-def _score_side(doc_id, text, lm_dict, hawkish, dovish, finbert):
-    lm = lm_to_dict(score_lm(doc_id, text, lm_dict))
-    st = stance_to_dict(score_stance(doc_id, text, hawkish, dovish))
-    fb = score_document(doc_id, text, finbert)
-    return lm, st, fb
+def _score_side(doc_id, text, lm_dict, hawkish, dovish, finbert, seg):
+    """Segment, keep prose only, then measure everything on that same text."""
+    segments = split_sentences_english(text)
+    prose = filter_prose_segments(segments, seg.min_alpha_tokens, seg.min_alpha_char_ratio)
+    prose_text = " ".join(prose)
+
+    lm = lm_to_dict(score_lm(doc_id, prose_text, lm_dict))
+    st = stance_to_dict(score_stance(doc_id, prose_text, hawkish, dovish))
+    fb = score_document(doc_id, prose_text, finbert, sentences=prose)
+    return lm, st, fb, len(segments), len(prose)
 
 
 def main():
@@ -36,6 +49,7 @@ def main():
     lm_dict = load_lm_dictionary(str(cfg.path("lm_master_dict")))
     hawkish, dovish = load_stance_lexicon(str(cfg.path("stance_lexicon")))
     finbert = FinBERT(cfg)
+    seg = cfg.segmentation
 
     rows = []
     for _, row in reg.iterrows():
@@ -49,8 +63,10 @@ def main():
         mt_text = mt_path.read_text(encoding="utf-8")
         hu_text = hu_path.read_text(encoding="utf-8")
 
-        lm_mt, st_mt, fb_mt = _score_side(doc_id, mt_text, lm_dict, hawkish, dovish, finbert)
-        lm_hu, st_hu, fb_hu = _score_side(doc_id, hu_text, lm_dict, hawkish, dovish, finbert)
+        lm_mt, st_mt, fb_mt, seg_mt, prose_mt = _score_side(
+            doc_id, mt_text, lm_dict, hawkish, dovish, finbert, seg)
+        lm_hu, st_hu, fb_hu, seg_hu, prose_hu = _score_side(
+            doc_id, hu_text, lm_dict, hawkish, dovish, finbert, seg)
 
         # persist FinBERT sentences for the alignment/sentence stage
         with open(processed / f"{doc_id}.finbert.json", "w", encoding="utf-8") as fh:
@@ -70,8 +86,13 @@ def main():
             "stance_dir_human": st_hu["stance_direction"],
             "finbert_tone_mt": fb_mt.doc_tone,
             "finbert_tone_human": fb_hu.doc_tone,
+            # prose retention, so the annex exclusion is auditable
+            "segments_mt": seg_mt,
+            "prose_mt": prose_mt,
+            "segments_human": seg_hu,
+            "prose_human": prose_hu,
         })
-        print(f"scored {doc_id}")
+        print(f"scored {doc_id}  prose MT {prose_mt}/{seg_mt}, human {prose_hu}/{seg_hu}")
 
     df = pd.DataFrame(rows)
     out = processed / "measures.csv"
