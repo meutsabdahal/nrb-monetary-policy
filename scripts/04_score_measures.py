@@ -24,17 +24,18 @@ from nrbnlp.finbert import FinBERT, score_document
 from nrbnlp.lm_scoring import load_lm_dictionary, score_lm, lm_to_dict
 from nrbnlp.preprocessing import filter_prose_segments, split_sentences_english
 from nrbnlp.registry import load_registry
-from nrbnlp.stance_index import load_stance_lexicon, score_stance, stance_to_dict
+from nrbnlp.stance_index import (load_stance_lexicon, load_stance_rules, score_stance,
+                                 stance_to_dict)
 
 
-def _score_side(doc_id, text, lm_dict, hawkish, dovish, finbert, seg):
+def _score_side(doc_id, text, lm_dict, hawkish, dovish, finbert, seg, rules):
     """Segment, keep prose only, then measure everything on that same text."""
     segments = split_sentences_english(text)
     prose = filter_prose_segments(segments, seg.min_alpha_tokens, seg.min_alpha_char_ratio)
     prose_text = " ".join(prose)
 
     lm = lm_to_dict(score_lm(doc_id, prose_text, lm_dict))
-    st = stance_to_dict(score_stance(doc_id, prose_text, hawkish, dovish))
+    st = stance_to_dict(score_stance(doc_id, prose_text, hawkish, dovish, rules))
     fb = score_document(doc_id, prose_text, finbert, sentences=prose)
     return lm, st, fb, len(segments), len(prose)
 
@@ -47,7 +48,9 @@ def main():
     processed.mkdir(parents=True, exist_ok=True)
 
     lm_dict = load_lm_dictionary(str(cfg.path("lm_master_dict")))
-    hawkish, dovish = load_stance_lexicon(str(cfg.path("stance_lexicon")))
+    stance_path = str(cfg.path("stance_lexicon"))
+    hawkish, dovish = load_stance_lexicon(stance_path)
+    rules = load_stance_rules(stance_path)
     finbert = FinBERT(cfg)
     seg = cfg.segmentation
 
@@ -64,9 +67,9 @@ def main():
         hu_text = hu_path.read_text(encoding="utf-8")
 
         lm_mt, st_mt, fb_mt, seg_mt, prose_mt = _score_side(
-            doc_id, mt_text, lm_dict, hawkish, dovish, finbert, seg)
+            doc_id, mt_text, lm_dict, hawkish, dovish, finbert, seg, rules)
         lm_hu, st_hu, fb_hu, seg_hu, prose_hu = _score_side(
-            doc_id, hu_text, lm_dict, hawkish, dovish, finbert, seg)
+            doc_id, hu_text, lm_dict, hawkish, dovish, finbert, seg, rules)
 
         # persist FinBERT sentences for the alignment/sentence stage
         with open(processed / f"{doc_id}.finbert.json", "w", encoding="utf-8") as fh:
