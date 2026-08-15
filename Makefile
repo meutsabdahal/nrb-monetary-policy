@@ -1,4 +1,4 @@
-.PHONY: install registry extract decode-audit translate score align validate all test clean
+.PHONY: install registry extract decode-audit translate score stance-audit align validate all test clean
 
 # Prefer this checkout's virtualenv, then python3, then python. Override with
 # `make PYTHON=/path/to/python <target>`. Bare `python` does not exist on many
@@ -29,6 +29,11 @@ score:
 
 align:
 	$(PYTHON) scripts/05_align_sentences.py
+
+# Evidence for revising the stance lexicon: per-term MT vs NRB-English hit
+# counts plus the aligned counterpart sentences. Needs stages 04 and 05.
+stance-audit:
+	$(PYTHON) scripts/04b_audit_stance_lexicon.py
 
 validate:
 	$(PYTHON) scripts/06_validate.py
