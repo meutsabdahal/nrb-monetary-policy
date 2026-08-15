@@ -106,6 +106,48 @@ def test_stance_index_direction():
     assert s.net_stance == 1.0 and s.stance_direction == "hawkish"
 
 
+def _rules(**kw):
+    from nrbnlp.stance_index import StanceRules
+    kw.setdefault("anchors", ["inflation", "policy rate", "liquidity"])
+    kw.setdefault("require_anchor", set())
+    kw.setdefault("blocked", {})
+    return StanceRules(**kw)
+
+
+def test_anchor_rule_keeps_monetary_sense():
+    r = _rules(require_anchor={"contain"})
+    s = score_stance("d", "Monetary management will contain inflation within 6.5 percent.",
+                     ["contain"], [], r)
+    assert s.hawkish_hits == 1
+
+
+def test_anchor_rule_drops_non_monetary_sense():
+    # "contain the spread of COVID19" is not a tightening signal
+    r = _rules(require_anchor={"contain"})
+    s = score_stance("d", "Measures adopted worldwide to contain the spread of COVID19.",
+                     ["contain"], [], r)
+    assert s.hawkish_hits == 0
+
+
+def test_blocked_collocation_drops_loan_recovery():
+    r = _rules(blocked={"recovery": ["loan recovery", "recovery of loan"]})
+    s = score_stance("d", "Notices related to loan recovery during the lockdown.",
+                     [], ["recovery"], r)
+    assert s.dovish_hits == 0
+
+
+def test_blocked_collocation_keeps_economic_recovery():
+    r = _rules(blocked={"recovery": ["loan recovery", "recovery of loan"]})
+    s = score_stance("d", "Policy will support the economic recovery.", [], ["recovery"], r)
+    assert s.dovish_hits == 1
+
+
+def test_rules_are_optional():
+    # Without rules the v0 behaviour is unchanged.
+    s = score_stance("d", "Measures to contain the spread of COVID19.", ["contain"], [])
+    assert s.hawkish_hits == 1
+
+
 def test_stance_whole_word_boundary():
     # 'cut' must not fire inside 'circuit'
     s = score_stance("d", "the circuit stayed open", ["hike"], ["cut"])
