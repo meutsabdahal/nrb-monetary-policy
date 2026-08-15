@@ -67,13 +67,28 @@ thresholds:
   # FinBERT, document level (treat as descriptive: only ~7 points)
   finbert_doc_pearson_min: 0.70
 
-  # FinBERT, sentence level (real statistical power)
-  finbert_sent_kappa_min: 0.60      # Cohen's kappa, hawkish/dovish/neutral labels
+  # FinBERT, sentence level (real statistical power).
+  # NOTE: FinBERT emits positive/negative/neutral, NOT hawkish/dovish/neutral.
+  # Stance direction is the separate lexicon instrument (stance_index.py).
+  finbert_sent_kappa_min: 0.60      # Cohen's kappa on positive/negative/neutral
   finbert_sent_label_agreement_min: 0.75
   finbert_sent_pearson_min: 0.70
 
   # Sentence alignment
   alignment_similarity_min: 0.60    # cosine floor to accept an aligned pair
+
+# ---------------------------------------------------------------------
+# Prose selection: separating policy prose from statistical-annex debris.
+# NRB statements carry large numeric annexes. Sentence splitting turns one
+# annex row into many one-token segments, which does not read as policy
+# communication, is not what the constructs are defined over, and depresses
+# the sentence alignment rate. A segment is kept only if it clears BOTH bars.
+# Content-blind by design: it asks how much running text a segment carries,
+# never what that text says, so it cannot bias stance or uncertainty.
+# ---------------------------------------------------------------------
+segmentation:
+  min_alpha_tokens: 4        # minimum alphabetic word tokens in a segment
+  min_alpha_char_ratio: 0.5  # alphabetic share of non-whitespace characters
 
 # Extraction-quality audit (Devanagari is the fragile step)
 audit:

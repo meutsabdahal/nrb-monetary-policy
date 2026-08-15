@@ -6,8 +6,9 @@ agreement metrics, decision logic) without loading any transformer.
 import numpy as np
 
 from nrbnlp.lm_scoring import score_lm
-from nrbnlp.preprocessing import (clean_text, split_sentences_english,
-                                  split_sentences_nepali, tokenize_words)
+from nrbnlp.preprocessing import (clean_text, filter_prose_segments,
+                                  split_sentences_english, split_sentences_nepali,
+                                  tokenize_words)
 from nrbnlp.stance_index import score_stance
 from nrbnlp.validation import (direction_agreement, paired_measure_agreement,
                                sentence_label_agreement)
@@ -30,6 +31,57 @@ def test_nepali_sentence_split_on_danda():
 def test_english_sentence_split():
     sents = split_sentences_english("Rates held. Inflation eased. Growth returned.")
     assert len(sents) == 3
+
+
+def test_rupee_abbreviation_does_not_split_sentence():
+    # The real failure: punkt broke after "Rs." and stranded the figure, so
+    # "...increased to Rs." and "1435.14 billion a year ago." scored separately.
+    text = "Market capitalization increased to Rs. 1435.14 billion a year ago."
+    sents = split_sentences_english(text)
+    assert len(sents) == 1
+    assert "Rs. 1435.14 billion" in sents[0]
+
+
+def test_paragraph_marker_is_not_a_sentence():
+    # NRB numbers its policy paragraphs; the bare marker is structure, not prose.
+    text = "Growth returned.\n21. Stock market remained stable in the review year."
+    sents = split_sentences_english(text)
+    assert not any(s.strip() == "21." for s in sents)
+    assert any("Stock market remained stable" in s for s in sents)
+
+
+def test_paragraph_marker_does_not_eat_decimals():
+    # A decimal figure at line start must survive: 4 digits, and no space
+    # after the point, so the marker pattern cannot match it.
+    sents = split_sentences_english("Reserves rose.\n1435.14 billion was recorded.")
+    assert any("1435.14" in s for s in sents)
+
+
+def test_prose_filter_drops_annex_debris():
+    debris = ["0.", "4.0.", "The Rs.", "87 crores.", "12. 85, 995.0"]
+    assert filter_prose_segments(debris) == []
+
+
+def test_prose_filter_keeps_policy_sentences():
+    keep = [
+        "Inflation remained within the target range during the review period.",
+        "The policy rate was reduced to 5.0 percent in mid-July 2020.",
+    ]
+    assert filter_prose_segments(keep) == keep
+
+
+def test_prose_filter_is_content_blind():
+    # Hawkish and dovish sentences of equal shape must fare identically, or the
+    # filter would bias the stance index it feeds.
+    hawk = "The Bank will tighten policy to contain inflationary pressure ahead."
+    dove = "The Bank will ease policy to support credit expansion and recovery."
+    assert filter_prose_segments([hawk, dove]) == [hawk, dove]
+
+
+def test_prose_filter_rejects_digit_heavy_row():
+    # Clears the token bar (5 alphabetic tokens) but is overwhelmingly digits.
+    row = "Total deposit credit ratio 1234.5 2345.6 3456.7 4567.8 5678.9 6789.0"
+    assert filter_prose_segments([row]) == []
 
 
 def test_lm_uncertainty_proportion():
