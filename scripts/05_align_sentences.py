@@ -33,13 +33,18 @@ def main():
 
         result = aligner.align(mt_sents, hu_sents)
 
-        mt_by_text = {s["sentence"]: s for s in fb["mt"]}
-        hu_by_text = {s["sentence"]: s for s in fb["human"]}
+        # Index-based, not text-keyed: repeated segments are common in these
+        # documents, and keying a lookup on sentence text silently collapses
+        # every duplicate onto one entry.
         paired = []
         for p in result.pairs:
-            m = mt_by_text.get(p.mt_sentence, {})
-            h = hu_by_text.get(p.human_sentence, {})
+            m = fb["mt"][p.mt_idx]
+            h = fb["human"][p.human_idx]
             paired.append({
+                # indices make a pair traceable back to the sentences that
+                # produced it, which downstream audits need and metrics alone
+                # cannot recover
+                "mt_idx": p.mt_idx, "human_idx": p.human_idx,
                 "similarity": p.similarity,
                 "mt_label": m.get("label"), "human_label": h.get("label"),
                 "mt_tone": m.get("tone"), "human_tone": h.get("tone"),
