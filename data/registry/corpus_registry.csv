@@ -1,0 +1,8 @@
+doc_id,fiscal_year_bs,gregorian,pdf_path_en,pdf_path_ne,en_available,ne_available,governor,policy_rate,rate_direction,notes
+mp_2076_77,2076/77,2019/20,data/raw/en/Monetary Policy for 19-20 (76-77).pdf,data/raw/ne/Monetary Policy for 19-20 (76-77).pdf,True,True,Dr. Chiranjibi Nepal,4.5,cut,
+mp_2077_78,2077/78,2020/21,data/raw/en/Monetary Policy for 20-21 (77-78).pdf,data/raw/ne/Monetary Policy for 20-21 (77-78).pdf,True,True,Mr. Maha Prasad Adhikari,3.0,cut,
+mp_2078_79,2078/79,2021/22,data/raw/en/Monetary Policy for 21-22 (78-79).pdf,data/raw/ne/Monetary Policy for 21-22 (78-79).pdf,True,True,Mr. Maha Prasad Adhikari,3.5,hike,
+mp_2079_80,2079/80,2022/23,data/raw/en/Monetary Policy for 22-23 (79-80).pdf,data/raw/ne/Monetary Policy for 22-23 (79-80).pdf,True,True,Mr. Maha Prasad Adhikari,7.0,hike,
+mp_2080_81,2080/81,2023/24,data/raw/en/Monetary Policy for 23-24 (80-81).pdf,data/raw/ne/Monetary Policy for 23-24 (80-81).pdf,True,True,Mr. Maha Prasad Adhikari,6.5,cut,
+mp_2081_82,2081/82,2024/25,data/raw/en/Monetary Policy for 24-25 (81-82).pdf,data/raw/ne/Monetary Policy for 24-25 (81-82).pdf,True,True,Mr. Maha Prasad Adhikari,5,cut,
+mp_2082_83,2082/83,2025/26,data/raw/en/Monetary Policy for 25-26 (82-83).pdf,data/raw/ne/Monetary Policy for 25-26 (82-83).pdf,True,True,Prof. Dr. Biswo Nath Poudel,4.5,cut,

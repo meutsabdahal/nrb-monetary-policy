@@ -1,0 +1,111 @@
+# =====================================================================
+# Hawkish-Dovish domain lexicon: SEED LIST (v0).
+# This is a STARTING POINT, not the final instrument. Before it feeds any
+# reported result you must (a) validate it against NRB's own glossary and
+# (b) cross-check against Apel & Blix Grimaldi (2012). Log every add/remove
+# with a rationale; this list is your softest validity link and the place a
+# reviewer will push hardest, so the audit trail is part of the contribution.
+#
+# Scoring convention (see stance_index.py):
+#   net_stance = (hawkish_hits - dovish_hits) / (hawkish_hits + dovish_hits)
+#   range [-1, 1]; positive = hawkish (tightening), negative = dovish (easing).
+# Multi-word terms are matched as phrases; single words as whole tokens.
+# =====================================================================
+
+# =====================================================================
+# Disambiguation rules (v0.1, PROVISIONAL, added 2026-08-15).
+# Several v0 terms fire in non-monetary senses and count as stance signal
+# when they should not. Evidence: reports/stance_lexicon_evidence.md and
+# notes/experiments/2026-08-15_stance-lexicon-register-audit.md.
+#
+# These rules are MECHANISM, not a validated instrument. The term lists below
+# still need checking against NRB's glossary and Apel & Blix Grimaldi (2012),
+# and so does every entry added here. Only terms with OBSERVED non-monetary
+# firing in this corpus are listed; do not add more on suspicion.
+#
+#   require_anchor        term counts only if a monetary anchor occurs within
+#                         anchor_window_tokens either side of it
+#   blocked_collocations  term never counts inside these fixed phrases
+# =====================================================================
+
+anchor_window_tokens: 8
+
+anchors:              # monetary-policy context markers
+  - inflation
+  - price
+  - prices
+  - policy rate
+  - interest rate
+  - bank rate
+  - deposit rate
+  - lending rate
+  - monetary
+  - liquidity
+  - money supply
+  - cash reserve ratio
+  - repo
+
+require_anchor:
+  # "measures adopted worldwide to contain the spread of COVID19" and
+  # "a policy provision will be made to contain fees relating to e-payment"
+  # are not tightening signals. 6 of 15 occurrences were non-monetary.
+  - contain
+  # "reduce risk", "reduce the amount and extend the repayment period"
+  - reduce
+
+blocked_collocations:
+  # loan recovery is debt collection, not economic recovery. Note also that MT
+  # renders the cash reserve ratio as "Compulsory Cash Recovery (CRR)", which
+  # fired this DOVISH term for what is actually a hawkish instrument.
+  recovery:
+    - loan recovery
+    - recovery of loan
+    - cash recovery
+
+hawkish:   # signals tightening / inflation control / restraint
+  - tighten
+  - tightening
+  - hike
+  - raise
+  - restrictive
+  - contractionary
+  - overheating
+  - inflationary
+  - inflation pressure
+  - price stability
+  - curb
+  - rein in
+  - withdraw
+  - absorb liquidity
+  - mop up
+  - cash reserve ratio
+  - policy rate increase
+  - dampen
+  - contain
+  - prudent
+  - vigilant
+  - discipline
+
+dovish:    # signals easing / accommodation / support for growth
+  - ease
+  - easing
+  - accommodative
+  - expansionary
+  - stimulus
+  - stimulate
+  - cut
+  - lower
+  - reduce
+  - support growth
+  - boost
+  - liquidity injection
+  - inject liquidity
+  - refinancing
+  - concessional
+  - relief
+  - flexible
+  - relax
+  - spur
+  - revive
+  - recovery
+  - credit expansion
