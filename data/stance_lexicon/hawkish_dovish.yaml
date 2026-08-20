@@ -1,4 +1,39 @@
 # =====================================================================
+# SELECTION PROTOCOL (frozen 2026-08-15, before the blind re-derivation).
+#
+# v0.2 was assembled after seeing a per-document listing of CRR direction
+# contexts, which showed which documents contained increases. Inclusion was
+# decided on semantics, but blindness to the document distribution was not
+# maintained, so the term list carries an open circularity question. This
+# protocol is written down BEFORE re-deriving so it cannot be adjusted to suit
+# the outcome.
+#
+# Development set : mp_2076_77 .. mp_2081_82  (six documents)
+# Held out        : mp_2082_83                (scored once, after freezing)
+# Rate data       : NOT consulted at any point during derivation.
+#
+#   R1  Occurrence. A term must appear at least twice in the DEVELOPMENT
+#       corpus, pooled across both renderings. Frequency is counted on text
+#       only; per-document distribution is not inspected.
+#   R2  Denotation. The term must denote a monetary policy stance, or name a
+#       policy instrument. Judged on the word, never on where it occurs.
+#   R3  Monotonicity. An instrument is admissible only if "an increase in this
+#       instrument tightens policy" holds. Instruments whose mapping inverts
+#       (ceilings, loan-to-value caps: raising them EASES) are excluded, not
+#       counted backwards.
+#   R4  Direction required. Admissible instruments count only with a direction
+#       word nearby, never on the instrument name alone.
+#   R5  Inherent direction. A non-instrument term is admitted unconstrained
+#       only if the word itself carries the direction. Otherwise it must be
+#       anchor-constrained, or excluded.
+#   R6  Sense purity. A term firing predominantly in non-monetary senses in the
+#       development corpus is anchor-constrained or excluded.
+#
+# Any term failing R1 on the development set is removed, EVEN IF it fires in
+# the held-out document. That is the point of the split.
+# =====================================================================
+
+# =====================================================================
 # Hawkish-Dovish domain lexicon: SEED LIST (v0).
 # This is a STARTING POINT, not the final instrument. Before it feeds any
 # reported result you must (a) validate it against NRB's own glossary and
@@ -42,7 +77,6 @@ anchors:              # monetary-policy context markers
   - monetary
   - liquidity
   - money supply
-  - cash reserve ratio
   - repo
 
 require_anchor:
@@ -62,50 +96,143 @@ blocked_collocations:
     - recovery of loan
     - cash recovery
 
+# =====================================================================
+# Two-way policy instruments (v0.2, PROVISIONAL, added 2026-08-15).
+#
+# An instrument NAME carries no stance: NRB cut the cash reserve ratio from 4
+# to 3 percent in 2020/21 and raised it in 2022/23. v0 listed "cash reserve
+# ratio" as flatly hawkish, so of its 14 firings 2 were genuine tightening, 3
+# were easing counted backwards, and 9 were "kept unchanged" or glossary rows
+# carrying no stance at all.
+#
+# These terms therefore count ONLY with a direction word nearby: hawkish with
+# a tightening direction, dovish with an easing one, and NOT AT ALL when the
+# instrument is unchanged or the context is ambiguous. The direction word is
+# consumed so it cannot also fire as a plain lexicon term.
+#
+# Only instruments where "increase == tightening" are listed. Ceilings and
+# loan-to-value limits inverted that mapping (raising an LTV cap is EASING),
+# so they are deliberately excluded rather than counted backwards.
+# =====================================================================
+
+instrument_window_tokens: 12
+
+two_way_instruments:
+  - policy rate
+  - bank rate
+  - cash reserve          # subsumes "cash reserve ratio"
+  - mandatory cash        # IndicTrans2 register variant of CRR
+  - compulsory cash       # IndicTrans2 register variant of CRR
+  - statutory liquidity
+  - risk weight
+  - provisioning
+  - countercyclical
+
+tightening_directions:
+  - increase
+  - increased
+  - increasing
+  - raised
+  - raising
+  - higher
+  - upward
+  - tightened
+
+easing_directions:
+  - reduce
+  - reduced
+  - reducing
+  - lower
+  - lowered
+  - waived
+  - decrease
+  - decreased
+  - relaxed
+  - discount
+  - discounted
+  - downward
+
 hawkish:   # signals tightening / inflation control / restraint
-  - tighten
   - tightening
-  - hike
-  - raise
-  - restrictive
-  - contractionary
-  - overheating
   - inflationary
-  - inflation pressure
   - price stability
-  - curb
-  - rein in
-  - withdraw
-  - absorb liquidity
-  - mop up
-  - cash reserve ratio
-  - policy rate increase
-  - dampen
   - contain
   - prudent
-  - vigilant
-  - discipline
+  # v0.2 additions. Inherently directional, so no anchor needed.
+  # "tightened" did not match "tighten" under whole-word matching.
+  - tightened
+  - restricted
+  - strict        # IndicTrans2 writes "strict monetary policy" for "tighter"
+  - cautious
 
 dovish:    # signals easing / accommodation / support for growth
   - ease
   - easing
   - accommodative
-  - expansionary
-  - stimulus
   - stimulate
-  - cut
   - lower
   - reduce
-  - support growth
   - boost
   - liquidity injection
-  - inject liquidity
   - refinancing
   - concessional
   - relief
   - flexible
-  - relax
-  - spur
   - revive
   - recovery
   - credit expansion
+
+# =====================================================================
+# WITHHELD BY R1 (dev-6 pooled frequency < 2), recorded not deleted.
+#
+# These are NOT loaded. They are kept because R1 is a frequency rule measured
+# on a 2019-2025 corpus in a mostly-easing cycle, and absence here is not
+# evidence a term is wrong for 2010-2018. Reinstate by re-running the protocol
+# when the corpus extends, do not reinstate by hand.
+#
+# `restrictive` is the cautionary case: 0 occurrences in the six development
+# documents, 3 in the held-out mp_2082_83. Deriving on all seven would have
+# admitted it on held-out evidence alone.
+# =====================================================================
+withheld_by_r1:
+  hawkish:
+    - absorb liquidity
+    - caution
+    - contractionary
+    - curb
+    - dampen
+    - discipline
+    - hike
+    - inflation pressure
+    - mop up
+    - overheating
+    - raise
+    - rein in
+    - restrict
+    - restrictive
+    - stringent
+    - tighten
+    - vigilant
+    - withdraw
+  dovish:
+    - cut
+    - expansionary
+    - inject liquidity
+    - relax
+    - spur
+    - stimulus
+    - support growth
+  tightening_directions:
+    - hike
+    - hiked
+    - raise
+    - restore
+    - restored
+    - revert
+    - reverted
+    - tighten
+  easing_directions:
+    - cut
+    - relax
+    - waive
+    - waiver
