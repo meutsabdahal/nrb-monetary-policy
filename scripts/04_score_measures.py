@@ -83,6 +83,15 @@ def main():
             "uncertainty_human": lm_hu["uncertainty"],
             "modal_conf_mt": lm_mt["modal_confidence"],
             "modal_conf_human": lm_hu["modal_confidence"],
+            # Intensities are reported ALONGSIDE the net ratio: the ratio is
+            # confounded by how much programme description a document carries,
+            # so the two sides are also given separately per 100 prose segments.
+            "hawk_per100_mt": st_mt["hawkish_hits"] / max(prose_mt, 1) * 100,
+            "dov_per100_mt": st_mt["dovish_hits"] / max(prose_mt, 1) * 100,
+            "hawk_per100_human": st_hu["hawkish_hits"] / max(prose_hu, 1) * 100,
+            "dov_per100_human": st_hu["dovish_hits"] / max(prose_hu, 1) * 100,
+            "instr_hawk_human": st_hu["instrument_hawkish"],
+            "instr_dov_human": st_hu["instrument_dovish"],
             "net_stance_mt": st_mt["net_stance"],
             "net_stance_human": st_hu["net_stance"],
             "stance_dir_mt": st_mt["stance_direction"],
