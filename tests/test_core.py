@@ -168,3 +168,42 @@ def test_sentence_label_agreement_kappa():
     r = sentence_label_agreement(["positive", "negative", "neutral"],
                                  ["positive", "negative", "neutral"])
     assert r["label_agreement"] == 1.0 and abs(r["cohen_kappa"] - 1.0) < 1e-9
+
+
+def _instr_rules():
+    from nrbnlp.stance_index import StanceRules
+    return StanceRules(
+        anchors=[], require_anchor=set(), blocked={},
+        two_way=["cash reserve", "policy rate"],
+        tightening=["increase", "increased", "raised"],
+        easing=["reduce", "reduced", "decreased", "waived"],
+    )
+
+
+def test_instrument_counts_hawkish_when_raised():
+    # Real sentence, mp_2079_80.
+    s = score_stance("d", "The cash reserve ratio to be maintained by the BFIs will be "
+                          "increased by 1 percentage point to 4 percent.",
+                     [], [], _instr_rules())
+    assert (s.hawkish_hits, s.dovish_hits) == (1, 0)
+
+
+def test_instrument_counts_dovish_when_cut():
+    # Real sentence, mp_2077_78. v0 counted this HAWKISH.
+    s = score_stance("d", "Cash Reserve Ratio (CRR) decreased from 4 percent to 3 percent.",
+                     [], [], _instr_rules())
+    assert (s.hawkish_hits, s.dovish_hits) == (0, 1)
+
+
+def test_instrument_ignored_when_unchanged():
+    # Real sentence, mp_2080_81. Carries no stance either way.
+    s = score_stance("d", "Cash Reserve Ratio (CRR) and the Statutory Liquidity Ratio "
+                          "(SLR) have been kept unchanged.", [], [], _instr_rules())
+    assert (s.hawkish_hits, s.dovish_hits) == (0, 0)
+
+
+def test_direction_word_not_double_counted():
+    # "reduced" must score once via the instrument, not again as a plain term.
+    r = _instr_rules()
+    s = score_stance("d", "The policy rate was reduced to 5 percent.", [], ["reduced"], r)
+    assert s.dovish_hits == 1
