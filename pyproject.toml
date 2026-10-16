@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nrbnlp"
+version = "0.1.0"
+description = "NLP measures of Nepal Rastra Bank monetary policy statements (MSc thesis)."
+authors = [{ name = "Utsab Dahal" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+core = [
+    "pandas",
+    "numpy",
+    "scipy",
+    "pyyaml",
+    "pdfplumber",
+    "matplotlib",
+    "scikit-learn",
+]
+models = [
+    "torch",
+    "transformers",
+    "sentence-transformers",
+]
+mt = [
+    "IndicTransToolkit",
+    # IndicTransToolkit 1.1.1 imports transformers.tokenization_utils, removed in transformers 5.
+    "transformers<5",
+]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.uv]
+default-groups = "all"
+
+# CPU-only torch wheels. Without this, Linux installs pull the CUDA build.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP"]

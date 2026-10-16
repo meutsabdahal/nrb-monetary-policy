@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tooling
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# Logs
+*.log
+
+# Source documents stay local. Only the .gitkeep files are tracked, so that
+# data/raw/en/ and data/raw/ne/ exist in a fresh clone.
+data/raw/**
+!data/raw/**/
+!data/raw/**/.gitkeep
+
+# Pipeline outputs, regenerated from data/raw/.
+data/interim/
+data/processed/
+
+# Loughran-McDonald Master Dictionary: licensed, download it separately.
+Loughran-McDonald_MasterDictionary*.csv
+
+# data/stance_lexicon/, data/registry/ and data/baselines/ are tracked.
+
+AGENTS.md
