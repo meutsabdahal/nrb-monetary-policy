@@ -33,3 +33,4 @@ Loughran-McDonald_MasterDictionary*.csv
 # data/stance_lexicon/, data/registry/ and data/baselines/ are tracked.
 
 AGENTS.md
+notes/
