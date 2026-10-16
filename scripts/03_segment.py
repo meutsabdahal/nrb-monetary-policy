@@ -52,6 +52,9 @@ def main() -> int:
             settings["protected_abbreviations"],
             settings["min_prose_words"],
             settings["status_phrases"],
+            rotated_pages=rotated if settings["debris_on_rotated_pages"] else (),
+            header_footer_lines=settings["header_footer_lines"],
+            min_running_pages=settings["min_running_pages"],
         )
 
         frame = pd.DataFrame(
@@ -81,6 +84,8 @@ def main() -> int:
             ),
             "suspected_splice_seg_ids": [i for i, _ in splices],
             "prose_spanning_page_break": sum(s.page_end > s.page_start for s in prose),
+            "header_footer_segments": sum(s.header_footer for s in segments),
+            "debris_from_rotated_pages": sum(s.rotated for s in segments),
         }
         report_path = interim / settings["report_name"].format(doc_id=doc_id)
         report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

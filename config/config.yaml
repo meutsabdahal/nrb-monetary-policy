@@ -51,6 +51,15 @@ segmentation:
   # A segment is prose when it has at least this many alphabetic words, else debris.
   # Debris is kept in the output but never scored.
   min_prose_words: 5
+  # Segments from rotated (sideways) pages are debris: plain extraction joins their
+  # table rows into long lines that are not sentences.
+  debris_on_rotated_pages: true
+  # Running headers and footers: a line among the first or last header_footer_lines
+  # non-blank lines of a page that recurs (digits ignored) on at least
+  # min_running_pages pages of the document. Lifted out as its own debris segment,
+  # so a sentence that crosses the page break joins up.
+  header_footer_lines: 2
+  min_running_pages: 3
   # Table status phrases. One of these, capitalised as a cell would be and following
   # other text in a segment, marks a suspected splice. Counted only, never edited.
   status_phrases:

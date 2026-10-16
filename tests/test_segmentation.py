@@ -5,7 +5,13 @@ from pathlib import Path
 import pytest
 
 from nrbnlp.config import load_config
-from nrbnlp.segmentation import alphabetic_words, segment_text, split_sentences, suspected_splice
+from nrbnlp.segmentation import (
+    alphabetic_words,
+    running_lines,
+    segment_text,
+    split_sentences,
+    suspected_splice,
+)
 
 SETTINGS = load_config(Path(__file__).resolve().parents[1] / "config" / "config.yaml").values[
     "segmentation"
@@ -194,3 +200,119 @@ def test_splice_is_flagged_but_text_kept() -> None:
     (segment,) = segments(text)
     assert segment.suspected_splice
     assert segment.text == text.strip()
+
+
+# List markers start a segment
+
+
+def test_list_marker_starts_the_next_item() -> None:
+    text = "a. The repayment period will be extended b. The interest rate will be cut."
+    assert split_sentences(text, ABBREVIATIONS) == [
+        "a. The repayment period will be extended",
+        "b. The interest rate will be cut.",
+    ]
+
+
+def test_list_marker_after_a_full_stop() -> None:
+    text = "a. The repayment period will be extended. b. The interest rate will be cut."
+    assert split_sentences(text, ABBREVIATIONS) == [
+        "a. The repayment period will be extended.",
+        "b. The interest rate will be cut.",
+    ]
+
+
+def test_roman_list_marker_starts_the_next_item() -> None:
+    assert split_sentences("i. Raise the rate ii. Cut the ratio.", ABBREVIATIONS) == [
+        "i. Raise the rate",
+        "ii. Cut the ratio.",
+    ]
+
+
+# Running headers and footers
+
+
+def test_running_lines_ignore_digits_and_need_enough_pages() -> None:
+    pages = [
+        ["9 Nepal Rastra Bank", "body one", "middle", "9"],
+        ["10 Nepal Rastra Bank", "body two", "middle", "10"],
+        ["11 Nepal Rastra Bank", "body three", "middle", "11"],
+        ["Only twice", "x"],
+        ["Only twice", "y"],
+    ]
+    found = running_lines(pages, depth=1, min_pages=3)
+    assert found == {"# Nepal Rastra Bank", "#"}
+
+
+def test_running_lines_only_look_at_page_edges() -> None:
+    pages = [["top", "repeated", "repeated", "repeated", "bottom"]] * 3
+    assert "repeated" not in running_lines(pages, depth=1, min_pages=3)
+
+
+def test_running_header_is_lifted_out_of_a_sentence() -> None:
+    text = (
+        "Inflation was contained last year by the bank.\nThe policy rate will\n\f"
+        "9 Nepal Rastra Bank\nbe raised by the bank this year.\n\f"
+        "10 Nepal Rastra Bank\nGrowth is expected to pick up soon.\n\f"
+        "11 Nepal Rastra Bank\nCredit to the private sector will grow.\n\f"
+    )
+    result = segment_text(
+        text, ABBREVIATIONS, 5, PHRASES, header_footer_lines=2, min_running_pages=3
+    )
+    texts = [s.text for s in result]
+    assert "The policy rate will be raised by the bank this year." in texts
+    headers = [s for s in result if s.header_footer]
+    assert [s.text for s in headers] == [
+        "9 Nepal Rastra Bank",
+        "10 Nepal Rastra Bank",
+        "11 Nepal Rastra Bank",
+    ]
+    assert not any(s.is_prose for s in headers)
+    # Reading order: the header follows the sentence it interrupted.
+    assert (
+        texts.index("9 Nepal Rastra Bank")
+        == texts.index("The policy rate will be raised by the bank this year.") + 1
+    )
+
+
+def test_paragraph_number_at_page_top_is_not_a_running_header() -> None:
+    bodies = {
+        11: "Banks will lend more to small farmers.",
+        12: "The cash reserve ratio stays unchanged.",
+        13: "Inflation is projected to ease gradually.",
+    }
+    text = "".join(f"9 Nepal Rastra Bank\n{n}.\n{body}\n\f" for n, body in bodies.items())
+    result = segment_text(
+        text, ABBREVIATIONS, 5, PHRASES, header_footer_lines=2, min_running_pages=3
+    )
+    assert [(s.para_id, s.text) for s in result if s.is_prose] == list(bodies.items())
+    assert [s.text for s in result if s.header_footer] == ["9 Nepal Rastra Bank"] * 3
+
+
+def test_long_running_header_is_still_debris() -> None:
+    bodies = ["The economy grew steadily over the year.", "Exports rose", "Imports fell"]
+    text = "".join(f"Monetary Policy for Fiscal Year 2014/15\n{body}\n\f" for body in bodies)
+    result = segment_text(
+        text, ABBREVIATIONS, 5, PHRASES, header_footer_lines=1, min_running_pages=3
+    )
+    assert [(s.text, s.header_footer, s.is_prose) for s in result][:2] == [
+        ("Monetary Policy for Fiscal Year 2014/15", True, False),
+        ("The economy grew steadily over the year.", False, True),
+    ]
+
+
+# Rotated pages
+
+
+def test_segments_from_rotated_pages_are_debris() -> None:
+    text = (
+        "The policy rate was raised to curb inflation.\n\f"
+        "Objectives Programs Implementation Status of the stabilization fund program\n\f"
+    )
+    result = segment_text(text, ABBREVIATIONS, 5, PHRASES, rotated_pages={2})
+    assert [(s.is_prose, s.rotated) for s in result] == [(True, False), (False, True)]
+
+
+def test_sentence_running_onto_a_rotated_page_is_debris() -> None:
+    text = "The policy rate will\n\fbe raised by the bank this year.\n\f"
+    (segment,) = segment_text(text, ABBREVIATIONS, 5, PHRASES, rotated_pages={2})
+    assert segment.rotated and not segment.is_prose
