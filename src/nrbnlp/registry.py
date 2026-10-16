@@ -29,6 +29,7 @@ COLUMNS = (
     "notes",
 )
 PDF_COLUMNS = ("en_pdf", "ne_pdf")
+RATE_COLUMNS = ("policy_rate", "rate_type", "rate_change_bp", "rate_direction", "rate_source")
 RATE_TYPES = ("bank_rate", "repo_rate")
 DIRECTIONS = ("hike", "cut", "hold")
 
@@ -55,6 +56,11 @@ def _short_label(year: int) -> str:
     return f"{year % 100:02d}-{(year + 1) % 100:02d}"
 
 
+def doc_id_for(year: int) -> str:
+    """Document id for the statement of the fiscal year starting in BS year, e.g. mp_2066_67."""
+    return "mp_" + _fy_label(year).replace("/", "_")
+
+
 def build_rows(
     first_fy: str, last_fy: str, en_dir: str, ne_dir: str, pdf_name: str
 ) -> list[dict[str, str]]:
@@ -65,7 +71,7 @@ def build_rows(
     rows = []
     for year in range(first, last + 1):
         gregorian = year - BS_TO_GREGORIAN_OFFSET
-        doc_id = "mp_" + _fy_label(year).replace("/", "_")
+        doc_id = doc_id_for(year)
         name = pdf_name.format(doc_id=doc_id, bs=_short_label(year), ad=_short_label(gregorian))
         row = dict.fromkeys(COLUMNS, "")
         row.update(

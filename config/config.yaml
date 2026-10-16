@@ -30,3 +30,32 @@ registry:
     - en_pdf
     - ne_pdf
     - en_pages
+
+splits:
+  # Fixed before the draw on 2026-10-16 and never changed afterwards.
+  # tests/test_splits.py fails if the lists stop matching a draw from this seed.
+  holdout_seed: 20261016
+  # Every statement from this fiscal year on is in lexicon_test.
+  test_from_fy: "2076/77"
+  # Statements drawn at random from the earlier fiscal years into lexicon_test.
+  holdout_draws: 2
+  # Drawn by scripts/02_splits.py on 2026-10-16. Do not edit.
+  lexicon_dev:
+    - mp_2066_67
+    - mp_2067_68
+    - mp_2069_70
+    - mp_2070_71
+    - mp_2071_72
+    - mp_2072_73
+    - mp_2073_74
+    - mp_2075_76
+  lexicon_test:
+    - mp_2068_69
+    - mp_2074_75
+    - mp_2076_77
+    - mp_2077_78
+    - mp_2078_79
+    - mp_2079_80
+    - mp_2080_81
+    - mp_2081_82
+    - mp_2082_83
