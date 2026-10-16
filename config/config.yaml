@@ -72,6 +72,19 @@ segmentation:
   segments_name: "{doc_id}.segments.parquet"
   report_name: "{doc_id}.segmentation.json"
 
+baseline:
+  path: data/baselines/segmentation_baseline.csv
+  # Largest relative change in a document's segments or prose segments before the
+  # baseline check fails (0.02 = 2%).
+  tolerance: 0.02
+
+comparability:
+  path: reports/comparability.csv
+  # Flag a document whose word count is below this share of the corpus median.
+  min_share_of_median: 0.5
+  # Note marking a statement as an unofficial English translation (ignoring case).
+  translation_note: "unofficial translation"
+
 splits:
   # Fixed before the draw on 2026-10-16 and never changed afterwards.
   # tests/test_splits.py fails if the lists stop matching a draw from this seed.
