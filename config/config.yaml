@@ -9,6 +9,7 @@ corpus:
 paths:
   raw_en: data/raw/en
   raw_ne: data/raw/ne
+  interim: data/interim
 
 registry:
   path: data/registry/corpus_registry.csv
@@ -30,6 +31,15 @@ registry:
     - en_pdf
     - ne_pdf
     - en_pages
+
+extraction:
+  # A page counts as rotated (sideways) when less than this share of its characters
+  # is upright. Set before the first extraction run: sideways pages have almost no
+  # upright characters and normal pages almost all.
+  min_upright_share: 0.5
+  # Output file names inside paths.interim.
+  text_name: "{doc_id}.en.txt"
+  report_name: "{doc_id}.en.extraction.json"
 
 splits:
   # Fixed before the draw on 2026-10-16 and never changed afterwards.
