@@ -25,8 +25,11 @@ def test_table_row_goes_in_at_its_vertical_position() -> None:
     rows = [TableRow(200, ("Raise CRR", "Implemented"))]
     assert merge_page(lines, rows, rotated=False) == [
         "The policy rate will be raised.",
+        "",
         "Raise CRR",
+        "",
         "Implemented",
+        "",
         "Inflation fell.",
     ]
 
@@ -34,21 +37,30 @@ def test_table_row_goes_in_at_its_vertical_position() -> None:
 def test_table_above_all_text_comes_first_not_last() -> None:
     lines = [TextLine(400, "Text below the table.")]
     rows = [TableRow(50, ("Header",)), TableRow(60, ("Value",))]
-    assert merge_page(lines, rows, rotated=False) == ["Header", "Value", "Text below the table."]
+    assert merge_page(lines, rows, rotated=False) == [
+        "Header",
+        "",
+        "Value",
+        "",
+        "Text below the table.",
+    ]
 
 
 def test_status_cell_never_joins_a_sentence() -> None:
     lines = [TextLine(10, "Banks will maintain the CRR at 4 percent."), TextLine(30, "Next.")]
     rows = [TableRow(20, ("Maintain CRR", "Implemented"))]
     merged = merge_page(lines, rows, rotated=False)
-    assert "Implemented" in merged
     assert all("Implemented" not in line or line == "Implemented" for line in merged)
+    # Set off by blank lines, so joining wrapped lines later cannot reattach it.
+    i = merged.index("Implemented")
+    assert merged[i - 1] == "" and merged[i + 1] == ""
 
 
 def test_rows_of_two_tables_interleave_with_text() -> None:
     lines = [TextLine(10, "a"), TextLine(40, "b"), TextLine(70, "c")]
     rows = [TableRow(20, ("t1r1",)), TableRow(30, ("t1r2",)), TableRow(55, ("t2r1",))]
-    assert merge_page(lines, rows, rotated=False) == ["a", "t1r1", "t1r2", "b", "t2r1", "c"]
+    merged = merge_page(lines, rows, rotated=False)
+    assert merged == ["a", "", "t1r1", "", "t1r2", "", "b", "", "t2r1", "", "c"]
 
 
 def test_upright_lines_are_ordered_by_position_not_input_order() -> None:
@@ -59,7 +71,7 @@ def test_upright_lines_are_ordered_by_position_not_input_order() -> None:
 def test_text_line_wins_a_tie_with_a_row() -> None:
     lines = [TextLine(50, "text")]
     rows = [TableRow(50, ("cell",))]
-    assert merge_page(lines, rows, rotated=False) == ["text", "cell"]
+    assert merge_page(lines, rows, rotated=False) == ["text", "", "cell"]
 
 
 def test_page_without_tables_is_just_its_lines() -> None:
@@ -67,10 +79,10 @@ def test_page_without_tables_is_just_its_lines() -> None:
     assert merge_page(lines, [], rotated=False) == ["only", "text"]
 
 
-def test_blank_lines_and_empty_cells_are_dropped() -> None:
+def test_blank_text_lines_and_empty_cells_are_dropped() -> None:
     lines = [TextLine(10, "kept"), TextLine(20, "   ")]
     rows = [TableRow(15, ("", None, "value"))]
-    assert merge_page(lines, rows, rotated=False) == ["kept", "value"]
+    assert merge_page(lines, rows, rotated=False) == ["kept", "", "value"]
 
 
 def test_rotated_page_keeps_given_order() -> None:
@@ -195,10 +207,15 @@ def test_real_pdf_keeps_table_in_place(sample_pdf: Path) -> None:
     first_page = text.split(PAGE_BREAK)[0].splitlines()
     assert first_page == [
         "The policy rate will be raised.",
+        "",
         "Raise CRR",
+        "",
         "Implemented",
+        "",
         "Ease credit",
+        "",
         "Partially implemented",
+        "",
         "Inflation is expected to remain moderate.",
     ]
     assert report["per_page"][0]["tables"] == 1

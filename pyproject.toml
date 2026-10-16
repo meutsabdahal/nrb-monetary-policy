@@ -19,6 +19,7 @@ core = [
     "pdfplumber",
     "matplotlib",
     "scikit-learn",
+    "pyarrow",
 ]
 models = [
     "torch",

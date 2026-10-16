@@ -2,9 +2,11 @@
 
 On each page, text lines and table rows are merged by vertical position, so a table
 row lands where it sits on the page instead of after the page text. Every table cell
-becomes its own line, so a status cell such as "Implemented" can never run into a
-policy sentence. A page whose characters are mostly not upright is sideways: table
-extraction never runs on it, its text is extracted plainly, and it is flagged.
+becomes its own line, set off by blank lines, so a status cell such as "Implemented"
+can never run into a policy sentence, not even when later steps join wrapped lines
+(they treat a blank line as a hard break). A page whose characters are mostly not
+upright is sideways: table extraction never runs on it, its text is extracted
+plainly, and it is flagged.
 
 In the output text every page ends with a form feed, as in pdftotext, so later steps
 can map lines back to pages.
@@ -91,6 +93,7 @@ def merge_page(lines: Sequence[TextLine], rows: Sequence[TableRow], rotated: boo
 
     On an upright page, text lines and table rows are ordered by vertical position,
     top first, and each row's cells follow at the row's position, one line per cell.
+    Every cell is set off by blank lines ("") from whatever precedes and follows it.
     On a tie the text line comes first. A rotated page keeps its lines in the given
     order and must come without table rows, since table extraction never runs on it.
     """
@@ -99,9 +102,21 @@ def merge_page(lines: Sequence[TextLine], rows: Sequence[TableRow], rotated: boo
             raise ValueError("table rows given for a rotated page")
         return [line.text for line in lines if line.text.strip()]
     entries = [(line.top, 0, [line.text]) for line in lines]
-    entries += [(row.top, 1, cell_lines(row.cells)) for row in rows]
+    entries += [
+        (row.top, 1, [part for cell in cell_lines(row.cells) for part in ("", cell, "")])
+        for row in rows
+    ]
     entries.sort(key=lambda entry: entry[:2])
-    return [text for _, _, texts in entries for text in texts if text.strip()]
+    merged: list[str] = []
+    for _, _, texts in entries:
+        for text in texts:
+            if text.strip():
+                merged.append(text)
+            elif merged and merged[-1]:
+                merged.append("")
+    while merged and not merged[-1]:
+        merged.pop()
+    return merged
 
 
 def outermost(boxes: Sequence[Box]) -> list[int]:

@@ -1,0 +1,98 @@
+"""Segment extracted statement text into sentences, then classify prose and debris.
+
+For each document with extracted text in paths.interim, writes a parquet file of
+segments (doc_id, seg_id, para_id, text, is_prose) and a JSON report of counts. The
+report counts suspected splices of table status phrases into sentences; the text
+itself is never edited.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+from nrbnlp.config import load_config
+from nrbnlp.registry import read_registry
+from nrbnlp.segmentation import segment_text
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", type=Path, default=Path("config/config.yaml"))
+    parser.add_argument(
+        "--doc", action="append", metavar="DOC_ID", help="only this document (repeatable)"
+    )
+    args = parser.parse_args()
+
+    config = load_config(args.config)
+    extraction, settings = config.values["extraction"], config.values["segmentation"]
+    interim = config.path(config.values["paths"]["interim"])
+    _, rows = read_registry(config.path(config.values["registry"]["path"]))
+    doc_ids = [row["doc_id"] for row in rows]
+    if args.doc:
+        unknown = sorted(set(args.doc) - set(doc_ids))
+        if unknown:
+            print(f"not in the registry: {', '.join(unknown)}", file=sys.stderr)
+            return 1
+        doc_ids = [doc_id for doc_id in doc_ids if doc_id in args.doc]
+
+    print(f"config {config.digest()}")
+    skipped = []
+    for doc_id in doc_ids:
+        text_path = interim / extraction["text_name"].format(doc_id=doc_id)
+        if not text_path.is_file():
+            skipped.append(doc_id)
+            continue
+        extraction_report = interim / extraction["report_name"].format(doc_id=doc_id)
+        rotated = set(json.loads(extraction_report.read_text(encoding="utf-8"))["rotated_pages"])
+        segments = segment_text(
+            text_path.read_text(encoding="utf-8"),
+            settings["protected_abbreviations"],
+            settings["min_prose_words"],
+            settings["status_phrases"],
+        )
+
+        frame = pd.DataFrame(
+            {
+                "doc_id": [doc_id] * len(segments),
+                "seg_id": range(1, len(segments) + 1),
+                "para_id": pd.array([s.para_id for s in segments], dtype="Int64"),
+                "text": [s.text for s in segments],
+                "is_prose": [s.is_prose for s in segments],
+            }
+        )
+        frame.to_parquet(interim / settings["segments_name"].format(doc_id=doc_id), index=False)
+
+        splices = [(i, s) for i, s in enumerate(segments, start=1) if s.suspected_splice]
+        prose = [s for s in segments if s.is_prose]
+        report = {
+            "doc_id": doc_id,
+            "config": config.digest(),
+            "segments": len(segments),
+            "prose": len(prose),
+            "debris": len(segments) - len(prose),
+            "distinct_para_ids": len({s.para_id for s in segments if s.para_id is not None}),
+            "suspected_splices": len(splices),
+            "suspected_splices_in_prose": sum(s.is_prose for _, s in splices),
+            "suspected_splices_on_rotated_pages": sum(
+                any(p in rotated for p in range(s.page_start, s.page_end + 1)) for _, s in splices
+            ),
+            "suspected_splice_seg_ids": [i for i, _ in splices],
+            "prose_spanning_page_break": sum(s.page_end > s.page_start for s in prose),
+        }
+        report_path = interim / settings["report_name"].format(doc_id=doc_id)
+        report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(
+            f"{doc_id}: {report['segments']} segments, {report['prose']} prose, "
+            f"{report['debris']} debris, {report['suspected_splices']} suspected splices "
+            f"({report['suspected_splices_on_rotated_pages']} on rotated pages)"
+        )
+    if skipped:
+        print(f"skipped, no extracted text: {', '.join(skipped)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -41,6 +41,28 @@ extraction:
   text_name: "{doc_id}.en.txt"
   report_name: "{doc_id}.en.extraction.json"
 
+segmentation:
+  # A sentence never ends right after one of these (matched ignoring case).
+  protected_abbreviations: [
+    "Rs.", "No.", "Govt.", "e.g.", "i.e.", "etc.",
+    "Jan.", "Feb.", "Mar.", "Apr.", "Jun.", "Jul.", "Aug.", "Sep.", "Sept.", "Oct.", "Nov.",
+    "Dec.",
+  ]
+  # A segment is prose when it has at least this many alphabetic words, else debris.
+  # Debris is kept in the output but never scored.
+  min_prose_words: 5
+  # Table status phrases. One of these, capitalised as a cell would be and following
+  # other text in a segment, marks a suspected splice. Counted only, never edited.
+  status_phrases:
+    - Implemented
+    - Partially implemented
+    - Being implemented
+    - Not implemented
+    - Under implementation
+  # Output file names inside paths.interim.
+  segments_name: "{doc_id}.segments.parquet"
+  report_name: "{doc_id}.segmentation.json"
+
 splits:
   # Fixed before the draw on 2026-10-16 and never changed afterwards.
   # tests/test_splits.py fails if the lists stop matching a draw from this seed.
