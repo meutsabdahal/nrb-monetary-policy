@@ -12,7 +12,6 @@
 #                refinancing facility, a different sense from the refinance rate
 #   one-way      an operation that injects or absorbs liquidity by itself (R5); the
 #                audit decides under R6 whether routine operations carry stance
-#   unsorted     named by a source but not covered by the user's sort
 #   dropped      removed by the user before step 3.3; kept with the date
 # `r2` records an R2 result where one has been reached, with the reason.
 
@@ -234,7 +233,7 @@ terms:
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
   - term: "interest rate corridor"
-    class: "unsorted"
+    class: "dropped by the user on 2026-10-17, before step 3.3"
     sources:
       - {ref: dhakal_timsina_2020, where: "p. 5", role: "introduced by NRB in 2016", printed: "Interest Rate Corridor"}
   - term: "job market"
@@ -267,7 +266,7 @@ terms:
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
   - term: "open market operations"
-    class: "unsorted"
+    class: "dropped by the user on 2026-10-17, before step 3.3"
     sources:
       - {ref: nrb_fifty_years_2005, where: "Khatiwada, Monetary Policy, p. 280", role: "monetary policy instrument"}
       - {ref: thapa_2015, where: "slide 4", role: "main instrument", printed: "OMOs"}
