@@ -1,0 +1,413 @@
+# Candidate terms for the hawkish-dovish stance lexicon, all from outside the corpus.
+#
+# Each term lists every source that prints it, where (page, or slide for a
+# presentation), and the role the source gives it. Terms are lower case, as the source
+# prints them; `printed` keeps the source's own form where it differs (* is the
+# source's wildcard). A candidate enters hawkish_dovish.yaml only after passing the
+# inclusion rules there; R1 and R6 have not been applied to any term yet.
+#
+# `class` sorts NRB's instruments, as set by the user before step 3.3:
+#   two-way      a rate or ratio setting where raising it always tightens (R3)
+#   one-way      an operation that injects or absorbs liquidity by itself (R5); the
+#                audit decides under R6 whether routine operations carry stance
+#   refinancing facility  expanding it is easing, a different sense from the
+#                refinance rate, so it is listed separately
+#   unsorted     named by a source but not covered by the user's sort
+# `r2` records an R2 result where one has been reached, with the reason.
+
+sources:
+  nrb_fifty_years_2005:
+    cite: >-
+      Nepal Rastra Bank (2005). Nepal Rastra Bank in Fifty Years, Part III:
+      Macroeconomy. Kathmandu: Nepal Rastra Bank. Chapters cited: Khatiwada, Y. R.,
+      Monetary Policy (from p. 279); Shrestha, S. R., Open Market Operations (from
+      p. 399); Thapa, N. B., Interest Rate (from p. 417).
+    url: https://www.nrb.org.np/contents/uploads/2020/12/Golden_Jubilee_Publications-Nepal_Rastra_Bank_in_Fifty_Years__Part-III-Macroeconomy.pdf
+    sha256: 5c83aab2a3b1e61bae75a70910606a4eee4a0886b510442ee91ff76f0e7ad0ce
+    supplies: NRB instruments to about 2005. Pages are the printed page numbers.
+  thapa_2015:
+    cite: >-
+      Thapa, N. B. (2015). Review of Nepalese Monetary Policy Framework. Presentation,
+      Research Department, Nepal Rastra Bank, 17 December 2015.
+    url: https://nrb.org.np/red/a_powerpoint_presentation_on_review_of_nepalese_monetary_policy_framework
+    sha256: cfaf0f5014d135224f9e59908befee9af69d98233937c0eebe7bac6bb4c397e8
+    supplies: >-
+      NRB's instruments in 2015 (slide 4). Slide 18 lists a policy rate and corridor
+      approach as a topic for discussion, not as an instrument in use.
+  dhakal_timsina_2020:
+    cite: >-
+      Dhakal, N. K. and Timsina, M. P. (2020). Assessing the Effectiveness of Operating
+      Target of Monetary Policy in Nepal. NRB Working Paper No. 49, March 2020.
+    url: https://nrb.org.np/red/nrb-wp-49-assessing-the-effectiveness-of-operating-target-of-monetary-policy-in-nepal-nanda-kumar-dhakal-and-mitra-prasad-timsina
+    sha256: 6c6a105c495b99871194d8c7d839ddd5ae96932cbc866610b2fe5738d7c07e22
+    supplies: >-
+      The same instruments as Thapa (2015), plus the interest rate corridor, which
+      "NRB has introduced ... in 2016" (p. 5).
+  nrb_act_2002:
+    cite: >-
+      Nepal Rastra Bank Act, 2058 (2002), consolidated English version (amended 2006,
+      2010 and 2016), section 4, Objectives of the Bank.
+    url: https://nrb.org.np/lgd/nepal-rastra-bank-act-2002-consolidated-version-in-english
+    sha256: 85047c1ea479603947287aa73cb91f5bd38b333c9b702e02516d16e7122f0665
+    supplies: >-
+      The mandate test in R2. Section 4(1): (a) monetary and foreign exchange policies
+      to keep prices and the balance of payments stable, for economic stability and
+      sustainable development of the economy; (b) access to financial services and
+      stability of the banking and financial sectors; (c) a secure, healthy and
+      efficient payment system. (d) and (e) are deleted.
+  apel_blix_grimaldi_2012:
+    cite: >-
+      Apel, M. and Blix Grimaldi, M. (2012). The Information Content of Central Bank
+      Minutes. Sveriges Riksbank Working Paper Series No. 261, April 2012.
+    url: https://archive.riksbank.se/Documents/Rapporter/Working_papers/2012/rap_wp261_120426.pdf
+    sha256: eeedab2af931f4f67ce917fa297c280956d4df645ff79b62707b8e5a43815843
+    supplies: >-
+      Counts noun-adjective pairs such as "higher inflation" (hawkish) and "lower
+      growth" (dovish): the adjective carries the direction (p. 8). Nouns were
+      searched with a wildcard for compounds ("inflation*" also finds "inflation
+      expectations"), adjectives with one for inflections. The search ran on the
+      Swedish minutes; the terms here are the paper's English translations (appendix,
+      p. 17), and "cyclical position" and "development" are approximate (p. 8, note 11).
+      employment, unemployment, recovery and cost form the extended list of a
+      robustness check (p. 11). The paper defines its measure as whether policy
+      leans toward loosening (dovish) or tightening (hawkish) (p. 8).
+  shah_et_al_2023:
+    cite: >-
+      Shah, A., Paturi, S. and Chava, S. (2023). Trillion Dollar Words: A New Financial
+      Dataset, Task & Market Analysis. Proceedings of the 61st Annual Meeting of the
+      Association for Computational Linguistics (Volume 1: Long Papers), pp. 6664-6679.
+    url: https://aclanthology.org/2023.acl-long.368.pdf
+    sha256: 99de41fcef663abeed6a9d12a16a9fc05fa77d8674e8bb9e776d9276314e80da
+    supplies: >-
+      Table 1 (p. 6665) is the rule-based dictionary of Gorodnichenko, Pham and
+      Talavera (2021), "The voice of monetary policy", NBER, as Shah et al. print it.
+      A sentence is dovish when it has words from panels A1 and A2, or B1 and B2, and
+      hawkish when it has words from A1 and B2, or A2 and B1; a word from panel C
+      reverses the label (section 4.1, p. 6668). So an A2 or B2 word has no direction
+      of its own: its direction depends on the noun panel it meets.
+      Section 3.3 (p. 6667) defines hawkish sentences as indicating future
+      tightening and dovish ones future easing. Table 10 (p. 6676), the annotation
+      guide, classifies key words: "accommodative" and "maximum employment"
+      dovish, "sustained growth" hawkish, "price stability" under both. Its
+      neutral words (mixed, moderate, reaffirmed) are not candidates.
+
+terms:
+  - term: "accommodative"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 10, p. 6676", role: "key word, dovish", printed: "when the stance is \"accommodative\""}
+  - term: "anchor"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "bank rate"
+    class: "two-way: raising it tightens"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
+      - {ref: nrb_fifty_years_2005, where: "Khatiwada, Monetary Policy, p. 280", role: "monetary policy instrument"}
+      - {ref: dhakal_timsina_2020, where: "p. 1", role: "monetary policy instrument", printed: "Bank Rate"}
+  - term: "cash reserve ratio"
+    class: "two-way: raising it tightens"
+    sources:
+      - {ref: nrb_fifty_years_2005, where: "Khatiwada, Monetary Policy, p. 280", role: "monetary policy instrument"}
+      - {ref: thapa_2015, where: "slide 4", role: "other instrument", printed: "CRR"}
+      - {ref: dhakal_timsina_2020, where: "p. 5", role: "conventional instrument", printed: "CRR"}
+  - term: "cost"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun, extended list (p. 11)"}
+  - term: "credit ceilings"
+    class: "unsorted"
+    sources:
+      - {ref: nrb_fifty_years_2005, where: "Khatiwada, Monetary Policy, p. 280", role: "monetary policy instrument", printed: "credit limits / ceilings"}
+  - term: "cut"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "cyclical position"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
+  - term: "decelerate"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "decline"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "decrease"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, dovish", printed: "decreas*"}
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "decreasing"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, dovish"}
+  - term: "deficit"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
+  - term: "demand"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
+  - term: "deposit collection"
+    class: "one-way: absorbs liquidity"
+    sources:
+      - {ref: thapa_2015, where: "slide 4", role: "OMO-like instrument", printed: "deposit collection auction"}
+      - {ref: dhakal_timsina_2020, where: "p. 5", role: "used to mop up excess liquidity", printed: "deposit collection auction"}
+  - term: "development"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
+  - term: "did not"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
+  - term: "didn't"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
+  - term: "do not"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
+  - term: "don't"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
+  - term: "downward"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "drop"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "ease"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
+  - term: "easing"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
+      - {ref: shah_et_al_2023, where: "section 3.3, p. 6667", role: "dovish: a sentence that indicates future monetary policy easing"}
+  - term: "economic activity"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
+  - term: "employment"
+    r2: "fail: its direction comes from the Fed's employment mandate, and the NRB Act, s. 4(1), has no employment objective (price and balance-of-payments stability, financial-sector stability, payment system)"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun, extended list (p. 11)"}
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
+  - term: "exchange rate"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
+  - term: "expand"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
+  - term: "fall"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "fast"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, hawkish", printed: "fast*"}
+  - term: "fell"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "fund rate"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
+  - term: "growth"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
+  - term: "high"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, hawkish", printed: "high*"}
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
+  - term: "improve"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
+  - term: "increase"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, hawkish", printed: "increase*"}
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
+  - term: "increasing"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, hawkish"}
+  - term: "inflation"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
+  - term: "inflation expectation"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
+  - term: "inflationary pressure"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "p. 8, note 11", role: "compound found by the noun inflation*, given as an example; no direction stated"}
+  - term: "interest rate"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
+  - term: "interest rate corridor"
+    class: "unsorted"
+    sources:
+      - {ref: dhakal_timsina_2020, where: "p. 5", role: "introduced by NRB in 2016", printed: "Interest Rate Corridor"}
+  - term: "job market"
+    r2: "fail: its direction comes from the Fed's employment mandate, and the NRB Act, s. 4(1), has no employment objective (price and balance-of-payments stability, financial-sector stability, payment system)"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
+  - term: "loosening"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "p. 8", role: "dovish: the inclination toward loosening policy"}
+  - term: "low"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, dovish", printed: "low*"}
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "maximum employment"
+    r2: "fail: its direction comes from the Fed's employment mandate, and the NRB Act, s. 4(1), has no employment objective (price and balance-of-payments stability, financial-sector stability, payment system)"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 10, p. 6676", role: "key phrase, dovish"}
+  - term: "monetary policy"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
+  - term: "non-accelerating"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "nrb bonds"
+    class: "one-way: absorbs liquidity"
+    sources:
+      - {ref: thapa_2015, where: "slide 4", role: "OMO-like instrument", printed: "NRB bonds"}
+      - {ref: dhakal_timsina_2020, where: "p. 5", role: "used to mop up excess liquidity", printed: "NRB bonds"}
+  - term: "oil price"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
+  - term: "open market operations"
+    class: "unsorted"
+    sources:
+      - {ref: nrb_fifty_years_2005, where: "Khatiwada, Monetary Policy, p. 280", role: "monetary policy instrument"}
+      - {ref: thapa_2015, where: "slide 4", role: "main instrument", printed: "OMOs"}
+      - {ref: dhakal_timsina_2020, where: "p. 5", role: "monetary policy instrument"}
+  - term: "outright purchase"
+    class: "one-way: injects liquidity"
+    sources:
+      - {ref: nrb_fifty_years_2005, where: "Shrestha, Open Market Operations, p. 403", role: "increases liquidity", printed: "outright purchases of treasury bills"}
+      - {ref: thapa_2015, where: "slide 4", role: "open market instrument", printed: "purchase"}
+      - {ref: dhakal_timsina_2020, where: "p. 5", role: "open market operations instrument", printed: "purchase of government/NRB securities"}
+  - term: "outright sale"
+    class: "one-way: absorbs liquidity"
+    sources:
+      - {ref: nrb_fifty_years_2005, where: "Shrestha, Open Market Operations, p. 403", role: "decreases liquidity", printed: "outright sale of the treasury bills"}
+      - {ref: thapa_2015, where: "slide 4", role: "open market instrument", printed: "sale"}
+      - {ref: dhakal_timsina_2020, where: "p. 5", role: "open market operations instrument", printed: "sale ... of government/NRB securities"}
+  - term: "pause"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "pausing"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "policy rate"
+    class: "two-way: raising it tightens"
+    sources:
+      - {ref: nrb_fifty_years_2005, where: "N. B. Thapa, Interest Rate, p. 424", role: "prospective: the penal SLF rate 'is likely to be the monetary policy rate'", printed: "monetary policy rate"}
+      - {ref: thapa_2015, where: "slide 18", role: "topic for discussion: 'The policy rate/corridor/floor/ceiling approach'"}
+  - term: "price"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
+  - term: "price stability"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 10, p. 6676", role: "key phrase, listed under both dovish and hawkish"}
+  - term: "productivity"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
+  - term: "raise"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
+  - term: "rapid"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
+  - term: "recovery"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun, extended list (p. 11)"}
+  - term: "reduce"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "refinance rate"
+    class: "two-way: raising it tightens"
+    sources:
+      - {ref: nrb_fifty_years_2005, where: "Khatiwada, Monetary Policy, p. 280", role: "monetary policy instrument"}
+  - term: "refinancing facility"
+    class: "refinancing facility: expanding it eases (not the refinance rate)"
+    sources:
+      - {ref: thapa_2015, where: "slide 4", role: "other instrument", printed: "refinancing facilities"}
+      - {ref: dhakal_timsina_2020, where: "p. 5", role: "conventional instrument", printed: "refinancing facilities"}
+  - term: "repo"
+    class: "one-way: injects liquidity"
+    sources:
+      - {ref: nrb_fifty_years_2005, where: "Shrestha, Open Market Operations, p. 403", role: "increases liquidity", printed: "repurchase agreements (repo)"}
+      - {ref: thapa_2015, where: "slide 4", role: "open market instrument", printed: "repo ... auctions"}
+      - {ref: dhakal_timsina_2020, where: "p. 5", role: "open market operations instrument", printed: "repo ... auctions"}
+  - term: "reverse repo"
+    class: "one-way: absorbs liquidity"
+    sources:
+      - {ref: nrb_fifty_years_2005, where: "Shrestha, Open Market Operations, p. 403", role: "decreases liquidity", printed: "reverse repurchase agreements (reverse repo)"}
+      - {ref: thapa_2015, where: "slide 4", role: "open market instrument", printed: "reverse repo auctions"}
+      - {ref: dhakal_timsina_2020, where: "p. 5", role: "open market operations instrument", printed: "reverse repo auctions"}
+  - term: "rise"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
+  - term: "rising"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
+  - term: "slow"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, dovish", printed: "slow*"}
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "stable"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "standing liquidity facility"
+    class: "one-way: injects liquidity"
+    sources:
+      - {ref: nrb_fifty_years_2005, where: "Shrestha, Open Market Operations, p. 404", role: "provided to commercial banks for short-term liquidity"}
+      - {ref: thapa_2015, where: "slide 4", role: "other instrument", printed: "SLF"}
+      - {ref: dhakal_timsina_2020, where: "p. 5", role: "conventional instrument", printed: "SLF"}
+  - term: "statutory liquidity requirement"
+    class: "two-way: raising it tightens"
+    sources:
+      - {ref: nrb_fifty_years_2005, where: "Khatiwada, Monetary Policy, p. 285", role: "monetary policy instrument", printed: "statutory liquidity requirement (SLR)"}
+      - {ref: thapa_2015, where: "slide 4", role: "other instrument", printed: "SLR"}
+      - {ref: dhakal_timsina_2020, where: "p. 5", role: "conventional instrument", printed: "SLR"}
+  - term: "strong"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, hawkish", printed: "strong*"}
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
+  - term: "subdue"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "sustained growth"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 10, p. 6676", role: "key phrase, hawkish"}
+  - term: "tighten"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
+  - term: "tightening"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "p. 8", role: "hawkish: the inclination toward tightening policy"}
+      - {ref: shah_et_al_2023, where: "section 3.3, p. 6667", role: "hawkish: a sentence that would indicate a future monetary policy tightening"}
+  - term: "unemployment"
+    r2: "fail: its direction comes from the Fed's employment mandate, and the NRB Act, s. 4(1), has no employment objective (price and balance-of-payments stability, financial-sector stability, payment system)"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun, extended list (p. 11)"}
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
+  - term: "upward"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
+  - term: "wage"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
+  - term: "was not"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
+  - term: "wasn't"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
+  - term: "weak"
+    sources:
+      - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, dovish", printed: "weak*"}
+  - term: "were not"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
+  - term: "weren't"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
+  - term: "will not"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
+  - term: "won't"
+    sources:
+      - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
