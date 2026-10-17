@@ -199,6 +199,7 @@ terms:
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
   - term: "fund rate"
+    class: "dropped by the user on 2026-10-17, before step 3.3"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
   - term: "growth"

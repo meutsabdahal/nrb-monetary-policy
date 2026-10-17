@@ -7,7 +7,8 @@
 # documents only (nrbnlp.splits.guard_lexicon_inputs), and never with rate data.
 #
 # `states` is each rule as written for the methods chapter. `how` says how it is
-# applied, and the numeric keys are the rule's fixed parameters.
+# applied, and the numeric keys are the rule's fixed parameters. The user confirmed
+# every `how` line on 2026-10-17, before any term was chosen.
 #
 # `entry`, `scoring` and `safeguards` fix what a term entry holds, how documents are
 # scored and what the engine refuses to do. They were written and committed before any
