@@ -1,0 +1,62 @@
+"""Audit every occurrence of the lexicon's terms on the lexicon_dev prose, for R6.
+
+Calls the leakage guard before reading anything and never reads rate data. Writes one
+row per occurrence (doc_id, seg_id, para_id, term, role, matched span, whether it
+fired, direction word, anchor present, the sentence) to stance.occurrences, and a
+per-term summary (occurrences, hits, documents, never fired) to stance.term_summary.
+Segments carry no section labels, so seg_id and para_id locate each occurrence.
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+from nrbnlp.config import load_config
+from nrbnlp.lexicon_derivation import occurrence_rows, read_dev_prose, term_summary
+from nrbnlp.stance import load_lexicon
+
+LOCATION = ("doc_id", "seg_id", "para_id")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", type=Path, default=Path("config/config.yaml"))
+    args = parser.parse_args()
+
+    config = load_config(args.config)
+    settings = config.values["stance"]
+    lexicon = load_lexicon(config.path(settings["lexicon"]))
+    if not lexicon.entries:
+        print("the lexicon has no terms yet: enter R1 survivors with roles first", file=sys.stderr)
+        return 1
+
+    doc_ids = list(config.values["splits"]["lexicon_dev"])
+    prose, missing = read_dev_prose(config, doc_ids)
+    rows = []
+    for segment in prose.itertuples(index=False):
+        location = {key: getattr(segment, key) for key in LOCATION}
+        rows += [{**location, **row} for row in occurrence_rows(segment.text, lexicon)]
+
+    occurrences = pd.DataFrame(rows)
+    summary = term_summary(rows, lexicon)
+    for key, table in (("occurrences", occurrences), ("term_summary", summary)):
+        out = config.path(settings[key])
+        out.parent.mkdir(parents=True, exist_ok=True)
+        table.to_csv(out, index=False, lineterminator="\n")
+
+    print(f"config {config.digest()}")
+    print(f"lexicon sha256 {lexicon.digest}")
+    print(f"lexicon_dev documents read: {prose['doc_id'].nunique()}; prose segments {len(prose)}")
+    if missing:
+        print(f"lexicon_dev documents with no segments, left out: {', '.join(missing)}")
+    print(summary.to_string(index=False))
+    never = summary.loc[summary["never_fired"], "term"].tolist()
+    print(f"never fired: {', '.join(never) or 'none'}")
+    print(f"wrote {settings['occurrences']} and {settings['term_summary']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -54,6 +54,11 @@ def words(text: str) -> list[str]:
     return [match[0].upper().replace("’", "'") for match in _WORD.finditer(text)]
 
 
+def word_spans(text: str) -> list[tuple[int, int]]:
+    """Character offsets of the words of text, in the order words() returns them."""
+    return [match.span() for match in _WORD.finditer(text)]
+
+
 def score(texts: Iterable[str], dictionary: Mapping[str, frozenset[str]]) -> dict[str, float]:
     """Total words, each category's count and proportion, and modal confidence.
 

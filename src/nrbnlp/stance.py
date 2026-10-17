@@ -71,6 +71,7 @@ class Hit:
     stance: str  # hawkish or dovish
     start: int  # token index of the term
     direction: str | None = None  # the direction word of a two_way hit
+    direction_start: int | None = None
     distance: int | None = None
     voided: bool = False
 
@@ -113,14 +114,14 @@ def lexicon_from_values(values: Mapping[str, Any], digest: str = "") -> Lexicon:
                     )
     return Lexicon(
         entries=entries,
-        window=_parameter(values["rules"], "R4", "window_tokens"),
-        negation=_parameter(values["scoring"], "S7", "negation_tokens"),
+        window=clause_parameter(values["rules"], "R4", "window_tokens"),
+        negation=clause_parameter(values["scoring"], "S7", "negation_tokens"),
         frozen=bool(values["frozen"]),
         digest=digest,
     )
 
 
-def _parameter(clauses: Iterable[Mapping[str, Any]], clause_id: str, key: str) -> int:
+def clause_parameter(clauses: Iterable[Mapping[str, Any]], clause_id: str, key: str) -> int:
     for clause in clauses:
         if clause["id"] == clause_id:
             return int(clause[key])
@@ -184,6 +185,29 @@ def _candidates(tokens: Sequence[str], entries: Iterable[Entry], window: int) ->
                 continue
             found.append(_Match(entry, form, start, last))
     return found
+
+
+def resolve_matches(
+    tokens: Sequence[str], forms: Mapping[str, Iterable[str]]
+) -> list[tuple[str, str, int, int]]:
+    """Non-overlapping matches of several owners' forms, longest first, then earliest.
+
+    forms maps an owner, such as a term, to its forms. Returns (owner, form, start,
+    last) in token order, resolving overlaps as S3 does.
+    """
+    found = [
+        (owner, form, start, last)
+        for owner, owner_forms in forms.items()
+        for start, last, form in _occurrences(tokens, owner_forms)
+    ]
+    taken: set[int] = set()
+    chosen = []
+    for match in sorted(found, key=lambda m: (m[2] - m[3], m[2])):
+        span = range(match[2], match[3] + 1)
+        if taken.isdisjoint(span):
+            taken.update(span)
+            chosen.append(match)
+    return sorted(chosen, key=lambda m: m[2])
 
 
 def _select(candidates: Iterable[_Match], taken: set[int]) -> list[_Match]:
@@ -259,6 +283,7 @@ def segment_hits(text: str, lexicon: Lexicon) -> list[Hit]:
                 stance=_TWO_WAY_STANCE[inst.entry.polarity, direction.entry.polarity],
                 start=inst.start,
                 direction=direction.form,
+                direction_start=direction.start,
                 distance=distance,
                 voided=_negated(inst.start, negators, lexicon.negation)
                 or _negated(direction.start, negators, lexicon.negation),

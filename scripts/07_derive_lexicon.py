@@ -1,0 +1,78 @@
+"""Apply R1 to every stance candidate on the pooled lexicon_dev prose.
+
+Calls the leakage guard before reading anything: only lexicon_dev documents and their
+segment columns are read, never a lexicon_test document or rate data. Counts each
+candidate's forms (R1), writes every count to stance.r1_report, and writes the
+candidates that fail into the lexicon file's withheld_by_r1 block with their counts.
+"""
+
+import argparse
+import sys
+from collections import Counter
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+from nrbnlp.config import load_config
+from nrbnlp.lexicon_derivation import (
+    load_candidates,
+    r1_counts,
+    r1_status,
+    read_dev_prose,
+    with_withheld,
+)
+from nrbnlp.stance import clause_parameter
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", type=Path, default=Path("config/config.yaml"))
+    args = parser.parse_args()
+
+    config = load_config(args.config)
+    settings = config.values["stance"]
+    lexicon_path = config.path(settings["lexicon"])
+    lexicon_text = lexicon_path.read_text(encoding="utf-8")
+    minimum = clause_parameter(yaml.safe_load(lexicon_text)["rules"], "R1", "min_occurrences")
+    candidates = load_candidates(config.path(settings["candidates"]))
+
+    doc_ids = list(config.values["splits"]["lexicon_dev"])
+    prose, missing = read_dev_prose(config, doc_ids)
+    counts = r1_counts(zip(prose["doc_id"], prose["text"], strict=True), candidates)
+
+    rows = []
+    for candidate in candidates:
+        occurrences, documents = counts[candidate.term]
+        status = r1_status(candidate, occurrences, minimum)
+        rows.append(
+            {
+                "term": candidate.term,
+                "occurrences": occurrences,
+                "documents": documents,
+                "status": status,
+            }
+        )
+    table = pd.DataFrame(rows)
+    out = config.path(settings["r1_report"])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(out, index=False, lineterminator="\n")
+
+    withheld = [(r["term"], r["occurrences"]) for r in rows if r["status"] == "withheld_by_r1"]
+    lexicon_path.write_text(with_withheld(lexicon_text, withheld), encoding="utf-8")
+
+    read = sorted(set(prose["doc_id"]))
+    print(f"config {config.digest()}")
+    print(f"R1 min_occurrences {minimum}")
+    print(f"lexicon_dev documents read: {len(read)} ({', '.join(read)})")
+    if missing:
+        print(f"lexicon_dev documents with no segments, left out: {', '.join(missing)}")
+    print(f"prose segments: {len(prose)}")
+    print(table.to_string(index=False))
+    print(", ".join(f"{status} {n}" for status, n in sorted(Counter(table["status"]).items())))
+    print(f"wrote {settings['r1_report']}; withheld_by_r1 in {settings['lexicon']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

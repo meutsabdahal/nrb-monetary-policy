@@ -96,6 +96,14 @@ stance:
   # The stance lexicon: inclusion rules, entry schema, scoring spec, safeguards and
   # terms. Its R4 window_tokens and S7 negation_tokens are the scoring parameters.
   lexicon: data/stance_lexicon/hawkish_dovish.yaml
+  # Candidate terms with their sources and forms: the input to R1.
+  candidates: data/stance_lexicon/candidates.yaml
+  # R1 count of every candidate on the pooled lexicon_dev prose.
+  r1_report: reports/r1_counts.csv
+  # Every occurrence of a lexicon term on the lexicon_dev prose, and a per-term
+  # summary, for the R6 audit.
+  occurrences: reports/stance_occurrences.csv
+  term_summary: reports/stance_term_summary.csv
 
 splits:
   # Fixed before the draw on 2026-10-16 and never changed afterwards.
