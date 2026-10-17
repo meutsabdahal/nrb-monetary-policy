@@ -21,9 +21,25 @@ rules:
   - id: R2
     name: denotation
     states: >-
-      It must name a monetary policy action, instrument or condition in NRB's usage,
-      checked against NRB's glossary.
-    how: Judgement, recorded per term with the glossary entry it was checked against.
+      It must name a monetary policy action, instrument or condition, with a cited
+      source: NRB's framework documents for instruments and operations, or Apel and
+      Blix Grimaldi (2012) and Shah et al. (2023) for directional words. A term whose
+      meaning comes from another central bank's mandate, such as Fed employment
+      wording, fails unless the NRB Act's objectives support it. NRB's own usage is
+      tested by R1 and R6.
+    how: >-
+      Judgement, recorded per term in candidates.yaml with its source and page. A term
+      that fails on mandate grounds is recorded with the NRB Act objective it lacks.
+      Amended on 2026-10-17, before R1 had run: the first text checked terms against
+      NRB's glossary, but NRB publishes no monetary policy glossary.
+    sources:
+      instruments and operations:
+        - Nepal Rastra Bank in Fifty Years, Part III (2005)
+        - Thapa (2015), Review of Nepalese Monetary Policy Framework
+        - Dhakal and Timsina (2020), NRB Working Paper 49
+      directional words:
+        - Apel and Blix Grimaldi (2012)
+        - Shah et al. (2023)
 
   - id: R3
     name: monotonicity
