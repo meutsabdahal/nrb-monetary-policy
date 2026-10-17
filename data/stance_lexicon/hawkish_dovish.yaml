@@ -8,6 +8,10 @@
 #
 # `states` is each rule as written for the methods chapter. `how` says how it is
 # applied, and the numeric keys are the rule's fixed parameters.
+#
+# `entry`, `scoring` and `safeguards` fix what a term entry holds, how documents are
+# scored and what the engine refuses to do. They were written and committed before any
+# engine code existed and before any document was scored.
 
 rules:
   - id: R1
@@ -72,5 +76,144 @@ rules:
       min_purity is narrowed by one of the remedies and checked again, or dropped.
     min_purity: 0.9
     remedies: [anchor, blocked collocation, multiword form, drop]
+
+# What a term entry holds. Every entry in `terms` has these fields.
+entry:
+  term: The canonical name, as in candidates.yaml.
+  forms: >-
+    Every surface form that matches, listed explicitly. Acronyms ("CRR"), full names
+    ("cash reserve ratio") and inflections ("raise", "raised", "raises", "raising")
+    are separate forms. No stemming. R1 counts all of a term's forms together.
+  role: >-
+    two_way (no direction of its own; scores only through R4, and R3 requires that
+    raising it always means tightening), one_way (carries its direction by itself,
+    R5), direction (an up or down word for R4; never scores alone) or negator (voids a
+    hit, S7; never scores).
+  polarity: >-
+    For one_way, hawkish or dovish. For direction, up or down. None for two_way and
+    negator.
+  class: The term's class in candidates.yaml, kept for reference.
+  anchors: >-
+    Optional, an R6 remedy. Forms of which one must occur within window_tokens of the
+    term, on either side, in the same segment, for the term to count.
+  blocked: >-
+    Optional, an R6 remedy. Multiword forms containing the term, inside which the term
+    never counts.
+  sources: The candidates.yaml source keys that support the term under R2.
+  audit: The R1 count, the R6 purity and any R6 remedy, written in step 3.4.
+
+# How documents are scored, fixed before any engine code is written.
+scoring:
+  - id: S1
+    name: input
+    states: >-
+      Only prose segments (is_prose in the segmentation output) are scored. Debris is
+      never scored.
+
+  - id: S2
+    name: tokens and distance
+    states: >-
+      Tokens are the words of nrbnlp.lm_scoring.words: runs of letters, compared
+      ignoring case, with an apostrophe inside a word kept and a hyphen splitting.
+      Numbers and punctuation are not tokens and do not count toward any distance.
+      Forms are tokenized the same way, so a multiword form matches a run of tokens.
+      The distance between two matches is the start of the later minus the end of the
+      earlier, in tokens, so adjacent matches are 1 apart. "Within n tokens" means a
+      distance of at most n.
+
+  - id: S3
+    name: matching
+    states: >-
+      A form matches only an identical run of tokens. Matching runs over the forms of
+      every role at once, left to right. Where matches overlap, the longest wins, and
+      between equal lengths the earlier start. A token belongs to at most one match,
+      so "reverse repo" never also counts as "repo".
+
+  - id: S4
+    name: blocked collocations and anchors
+    states: >-
+      Blocked forms are matched first, and an occurrence of a term inside a match of
+      one of its blocked forms does not count. A term with anchors counts only when
+      one of its anchor forms occurs within window_tokens of it, on either side, in
+      the same segment.
+
+  - id: S5
+    name: two-way terms (R3, R4)
+    states: >-
+      A two_way occurrence scores only with a direction word within window_tokens of
+      it, on either side, in the same segment. It takes the nearest one: up scores
+      hawkish and down scores dovish. An up word and a down word at the same nearest
+      distance cancel, and the occurrence does not score. One direction word may serve
+      several two_way occurrences ("raised the CRR and the SLR" gives two hits).
+
+  - id: S6
+    name: one-way terms (R5)
+    states: >-
+      A one_way occurrence scores by itself, with its polarity. A liquidity operation
+      that injects liquidity is dovish and one that absorbs it is hawkish. Nearby
+      direction words do not change a one_way hit.
+
+  - id: S7
+    name: negation
+    states: >-
+      A hit is voided when a negator ends within negation_tokens before the hit's
+      term, or, for a two_way hit, before its direction word. A voided hit scores
+      neither way and is counted separately. Negation voids instead of flipping:
+      "did not raise the CRR" describes a hold, not easing.
+    negation_tokens: 3
+
+  - id: S8
+    name: intensity
+    states: >-
+      A segment is hawkish when it has at least one hawkish hit and dovish when it has
+      at least one dovish hit; it can be both. Per document, hawkish intensity is
+      100 x hawkish segments / prose segments, and dovish intensity is computed the
+      same way. The two are computed and reported separately.
+
+  - id: S9
+    name: output
+    states: >-
+      Per document: doc_id, prose_segments, hawkish_segments, dovish_segments,
+      hawkish_intensity, dovish_intensity, hawkish_hits, dovish_hits, negated_hits and
+      the sha256 of this lexicon file. Per hit, for the audit: doc_id, seg_id, term,
+      matched form, role, polarity, the direction word and its distance for a two_way
+      hit, and whether the hit was voided.
+
+  - id: S10
+    name: past actions
+    states: >-
+      All prose is scored, whether it announces new measures or reviews past ones
+      ("the CRR was raised last year"). This is a known limitation of the main
+      measure; no section detection corrects it.
+
+# What the engine must refuse, so that results cannot feed back into the lexicon.
+safeguards:
+  - id: G1
+    name: synthetic development
+    states: >-
+      The engine is developed against synthetic sentences only, with a unit test for
+      each clause: R4 at distance 12 scores and at 13 does not; the nearest direction
+      word wins; equidistant up and down words cancel; no direction word is taken
+      across a segment boundary; a direction word alone never scores; a one_way term
+      scores alone; a negator at 3 tokens voids and at 4 does not; "reverse repo"
+      never counts as "repo"; an unlisted inflection does not match; anchors and
+      blocked forms work; debris is never scored; a segment counts once per polarity
+      and can count for both.
+
+  - id: G2
+    name: development documents only
+    states: >-
+      No corpus document is scored before step 3.4. Step 3.4 scores only lexicon_dev
+      documents, and calls nrbnlp.splits.guard_lexicon_inputs before reading anything.
+
+  - id: G3
+    name: freeze before held-out scoring
+    states: >-
+      The engine refuses a lexicon_test document unless `frozen` is true. A held-out
+      run records this file's sha256 in its output and is logged, and the engine
+      refuses to replace held-out scores made with a different lexicon.
+
+# Set to true only when the lexicon is final, before held-out documents are scored (G3).
+frozen: false
 
 terms: []
