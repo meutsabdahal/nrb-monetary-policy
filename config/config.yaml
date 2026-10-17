@@ -85,6 +85,13 @@ comparability:
   # Note marking a statement as an unofficial English translation (ignoring case).
   translation_note: "unofficial translation"
 
+lm:
+  # Loughran-McDonald Master Dictionary: licensed and git-ignored, download it
+  # separately. A word is in a category when that category's column is non-zero.
+  dictionary: data/lexicons/Loughran-McDonald_MasterDictionary_1993-2025.csv
+  # Per-document scores of prose segments.
+  path: data/processed/lm_scores.csv
+
 splits:
   # Fixed before the draw on 2026-10-16 and never changed afterwards.
   # tests/test_splits.py fails if the lists stop matching a draw from this seed.
