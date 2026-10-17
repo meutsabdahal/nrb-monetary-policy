@@ -47,8 +47,14 @@ rules:
 
   - id: R3
     name: monotonicity
-    states: A two-way instrument qualifies only if raising it always means tightening.
-    how: Judgement, recorded per term.
+    states: >-
+      A two-way instrument qualifies only if raising it always means tightening, or
+      always means easing, as expanding a refinancing facility does.
+    how: >-
+      Judgement, recorded per term as its polarity: direct when raising it tightens,
+      reverse when raising or expanding it eases. Amended on 2026-10-17, before R1 had
+      run: the first text admitted only instruments where raising tightens, which left
+      the refinancing facility without a rule to score under.
 
   - id: R4
     name: direction required
@@ -86,12 +92,13 @@ entry:
     are separate forms. No stemming. R1 counts all of a term's forms together.
   role: >-
     two_way (no direction of its own; scores only through R4, and R3 requires that
-    raising it always means tightening), one_way (carries its direction by itself,
-    R5), direction (an up or down word for R4; never scores alone) or negator (voids a
-    hit, S7; never scores).
+    raising it always means the same stance), one_way (carries its direction by
+    itself, R5), direction (an up or down word for R4; never scores alone) or negator
+    (voids a hit, S7; never scores).
   polarity: >-
-    For one_way, hawkish or dovish. For direction, up or down. None for two_way and
-    negator.
+    For two_way, direct (raising it tightens) or reverse (raising or expanding it
+    eases), as R3 requires. For one_way, hawkish or dovish. For direction, up or down.
+    None for negator.
   class: The term's class in candidates.yaml, kept for reference.
   anchors: >-
     Optional, an R6 remedy. Forms of which one must occur within window_tokens of the
@@ -141,8 +148,9 @@ scoring:
     name: two-way terms (R3, R4)
     states: >-
       A two_way occurrence scores only with a direction word within window_tokens of
-      it, on either side, in the same segment. It takes the nearest one: up scores
-      hawkish and down scores dovish. An up word and a down word at the same nearest
+      it, on either side, in the same segment. It takes the nearest one. For a direct
+      term, up scores hawkish and down scores dovish; for a reverse term, up scores
+      dovish and down scores hawkish. An up word and a down word at the same nearest
       distance cancel, and the occurrence does not score. One direction word may serve
       several two_way occurrences ("raised the CRR and the SLR" gives two hits).
 
