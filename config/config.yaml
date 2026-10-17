@@ -92,6 +92,11 @@ lm:
   # Per-document scores of prose segments.
   path: data/processed/lm_scores.csv
 
+stance:
+  # The stance lexicon: inclusion rules, entry schema, scoring spec, safeguards and
+  # terms. Its R4 window_tokens and S7 negation_tokens are the scoring parameters.
+  lexicon: data/stance_lexicon/hawkish_dovish.yaml
+
 splits:
   # Fixed before the draw on 2026-10-16 and never changed afterwards.
   # tests/test_splits.py fails if the lists stop matching a draw from this seed.
