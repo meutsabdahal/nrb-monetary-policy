@@ -1,0 +1,60 @@
+# Hawkish-dovish stance lexicon for NRB monetary policy statements.
+#
+# The six inclusion rules were written and committed before any term was chosen, so
+# that no rule can be bent toward a result. A term enters `terms` only when it passes
+# every rule that applies to it. Candidates come from outside the corpus and are listed,
+# each with its source, in candidates.yaml. R1 and R6 are checked on the lexicon_dev
+# documents only (nrbnlp.splits.guard_lexicon_inputs), and never with rate data.
+#
+# `states` is each rule as written for the methods chapter. `how` says how it is
+# applied, and the numeric keys are the rule's fixed parameters.
+
+rules:
+  - id: R1
+    name: occurrence
+    states: A term must occur at least twice across the pooled development documents.
+    how: >-
+      Mechanical. Count whole-word matches, ignoring case, in the prose segments of
+      all lexicon_dev documents together.
+    min_occurrences: 2
+
+  - id: R2
+    name: denotation
+    states: >-
+      It must name a monetary policy action, instrument or condition in NRB's usage,
+      checked against NRB's glossary.
+    how: Judgement, recorded per term with the glossary entry it was checked against.
+
+  - id: R3
+    name: monotonicity
+    states: A two-way instrument qualifies only if raising it always means tightening.
+    how: Judgement, recorded per term.
+
+  - id: R4
+    name: direction required
+    states: >-
+      An instrument with no direction of its own scores only when a direction word sits
+      within 12 tokens.
+    how: >-
+      Mechanical, at scoring time. The direction word is within window_tokens tokens
+      of the instrument, on either side, in the same segment.
+    window_tokens: 12
+
+  - id: R5
+    name: inherent direction
+    states: A one-way term must carry its direction by itself, without context.
+    how: Judgement, recorded per term.
+
+  - id: R6
+    name: sense purity
+    states: >-
+      In development occurrences the monetary sense must dominate; otherwise use an
+      anchor, a blocked collocation, a multiword form, or drop it.
+    how: >-
+      Judgement on every development occurrence. Purity is the share of a term's
+      lexicon_dev prose occurrences read as the monetary sense. A term below
+      min_purity is narrowed by one of the remedies and checked again, or dropped.
+    min_purity: 0.9
+    remedies: [anchor, blocked collocation, multiword form, drop]
+
+terms: []
