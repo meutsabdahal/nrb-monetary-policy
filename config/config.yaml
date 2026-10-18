@@ -144,6 +144,17 @@ stance:
   oos_report: reports/stance_oos.csv
   oos_summary: reports/stance_oos.md
 
+agreement:
+  # Agreement between FinBERT, net stance and LM uncertainty per document. No
+  # instrument is ground truth. For each comparison, the documents whose ranks disagree
+  # most, and for each the sentences that drive the gap on each instrument.
+  top_documents: 3
+  top_sentences: 10
+  correlations: reports/agreement.csv
+  documents: reports/agreement_documents.csv
+  sentences: reports/agreement_sentences.csv
+  summary: reports/agreement_summary.md
+
 periods:
   # Shock statements for H2: lists of doc_ids, chosen by the user and never by Claude
   # (AGENTS.md section 5). Every other LM-scored statement is stable. The user confirms
