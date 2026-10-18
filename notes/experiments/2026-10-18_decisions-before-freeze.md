@@ -380,3 +380,24 @@ Recorded on the user's instruction before the R6 audit runs. The lexicon has no 
 
 - **The remedy has no mechanism yet.** A hold word cannot carry blocked collocations: S11 and config have no place for them, and the engine has no such check. A spec clause, a config key and engine support are needed before any remedy is applied.
 - **A hold word still below 0.9 after its remedies:** what happens to it is not decided. It could leave `stance.hold_words`, or stay as a stated limitation.
+
+## Fourth amendment, 2026-10-18 (16:42 +0545)
+
+Recorded on the user's instruction before the R6 audit runs. The entries and amendments above are left as written.
+
+### D1. A hold word that stays impure is dropped
+
+- **Rule:** a hold word still below 0.9 after its remedies is dropped from `stance.hold_words`.
+- **Closes:** the second open point under C1.
+- **Remedies:** the only ones are blocked collocations. The engine now applies them (`stance.hold_word_blocked`, S11; commits `8411bd5` and `86af9ff`), which closes the first open point under C1.
+- **Not changed:** the 0.9 threshold per hold word is R6's `min_purity`.
+
+### D2. One list of stated limitations
+
+`notes/limitations.md`, tracked from now on, is the single list of the limitations the thesis states. It starts with:
+
+- summary items 24 to 30;
+- the Preeti font (decision 10);
+- the post-2019 statements studied before this split (second amendment);
+- the one pre-2019 held-out statement (decision 13);
+- the policy rate's weak source, until a source and page are found (open item 1).

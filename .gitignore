@@ -33,6 +33,8 @@ Loughran-McDonald_MasterDictionary*.csv
 # data/stance_lexicon/, data/registry/ and data/baselines/ are tracked.
 
 AGENTS.md
-# Notes stay local, except the experiment logs, which are tracked.
+# Notes stay local, except the experiment logs and the list of stated limitations,
+# which are tracked.
 notes/*
 !notes/experiments/
+!notes/limitations.md
