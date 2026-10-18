@@ -99,10 +99,24 @@ comparability:
   # Note marking a statement as an unofficial English translation (ignoring case).
   translation_note: "unofficial translation"
 
+# Decision 7 in notes/experiments/2026-10-18_decisions-before-freeze.md. The segments
+# that stance, LM and FinBERT score. body: prose segments in numbered paragraphs, with
+# no headings, contents or back matter. Whole-document scoring (every prose segment)
+# is the step 4.2 sensitivity check. No code reads these keys yet: every script still
+# scores the whole document.
+scoring_scope: body
+scoring_scope_sensitivity: whole_document
+
 lm:
   # Loughran-McDonald Master Dictionary: licensed and git-ignored, download it
   # separately. A word is in a category when that category's column is non-zero.
   dictionary: data/lexicons/Loughran-McDonald_MasterDictionary_1993-2025.csv
+  # Decision 8 in notes/experiments/2026-10-18_decisions-before-freeze.md, replacing
+  # the non-zero rule above once wired: a word counts only when its category column
+  # holds a positive year (words LM marks as dropped no longer count), and "may" is
+  # not counted when it is the month. No code reads these keys yet.
+  positive_years_only: true
+  exclude_may_month: true
   # Per-document scores of prose segments.
   path: data/processed/lm_scores.csv
 
@@ -143,6 +157,27 @@ stance:
   # all documents together and leave-one-out, by rate_type. Every p-value is diagnostic.
   oos_report: reports/stance_oos.csv
   oos_summary: reports/stance_oos.md
+  # Decisions recorded before the freeze in
+  # notes/experiments/2026-10-18_decisions-before-freeze.md, numbered as there. No code
+  # reads these keys yet: until the scoring spec (S5, S7) and the engine are amended,
+  # the lexicon file's spec and its negation_tokens still apply.
+  # Decision 2: an instrument whose nearest word within the R4 window is one of these
+  # scores nothing.
+  hold_words: [
+    "unchanged", "maintained", "kept", "retained", "remain", "remains", "remained",
+  ]
+  # Decision 3: when an up word and a down word are equally near an instrument, the
+  # one before the instrument wins. The audit counts ties.
+  tie_rule: preceding
+  # Decision 4: Loughran and McDonald (2011). One of these within negation_window
+  # tokens before a direction word or one-way term voids the hit. Replaces the Shah et
+  # al. (2023) panel C list.
+  negators: ["no", "not", "none", "neither", "never", "nobody"]
+  negation_window: 3
+  # Decision 6: terms flagged rate_term in the lexicon. A repo rate form gets the flag
+  # if one is added with a source. Every stance result is reported in both versions.
+  rate_terms: ["policy rate", "bank rate"]
+  versions: [all_terms, excluding_rate_terms]
 
 thesis:
   # Final figures (PDF and PNG) and tables (CSV and LaTeX), built by
@@ -170,9 +205,14 @@ sensitivity:
   # the frozen lexicon, which is never edited, and are reported only.
   windows: [8, 12, 16]
   top_drops: 5
+  # Decision 11 in notes/experiments/2026-10-18_decisions-before-freeze.md: the
+  # variants reported. The withheld add-back variant is dropped. No code reads this
+  # key yet.
+  variants: [window, drop_one]
   # The variants score lexicon_test documents with lexicons other than the frozen one,
   # an exception to AGENTS.md section 6 ("scored once, with the frozen lexicon") that
-  # only the user can allow, by setting this to true.
+  # only the user can allow, by setting this to true. Decision 11: allowed only after
+  # 09_stance_oos.py has run and its run is logged.
   allow_held_out_variants: false
   table: reports/sensitivity.csv
   summary: reports/sensitivity.md
@@ -180,6 +220,9 @@ sensitivity:
 mt:
   # IndicTrans2 on the Nepali originals: an optional robustness check only, never an
   # input to main results (AGENTS.md section 4). Distilled model, inference on CPU.
+  # Decision 10 in notes/experiments/2026-10-18_decisions-before-freeze.md: dropped
+  # from the thesis, because the Nepali PDFs use the Preeti font. 13_mt_check.py is to
+  # leave make all; the Makefile is not changed yet.
   model: ai4bharat/indictrans2-indic-en-dist-200M
   # The model's Hugging Face commit, pinned (main on 2026-10-18). The repository is
   # gated and runs its own code (trust_remote_code), so the code at this commit is
@@ -245,6 +288,9 @@ h2:
   bootstrap_seed: 20261018
   bootstrap_draws: 10000
   interval: 0.95
+  # Decision 8 in notes/experiments/2026-10-18_decisions-before-freeze.md: modal
+  # confidence is descriptive only, not tested in H2. No code reads this key yet.
+  modal_confidence: descriptive
   effects: reports/h2_effects.csv
   leave_one_out: reports/h2_leave_one_out.csv
   summary: reports/h2_summary.md
