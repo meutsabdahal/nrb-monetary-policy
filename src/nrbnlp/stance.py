@@ -51,7 +51,9 @@ VERSIONS = ("all_terms", "excluding_rate_terms")
 # Tie rules the engine implements (S5); stance.tie_rule must be one of them.
 TIE_RULES = ("preceding",)
 # The settings in config's stance section that scoring reads; they enter the digest (S9).
-SETTINGS = ("hold_words", "tie_rule", "negators", "negation_window", "rate_terms")
+SETTINGS = (
+    "hold_words", "hold_word_blocked", "tie_rule", "negators", "negation_window", "rate_terms",
+)  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -72,6 +74,8 @@ class Lexicon:
     negation: int  # stance.negation_window
     negators: tuple[str, ...]  # stance.negators
     hold_words: tuple[str, ...]  # stance.hold_words
+    # stance.hold_word_blocked: (hold word, its blocked collocations), S11
+    hold_blocked: tuple[tuple[str, tuple[str, ...]], ...]
     frozen: bool
     digest: str  # short sha256 of the lexicon file and its scoring settings
 
@@ -173,6 +177,18 @@ def lexicon_from_values(
                 f"{entry.term}: rate_term is {entry.rate_term}, but stance.rate_terms "
                 f"{'lists' if entry.term in rate_terms else 'does not list'} it"
             )
+    hold_blocked = tuple(
+        (word, tuple(collocations))
+        for word, collocations in (settings["hold_word_blocked"] or {}).items()
+    )
+    for word, collocations in hold_blocked:
+        if word not in settings["hold_words"]:
+            raise ValueError(f"stance.hold_word_blocked: {word!r} is not a hold word")
+        for collocation in collocations:
+            if not _occurrences(_tokens(collocation), [word]):
+                raise ValueError(
+                    f"stance.hold_word_blocked: {collocation!r} does not contain {word!r}"
+                )
     forms = {_tokens(form): entry.term for entry in entries for form in entry.forms}
     for key in ("negators", "hold_words"):
         for word in settings[key]:
@@ -186,6 +202,7 @@ def lexicon_from_values(
         negation=int(settings["negation_window"]),
         negators=tuple(settings["negators"]),
         hold_words=tuple(settings["hold_words"]),
+        hold_blocked=hold_blocked,
         frozen=bool(values["frozen"]),
         digest=digest,
     )
@@ -379,7 +396,14 @@ def _segment(text: str, lexicon: Lexicon) -> tuple[list[Hit], list[Hold]]:
     tokens = words(text)
     by_role = {role: [e for e in lexicon.entries if e.role == role] for role in POLARITIES}
     negators = _occurrences(tokens, lexicon.negators)
-    holds = _occurrences(tokens, lexicon.hold_words)
+    # A hold word inside one of its blocked collocations does not hold (S11).
+    blocked = {word: _occurrences(tokens, forms) for word, forms in lexicon.hold_blocked}
+    holds = [
+        hold
+        for hold in _occurrences(tokens, lexicon.hold_words)
+        if not any(b_start <= hold[0] and hold[1] <= b_last
+                   for b_start, b_last, _ in blocked.get(hold[2], ()))
+    ]  # fmt: skip
 
     first = _select(
         _candidates(tokens, by_role["two_way"] + by_role["direction"], lexicon.window), set()

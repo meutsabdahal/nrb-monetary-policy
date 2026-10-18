@@ -162,8 +162,9 @@ stance:
   oos_summary: reports/stance_oos.md
   # Decisions recorded before the freeze in
   # notes/experiments/2026-10-18_decisions-before-freeze.md, numbered as there. The
-  # engine (nrbnlp.stance) reads hold_words, tie_rule, negators, negation_window and
-  # rate_terms (S5, S7, S11, S12), and they enter the lexicon digest (S9), so a change
+  # engine (nrbnlp.stance) reads hold_words, hold_word_blocked, tie_rule, negators,
+  # negation_window and rate_terms (S5, S7, S11, S12), and they enter the lexicon digest
+  # (S9), so a change
   # after the freeze cannot pass for the frozen lexicon. versions names the two versions
   # of every stance figure; a test checks it against nrbnlp.stance.VERSIONS.
   # Decision 2: an instrument whose nearest word within the R4 window is one of these
@@ -172,6 +173,10 @@ stance:
   hold_words: [
     "unchanged", "maintained", "kept", "retained", "remain", "remains", "remained",
   ]
+  # S11: each hold word's blocked collocations, inside which it does not hold, for
+  # example kept: ["kept rising"]. The only remedy for a hold word in the R6 audit;
+  # empty until the audit adds one.
+  hold_word_blocked: {}
   # Decision 3: when an up word and a down word are equally near an instrument, the
   # one before the instrument wins. The audit counts ties.
   tie_rule: preceding

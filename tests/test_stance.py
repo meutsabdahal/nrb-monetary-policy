@@ -164,6 +164,30 @@ def test_holds_name_the_hold_word_and_the_direction_word_left_free() -> None:
     assert segment_holds("The CRR was raised.", LEXICON) == []
 
 
+def test_a_blocked_collocation_stops_a_hold_word_from_holding() -> None:
+    blocked = make_lexicon(settings={**SETTINGS, "hold_word_blocked": {"kept": ["kept rising"]}})
+    # "kept" is 3 tokens from the CRR and "raised" 7: held, unless "kept rising" is blocked.
+    text = "The CRR, as inflation kept rising, was later raised further."
+    assert scored(text) == []
+    assert scored(text, blocked) == [("cash reserve ratio", "hawkish")]
+    assert segment_holds(text, blocked) == []
+    # The instruction's example: "raised" (2 tokens) is nearer than "kept" (4), so the
+    # CRR scores hawkish whether or not "kept rising" is blocked.
+    example = "inflation kept rising and the CRR was raised"
+    assert scored(example) == scored(example, blocked) == [("cash reserve ratio", "hawkish")]
+    # "kept" elsewhere still holds.
+    assert scored("The CRR was kept, though rates were raised.", blocked) == []
+
+
+@pytest.mark.parametrize(("blocked", "message"), [
+    ({"rising": ["kept rising"]}, "is not a hold word"),
+    ({"kept": ["remained high"]}, "does not contain"),
+])  # fmt: skip
+def test_invalid_hold_word_collocations_are_refused(blocked: dict, message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        make_lexicon(settings={**SETTINGS, "hold_word_blocked": blocked})
+
+
 def test_hold_word_as_near_as_the_direction_word_holds_the_instrument() -> None:
     assert segment_hits("Kept CRR raised.", LEXICON) == []
     # A hold word farther than the direction word does not.
@@ -352,7 +376,8 @@ def test_digest_covers_the_lexicon_file_and_its_scoring_settings(tmp_path: Path)
                                     "frozen": True, "terms": TERMS}), encoding="utf-8")  # fmt: skip
     digest = load_lexicon(path, SETTINGS).digest
     assert load_lexicon(path, dict(SETTINGS)).digest == digest
-    for key, value in (("negators", ["not"]), ("hold_words", ["kept"]), ("negation_window", 2)):
+    for key, value in (("negators", ["not"]), ("hold_words", ["kept"]), ("negation_window", 2),
+                       ("hold_word_blocked", {"kept": ["kept rising"]})):  # fmt: skip
         assert load_lexicon(path, {**SETTINGS, key: value}).digest != digest
 
 
