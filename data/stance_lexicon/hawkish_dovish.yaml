@@ -94,12 +94,16 @@ entry:
   role: >-
     two_way (no direction of its own; scores only through R4, and R3 requires that
     raising it always means the same stance), one_way (carries its direction by
-    itself, R5), direction (an up or down word for R4; never scores alone) or negator
-    (voids a hit, S7; never scores).
+    itself, R5) or direction (an up or down word for R4; never scores alone).
+    Negators (S7) and hold words (S11) are not entries: they come from config.
   polarity: >-
     For two_way, direct (raising it tightens) or reverse (raising or expanding it
     eases), as R3 requires. For one_way, hawkish or dovish. For direction, up or down.
-    None for negator.
+  rate_term: >-
+    Optional, true for a rate-setting term (the policy rate, the bank rate, and any
+    repo rate form added later with a source); false when left out. The entries
+    flagged must be exactly the terms in stance.rate_terms in config. Their hits count
+    in the all-terms figures only (S12).
   class: The term's class in candidates.yaml, kept for reference.
   anchors: >-
     Optional, an R6 remedy. Forms of which one must occur within window_tokens of the
@@ -114,6 +118,10 @@ entry:
 # S9 and G1 were amended on 2026-10-17, still before any engine code, to take the
 # additions of the step 3.3 prompt: two-pass matching, a direction word used once,
 # net stance as a secondary figure, and the prompt's tests.
+# Amended on 2026-10-18 (step 8.3), before the engine change and before any stance
+# score, with decisions 2, 3, 4 and 6 of
+# notes/experiments/2026-10-18_decisions-before-freeze.md: hold words (S11), the tie
+# rule (S5), negators from config (S7) and rate terms (S12). S3, S9, G1 and G3 follow.
 scoring:
   - id: S1
     name: input
@@ -139,7 +147,9 @@ scoring:
       passes. The first matches two_way and direction forms and pairs them (S5). The
       second matches one_way forms on the tokens the first did not consume: all but
       those of two_way matches and of direction words used in a pair (S6). Negators
-      are matched on their own and only void hits (S7). Within a pass, where matches
+      (S7) and hold words (S11) come from config and are matched on their own, on
+      every token; they never score, are never consumed, and may not also be a form
+      of an entry. Within a pass, where matches
       overlap, the longest wins, and between equal lengths the earlier start, so a
       token belongs to at most one match and "reverse repo" never also counts as
       "repo". A form may belong to only one entry per pass.
@@ -159,13 +169,15 @@ scoring:
       A two_way occurrence scores only with a direction word within window_tokens of
       it, on either side, in the same segment. Pairs are formed nearest first, across
       all two_way occurrences and direction words in the segment, ties going to the
-      earlier occurrence and then the earlier direction word. A direction word is
-      consumed by its pair and never counts twice ("raised the CRR and the SLR" gives
-      one hit), and each occurrence pairs at most once. For a direct term, up scores
-      hawkish and down scores dovish; for a reverse term, up scores dovish and down
-      scores hawkish. When an occurrence's nearest unused direction words include an
-      up and a down word at the same distance, it pairs with neither and consumes
-      nothing.
+      earlier occurrence and then the earlier direction word. An occurrence held by a
+      hold word (S11) pairs with nothing. A direction word is consumed by its pair and
+      never counts twice ("raised the CRR and the SLR" gives one hit), and each
+      occurrence pairs at most once. For a direct term, up scores hawkish and down
+      scores dovish; for a reverse term, up scores dovish and down scores hawkish.
+      Ties (decision 3): when an occurrence's nearest unused direction words include
+      an up and a down word at the same distance, and no hold word is as near, the
+      word before the occurrence wins, as the ordering above gives. The hit is flagged
+      as a tie, and the audit counts ties.
 
   - id: S6
     name: one-way terms (R5)
@@ -177,11 +189,16 @@ scoring:
   - id: S7
     name: negation
     states: >-
-      A hit is voided when a negator ends within negation_tokens before the hit's
-      term, or, for a two_way hit, before its direction word. A voided hit scores
-      neither way and is counted separately; a voided two_way pair still consumes its
-      direction word. Negation voids instead of flipping: "did not raise the CRR"
-      describes a hold, not easing.
+      A hit is voided when a negator ends within stance.negation_window tokens (3)
+      before the hit's term (the instrument of a two_way hit, or a one_way term) or,
+      for a two_way hit, before its direction word, in the same segment. The negators
+      are stance.negators in config (decision 4): those of Loughran and McDonald
+      (2011), no, not, none, neither, never and nobody, and "cannot", the one-word
+      form of "can not". A voided hit scores neither way and is counted separately; a
+      voided two_way pair still consumes its direction word. Negation voids instead of
+      flipping: "did not raise the CRR" describes a hold, not easing.
+    # Read by the engine until step 8.3's code change, which takes the window from
+    # config (stance.negation_window) and removes this key.
     negation_tokens: 3
 
   - id: S8
@@ -195,14 +212,19 @@ scoring:
   - id: S9
     name: output
     states: >-
-      Per document: doc_id, prose_segments, hawkish_segments, dovish_segments,
-      hawkish_intensity, dovish_intensity, hawkish_hits, dovish_hits, negated_hits,
-      the sha256 of this lexicon file, and net_stance, (hawkish_hits - dovish_hits) /
-      (hawkish_hits + dovish_hits), undefined without hits. Net stance is a secondary
-      figure only; the intensities are the measures. Per hit, for the audit: doc_id,
-      seg_id, term,
-      matched form, role, polarity, the direction word and its distance for a two_way
-      hit, and whether the hit was voided.
+      Per document, in each version (S12): hawkish_segments, dovish_segments,
+      hawkish_intensity, dovish_intensity, hawkish_hits, dovish_hits, negated_hits and
+      net_stance, (hawkish_hits - dovish_hits) / (hawkish_hits + dovish_hits),
+      undefined without hits. The all-terms figures carry these names, and the
+      figures excluding rate terms the same names ending in _excluding_rate_terms.
+      Once per document, since they do not depend on the terms: doc_id,
+      prose_segments, and the lexicon digest, the sha256 of this file together with
+      the scoring settings it reads from config (stance.hold_words, tie_rule,
+      negators, negation_window and rate_terms), so that a change to either changes
+      the digest (G3). Net stance is a secondary figure only; the intensities are the
+      measures. Per hit, for the audit: doc_id, seg_id, term, matched form, role,
+      polarity, the direction word, its distance and whether it was a tie (S5) for a
+      two_way hit, and whether the hit was voided.
 
   - id: S10
     name: past actions
@@ -210,6 +232,29 @@ scoring:
       All prose is scored, whether it announces new measures or reviews past ones
       ("the CRR was raised last year"). This is a known limitation of the main
       measure; no section detection corrects it.
+
+  - id: S11
+    name: hold words
+    states: >-
+      The hold words are stance.hold_words in config (decision 2): unchanged,
+      maintained, kept, retained, remain, remains and remained. When a two_way
+      occurrence would pair (S5), its nearest hold word within window_tokens, on
+      either side, in the same segment, is compared with the direction word it would
+      pair with, its nearest unused one. When the hold word is as near or nearer, the
+      occurrence scores nothing and pairs with nothing, and the direction word stays
+      available to other occurrences. A hold word is never consumed, so one hold word
+      can hold every occurrence within its window. It needs no R2 source, because it
+      can only prevent a hit, never add one.
+
+  - id: S12
+    name: rate terms
+    states: >-
+      An entry with rate_term true is a rate-setting term (decision 6). Every
+      per-document figure is computed in two versions, labelled as stance.versions in
+      config: all_terms, with every entry, and excluding_rate_terms, which scores the
+      document again with the rate_term entries removed from the lexicon, so that a
+      direction word they would have taken is free for other occurrences. Every stance
+      result is reported in both versions.
 
 # What the engine must refuse, so that results cannot feed back into the lexicon.
 safeguards:
@@ -220,13 +265,21 @@ safeguards:
       each clause, including: "CRR decreased from 4 percent to 3 percent" scores
       dovish; "the CRR was kept unchanged" scores nothing; "reduce risk" is blocked;
       "tightened" matches only if listed; a direction word never counts twice; R4 at
-      distance 12 scores and at 13 does not; the nearest direction word wins;
-      equidistant up and down words cancel; no direction word is taken across a
-      segment boundary; a direction word alone never scores; a one_way term scores
-      alone; a consumed direction word is not matched again as a one_way form; a
-      reverse two_way term scores the other way round; a negator at 3 tokens voids
-      and at 4 does not; "reverse repo" never counts as "repo"; anchors work; debris
-      is never scored; a segment counts once per polarity and can count for both.
+      distance 12 scores and at 13 does not; the nearest direction word wins; no
+      direction word is taken across a segment boundary; a direction word alone never
+      scores; a one_way term scores alone; a consumed direction word is not matched
+      again as a one_way form; a reverse two_way term scores the other way round; a
+      negator at 3 tokens voids and at 4 does not; "reverse repo" never counts as
+      "repo"; anchors work; debris is never scored; a segment counts once per polarity
+      and can count for both. Amended on 2026-10-18 (step 8.3), replacing "equidistant
+      up and down words cancel": "the CRR was kept unchanged though other rates were
+      raised" scores nothing; a hold word as near as the direction word holds the
+      instrument and leaves the direction word to another; "raised the CRR and cut the
+      SLR" gives one hawkish and one dovish hit; when an up and a down word are equally
+      near, the one before the instrument wins and the hit is flagged as a tie; "the
+      policy rate has not been raised" scores nothing; a negator before the instrument
+      voids its hit; a rate_term hit counts in the all-terms figures only, and without
+      it a shared direction word goes to the other instrument.
 
   - id: G2
     name: development documents only
@@ -238,8 +291,9 @@ safeguards:
     name: freeze before held-out scoring
     states: >-
       The engine refuses a lexicon_test document unless `frozen` is true. A held-out
-      run records this file's sha256 in its output and is logged, and the engine
-      refuses to replace held-out scores made with a different lexicon.
+      run records the lexicon digest (S9: this file and its scoring settings in
+      config) in its output and is logged, and the engine refuses to replace held-out
+      scores made with a different digest.
 
 # Set to true only when the lexicon is final, before held-out documents are scored (G3).
 frozen: false
