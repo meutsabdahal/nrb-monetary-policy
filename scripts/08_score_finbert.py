@@ -1,0 +1,122 @@
+"""Score each statement's prose segments with ProsusAI/finbert, a comparison instrument.
+
+FinBERT is not a measure of stance or uncertainty; it is run, for inference only and on
+CPU, to compare the lexicon measures against. Per sentence (prose segment): word
+pieces, whether it was truncated, P(positive), P(negative), P(neutral) and the label.
+Per document: the length-weighted mean of P(positive) - P(negative) and each label's
+share of sentences. Probabilities are cached per document in paths.interim, and a
+rerun reads the cache instead of scoring when nothing that can change them has changed.
+"""
+
+import argparse
+import sys
+import time
+from pathlib import Path
+
+import pandas as pd
+
+from nrbnlp.config import load_config
+from nrbnlp.finbert import cache_key, cached_classify, classify, document_scores, load_model
+from nrbnlp.lm_scoring import words
+from nrbnlp.registry import read_registry
+
+SEGMENT_COLUMNS = ["doc_id", "seg_id", "para_id", "text", "is_prose"]
+SHOWN = (
+    "doc_id",
+    "sentences",
+    "truncated",
+    "pos_minus_neg",
+    "share_positive",
+    "share_negative",
+    "share_neutral",
+    "source",
+)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", type=Path, default=Path("config/config.yaml"))
+    args = parser.parse_args()
+
+    config = load_config(args.config)
+    settings = config.values["finbert"]
+    interim = config.path(config.values["paths"]["interim"])
+    segments_name = config.values["segmentation"]["segments_name"]
+    _, registry = read_registry(config.path(config.values["registry"]["path"]))
+
+    loaded = {}
+
+    def classifier(texts):
+        # The model loads only when a document is not in the cache.
+        if not loaded:
+            loaded["model"] = load_model(settings["model"], settings["revision"])
+        tokenizer, model = loaded["model"]
+        return classify(texts, tokenizer, model, settings["batch_size"], settings["max_length"])
+
+    documents, sentences, missing = [], [], []
+    started = time.perf_counter()
+    for entry in registry:
+        doc_id = entry["doc_id"]
+        path = interim / segments_name.format(doc_id=doc_id)
+        if not path.is_file():
+            missing.append(doc_id)
+            continue
+        segments = pd.read_parquet(path, columns=SEGMENT_COLUMNS)
+        prose = segments[segments["is_prose"]].reset_index(drop=True)
+        texts = list(prose["text"])
+        key = cache_key(
+            settings["model"],
+            settings["revision"],
+            settings["batch_size"],
+            settings["max_length"],
+            texts,
+        )
+        cache = interim / settings["cache_name"].format(doc_id=doc_id)
+        results, from_cache = cached_classify(texts, cache, key, classifier)
+        documents.append(
+            {
+                "doc_id": doc_id,
+                "fy_bs": entry["fy_bs"],
+                "fy_gregorian": entry["fy_gregorian"],
+                **document_scores(texts, results),
+                "source": "cache" if from_cache else "scored",
+            }
+        )
+        for segment, text, result in zip(prose.itertuples(), texts, results, strict=True):
+            sentences.append(
+                {
+                    "doc_id": doc_id,
+                    "seg_id": segment.seg_id,
+                    "para_id": segment.para_id,
+                    "words": len(words(text)),
+                    **result,
+                    "text": text,
+                }
+            )
+    elapsed = time.perf_counter() - started
+    if not documents:
+        print("no segmented documents to score", file=sys.stderr)
+        return 1
+
+    table = pd.DataFrame(documents)
+    for key_name, frame in (("path", table.drop(columns="source")), ("sentences", sentences)):
+        out = config.path(settings[key_name])
+        out.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(frame).to_csv(out, index=False, lineterminator="\n")
+
+    print(f"config {config.digest()}")
+    print(
+        f"model {settings['model']} at {settings['revision'][:12]}, batch size "
+        f"{settings['batch_size']}, max length {settings['max_length']}"
+    )
+    print(table[list(SHOWN)].to_string(index=False, float_format="{:.4f}".format))
+    scored = int((table["source"] == "scored").sum())
+    print(f"{scored} documents scored, {len(table) - scored} read from the cache, {elapsed:.1f}s")
+    if missing:
+        print(f"not segmented, left out: {', '.join(missing)}")
+    print(f"wrote {settings['path']} and {settings['sentences']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

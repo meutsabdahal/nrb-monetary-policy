@@ -92,6 +92,24 @@ lm:
   # Per-document scores of prose segments.
   path: data/processed/lm_scores.csv
 
+finbert:
+  # ProsusAI/finbert, inference only, on CPU: a comparison instrument, never a measure
+  # of stance or uncertainty.
+  model: ProsusAI/finbert
+  # The model's Hugging Face commit, pinned so that every run loads the same weights
+  # (the commit cached as refs/main; its weights are pytorch_model.bin).
+  revision: 4556d13015211d73dccd3fdd39d39232506f3e43
+  batch_size: 16
+  # Longest input in word pieces, [CLS] and [SEP] included: the model's own limit
+  # (max_position_embeddings 512). A longer sentence is truncated and flagged.
+  max_length: 512
+  # Per-sentence cache, one file per document inside paths.interim. A rerun reads it
+  # instead of scoring when nothing that can change the probabilities has changed.
+  cache_name: "{doc_id}.finbert.cache.json"
+  # Per-sentence probabilities and labels, and per-document scores.
+  sentences: data/processed/finbert_sentences.csv
+  path: data/processed/finbert_scores.csv
+
 stance:
   # The stance lexicon: inclusion rules, entry schema, scoring spec, safeguards and
   # terms. Its R4 window_tokens and S7 negation_tokens are the scoring parameters.
