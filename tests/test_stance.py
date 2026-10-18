@@ -5,8 +5,11 @@ import math
 from pathlib import Path
 
 import pytest
+import yaml
 
+from nrbnlp import stance
 from nrbnlp.stance import (
+    VERSIONS,
     FreezeError,
     document_scores,
     guard_held_out,
@@ -14,9 +17,22 @@ from nrbnlp.stance import (
     lexicon_from_values,
     load_lexicon,
     segment_hits,
+    version_of,
+    versioned,
+    without_rate_terms,
 )
 
-# A toy lexicon with every role, a reverse two_way term, a blocked form and an anchor.
+ROOT = Path(__file__).resolve().parents[1]
+STANCE_CONFIG = yaml.safe_load((ROOT / "config" / "config.yaml").read_text(encoding="utf-8"))[
+    "stance"
+]
+# The scoring settings of config's stance section: the decided hold words, tie rule,
+# negators, negation window and rate terms.
+SETTINGS = {key: STANCE_CONFIG[key] for key in stance.SETTINGS}
+EXCLUDING = VERSIONS[1]
+
+# A toy lexicon with every role, a reverse two_way term, a rate term, a blocked form and
+# an anchor.
 TERMS = [
     {"term": "cash reserve ratio", "role": "two_way", "polarity": "direct",
      "forms": ["CRR", "cash reserve ratio"]},
@@ -33,18 +49,14 @@ TERMS = [
     {"term": "repo", "role": "one_way", "polarity": "dovish", "forms": ["repo"]},
     {"term": "easing", "role": "one_way", "polarity": "dovish", "forms": ["easing"],
      "anchors": ["monetary"]},
-    {"term": "negation", "role": "negator", "forms": ["did not", "was not", "will not"]},
+    {"term": "policy rate", "role": "two_way", "polarity": "direct", "forms": ["policy rate"],
+     "rate_term": True},
 ]  # fmt: skip
 
 
-def make_lexicon(terms: list[dict] = TERMS, frozen: bool = False):
-    values = {
-        "rules": [{"id": "R4", "window_tokens": 12}],
-        "scoring": [{"id": "S7", "negation_tokens": 3}],
-        "frozen": frozen,
-        "terms": terms,
-    }
-    return lexicon_from_values(values, digest="toy")
+def make_lexicon(terms: list[dict] = TERMS, frozen: bool = False, settings=SETTINGS):
+    values = {"rules": [{"id": "R4", "window_tokens": 12}], "frozen": frozen, "terms": terms}
+    return lexicon_from_values(values, settings, digest="toy")
 
 
 LEXICON = make_lexicon()
@@ -118,8 +130,46 @@ def test_nearest_direction_word_wins() -> None:
     assert scored("Rates were cut while the CRR was raised.") == [("cash reserve ratio", "hawkish")]
 
 
-def test_equidistant_up_and_down_cancel() -> None:
-    assert scored("They raised CRR cut.") == []
+@pytest.mark.parametrize(("text", "expected"), [
+    ("They raised CRR cut.", "hawkish"),
+    ("They cut CRR raised.", "dovish"),
+])  # fmt: skip
+def test_equidistant_up_and_down_word_before_wins_and_is_flagged(text, expected) -> None:
+    hits = segment_hits(text, LEXICON)
+    assert [(h.term, h.stance, h.tie) for h in hits] == [("cash reserve ratio", expected, True)]
+
+
+def test_raised_crr_and_cut_slr_gives_one_hit_each() -> None:
+    hits = segment_hits("The NRB raised the CRR and cut the SLR.", LEXICON)
+    assert [(h.term, h.stance, h.direction, h.tie) for h in hits] == [
+        ("cash reserve ratio", "hawkish", "raised", True),
+        ("statutory liquidity requirement", "dovish", "cut", False),
+    ]
+
+
+# Hold words (S11)
+
+
+def test_unchanged_instrument_does_not_borrow_a_nearby_direction_word() -> None:
+    text = "the CRR was kept unchanged though other rates were raised"
+    assert segment_hits(text, LEXICON) == []
+
+
+def test_hold_word_as_near_as_the_direction_word_holds_the_instrument() -> None:
+    assert segment_hits("Kept CRR raised.", LEXICON) == []
+    # A hold word farther than the direction word does not.
+    assert scored("The CRR was raised and later kept unchanged.") == [
+        ("cash reserve ratio", "hawkish")
+    ]
+
+
+def test_held_instrument_leaves_its_direction_word_to_another() -> None:
+    # The CRR is nearer "raised" but held, so the SLR takes it; one hold word is not
+    # consumed by holding.
+    assert scored("The CRR unchanged, raised in turn the SLR.") == [
+        ("statutory liquidity requirement", "hawkish")
+    ]
+    assert scored("The CRR and SLR unchanged, raised.") == []
 
 
 def test_no_direction_word_across_segments() -> None:
@@ -172,10 +222,31 @@ def test_anchor_required_within_window() -> None:
 @pytest.mark.parametrize(("text", "voided"), [
     ("The NRB did not further quickly raise the CRR.", True),
     ("The NRB did not further very quickly raise the CRR.", False),
+    ("The NRB cannot raise the CRR.", True),
+    ("Never was the CRR raised.", True),
 ])  # fmt: skip
 def test_negator_voids_within_three_tokens(text: str, voided: bool) -> None:
     hits = segment_hits(text, LEXICON)
     assert [(h.term, h.voided) for h in hits] == [("cash reserve ratio", voided)]
+
+
+def test_policy_rate_has_not_been_raised_scores_nothing() -> None:
+    hits = segment_hits("The policy rate has not been raised.", LEXICON)
+    assert [(h.term, h.voided) for h in hits] == [("policy rate", True)]
+    scores = document_scores([("The policy rate has not been raised.", True)], LEXICON)
+    assert (scores["hawkish_hits"], scores["dovish_hits"], scores["negated_hits"]) == (0, 0, 1)
+
+
+def test_negator_before_the_instrument_voids_its_hit() -> None:
+    # "not" is 2 tokens before the CRR and 7 before "raised".
+    hits = segment_hits("Not the CRR, which the bank then raised.", LEXICON)
+    assert [(h.term, h.voided) for h in hits] == [("cash reserve ratio", True)]
+
+
+def test_negators_and_window_come_from_config() -> None:
+    lexicon = make_lexicon(settings={**SETTINGS, "negators": ["hardly"], "negation_window": 1})
+    assert [h.voided for h in segment_hits("The NRB hardly raised the CRR.", lexicon)] == [True]
+    assert [h.voided for h in segment_hits("The NRB did not raise the CRR.", lexicon)] == [False]
 
 
 def test_negated_one_way_is_counted_separately() -> None:
@@ -207,6 +278,47 @@ def test_segment_counts_once_per_polarity_and_can_count_for_both() -> None:
     assert scores["lexicon_sha256"] == "toy"
 
 
+# Rate terms and the two versions (S12)
+
+
+def test_rate_term_hit_counts_in_the_all_terms_figures_only() -> None:
+    scores = document_scores([("The policy rate was raised.", True)], LEXICON)
+    assert (scores["hawkish_hits"], scores["hawkish_intensity"]) == (1, 100.0)
+    excluded = {name: scores[versioned(name, EXCLUDING)] for name in ("hawkish_hits",
+                "hawkish_intensity", "net_stance")}  # fmt: skip
+    assert excluded["hawkish_hits"] == 0 and excluded["hawkish_intensity"] == 0.0
+    assert math.isnan(excluded["net_stance"])
+
+
+def test_without_rate_terms_a_shared_direction_word_goes_to_the_other_instrument() -> None:
+    text = "The NRB raised the policy rate and the CRR."
+    assert scored(text) == [("policy rate", "hawkish")]
+    assert scored(text, without_rate_terms(LEXICON)) == [("cash reserve ratio", "hawkish")]
+    scores = document_scores([(text, True)], LEXICON)
+    assert scores["hawkish_hits"] == scores[versioned("hawkish_hits", EXCLUDING)] == 1
+
+
+def test_every_figure_is_given_in_both_versions() -> None:
+    scores = document_scores([("The CRR was raised.", True)], LEXICON)
+    figures = ["hawkish_segments", "dovish_segments", "hawkish_intensity", "dovish_intensity",
+               "hawkish_hits", "dovish_hits", "negated_hits", "net_stance"]  # fmt: skip
+    assert list(scores) == [
+        "prose_segments",
+        *(versioned(name, version) for version in VERSIONS for name in figures),
+        "lexicon_sha256",
+    ]
+    assert all(version_of(versioned(name, v)) == v for v in VERSIONS for name in figures)
+
+
+def test_rate_term_flags_must_match_config() -> None:
+    with pytest.raises(ValueError, match="does not list"):
+        make_lexicon(settings={**SETTINGS, "rate_terms": []})
+    with pytest.raises(ValueError, match="lists"):
+        make_lexicon(edited("policy rate", rate_term=False))
+    with pytest.raises(ValueError, match="not true or false"):
+        make_lexicon(edited("policy rate", rate_term="yes"))
+
+
 def test_net_stance_is_nan_without_hits() -> None:
     scores = document_scores([("Nothing here bears on policy.", True)], LEXICON)
     assert math.isnan(scores["net_stance"])
@@ -217,10 +329,26 @@ def test_net_stance_is_nan_without_hits() -> None:
 
 
 def test_committed_lexicon_loads_with_its_parameters() -> None:
-    path = Path(__file__).resolve().parents[1] / "data" / "stance_lexicon" / "hawkish_dovish.yaml"
-    lexicon = load_lexicon(path)
+    path = ROOT / "data" / "stance_lexicon" / "hawkish_dovish.yaml"
+    lexicon = load_lexicon(path, SETTINGS)
     assert (lexicon.window, lexicon.negation, lexicon.frozen) == (12, 3, False)
+    assert lexicon.hold_words == tuple(STANCE_CONFIG["hold_words"])
     assert len(lexicon.digest) == 12
+
+
+def test_digest_covers_the_lexicon_file_and_its_scoring_settings(tmp_path: Path) -> None:
+    path = tmp_path / "lexicon.yaml"
+    path.write_text(yaml.safe_dump({"rules": [{"id": "R4", "window_tokens": 12}],
+                                    "frozen": True, "terms": TERMS}), encoding="utf-8")  # fmt: skip
+    digest = load_lexicon(path, SETTINGS).digest
+    assert load_lexicon(path, dict(SETTINGS)).digest == digest
+    for key, value in (("negators", ["not"]), ("hold_words", ["kept"]), ("negation_window", 2)):
+        assert load_lexicon(path, {**SETTINGS, key: value}).digest != digest
+
+
+def test_config_names_the_engines_versions_and_tie_rule() -> None:
+    assert tuple(STANCE_CONFIG["versions"]) == VERSIONS
+    assert STANCE_CONFIG["tie_rule"] in stance.TIE_RULES
 
 
 @pytest.mark.parametrize(("change", "message"), [
@@ -228,10 +356,22 @@ def test_committed_lexicon_loads_with_its_parameters() -> None:
     ({"polarity": "up"}, "not valid for two_way"),
     ({"forms": []}, "no forms"),
     ({"forms": ["4.5"]}, "has no tokens"),
+    ({"role": "negator", "polarity": None}, "unknown role"),
 ])  # fmt: skip
 def test_invalid_entries_are_refused(change: dict, message: str) -> None:
     with pytest.raises(ValueError, match=message):
         make_lexicon(edited("cash reserve ratio", **change))
+
+
+@pytest.mark.parametrize(("settings", "message"), [
+    ({"hold_words": ["raised"]}, "also a form of up"),
+    ({"negators": ["CRR"]}, "also a form of cash reserve ratio"),
+    ({"negators": ["4.5"]}, "has no tokens"),
+    ({"tie_rule": "cancel"}, "not one of"),
+])  # fmt: skip
+def test_invalid_scoring_settings_are_refused(settings: dict, message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        make_lexicon(settings={**SETTINGS, **settings})
 
 
 def test_form_in_two_entries_of_one_pass_is_refused() -> None:

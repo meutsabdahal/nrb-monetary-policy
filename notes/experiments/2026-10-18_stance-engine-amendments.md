@@ -45,3 +45,98 @@ The suite passes against the amended file (374), since the engine still reads `n
 ### A choice made in the spec, not in the instruction
 
 **When the hold-word comparison happens.** S11 compares a hold word with the direction word the occurrence would actually pair with: its nearest unused one at that point of the nearest-first pairing, not its nearest one before any pairing. The two readings differ only when another instrument has already taken the nearer direction word. The chosen reading holds the instrument whenever its hold word is at least as near as anything it could still take, which is the purpose of decision 2.
+
+## Part 2: the engine and the scripts
+
+- **Config hash:** `f7c8dafb56f9`, unchanged. The config edits are comments only: the stance keys are now read by the engine.
+- **Lexicon digest** of the committed file with the config settings: `76d573d27e36`.
+
+### Engine (`src/nrbnlp/stance.py`)
+
+- **Settings from config.** `load_lexicon(path, settings)` and `lexicon_from_values(values, settings, digest)` take config's stance section. The engine reads `hold_words`, `tie_rule`, `negators`, `negation_window` and `rate_terms`, and `negation_tokens` is gone from the lexicon file (S7).
+- **Checks at load:** the engine refuses:
+  - an unknown `tie_rule` (only `preceding` is implemented);
+  - a `rate_term` flag that is not true or false, or that disagrees with `stance.rate_terms`;
+  - a hold word or negator that has no tokens or is also an entry's form;
+  - the removed `negator` role.
+- **Digest:** the sha256 of the lexicon file plus the canonical JSON of those five settings (S9, G3). Changing a negator or a hold word therefore changes the digest, and `guard_replacement` refuses to replace held-out scores made under the old settings.
+- **Hold words (S11):**
+  - In the nearest-first pairing, when an occurrence's first available option is no nearer than its nearest hold word, the occurrence is resolved without a pair.
+  - It consumes nothing, so the direction word stays free.
+  - Hold words are matched on all tokens and never consumed.
+- **Ties (S5):** the cancel branch is removed. The option order (distance, occurrence start, direction word start) already gives the earlier word. A pair is flagged `tie` when an unused direction word of the other polarity is equally near.
+- **Negation (S7):**
+  - negators come from config, matched on all tokens;
+  - a hit is voided by a negator ending within the window before the instrument, its direction word, or a one-way term.
+- **Rate terms (S12):**
+  - `without_rate_terms` drops the rate_term entries;
+  - `document_scores` scores each prose segment with both lexicons, reusing the hits when there is no rate term;
+  - every figure is returned twice, the excluding one named by `versioned` (suffix `_excluding_rate_terms`);
+  - `prose_segments` and the digest are returned once.
+
+### Scripts and modules
+
+- **Measures:** `nrbnlp.stance_oos.MEASURES` now holds six measures, the three in each version; `SECONDARY` holds net stance in both.
+- **09:**
+  - the scores file has both versions' columns;
+  - `reports/stance_oos.csv` has a `version` column and both versions' measures;
+  - the summary covers both and says how the excluding version is made.
+- **10:**
+  - the associations and direction means have a `version` column;
+  - one figure per version: the configured `h1.figure`, and the same name with `_excluding_rate_terms`;
+  - the figure titles name the version, and the summary lists both figures.
+- **14:**
+  - the rescoring check covers both versions' hit counts;
+  - the table's rows carry `version`;
+  - the summary has one table per version;
+  - `add_back_variant` now takes the settings.
+- **07b, 12, 13 and 15** pass the settings to `load_lexicon`. Their outputs are otherwise unchanged (see "Still open").
+- **Audit:** occurrence rows have a `tie` column, and the term summary counts `ties` per term (decision 3).
+
+### Tests
+
+**396 passed (was 374).** Ruff check and format are clean.
+
+- **`test_stance.py` (31 to 52):**
+  - The step's four cases: "the CRR was kept unchanged though other rates were raised" scores nothing; "raised the CRR and cut the SLR" gives one hawkish and one dovish hit; "the policy rate has not been raised" scores nothing (voided, counted as negated); a rate_term hit counts in the all-terms figures only.
+  - Hold words: a hold word as near as the direction word holds the instrument; a hold word farther does not; a held instrument leaves its direction word to another; one hold word holds two instruments.
+  - Ties: the word before wins in both orders and is flagged.
+  - Negators from config: "cannot", "never", and a negator before the instrument; changing the negator list and window changes the result.
+  - Rate terms: without them, a shared direction word goes to the other instrument; every figure comes in both versions; rate_term flags must match config.
+  - Load checks: invalid settings are refused; the digest covers the settings; config's `versions` and `tie_rule` match the engine; the committed lexicon loads with window 12 and negation 3.
+- **`test_lexicon_derivation.py`:** the audit flags and counts a tie.
+- **End-to-end script tests:** 09, 10 and 14 now also check that both versions are written and labelled, including the second H1 figure.
+- **Fixtures updated:**
+  - the toy lexicon has no negator entry and has "policy rate" as a rate term;
+  - test projects take the scoring settings from `config/config.yaml`;
+  - the stale `S7 negation_tokens` lines are removed;
+  - the sensitivity add-back fixture uses a direction word instead of the removed negator role;
+  - the translation test's own `SETTINGS` (for IndicTrans2) no longer shadows the stance settings.
+
+### Runs
+
+No corpus text or rate data was read. With the real config and lexicon, 07b, 09, 10, 14 and 15 load the lexicon and refuse as before:
+
+- 07b: no terms;
+- 09: no terms;
+- 10 and 14: not final;
+- 15: inputs missing.
+
+All five exit 1, before any document or registry is read. 12 (held back by decision 9) and 13 (it reads the Nepali PDFs) were not run.
+
+## Decision
+
+- **Committed:** the spec (`2c4589e`), then the engine, the scripts and this log.
+- **Lexicon:** still has no terms and is not frozen.
+
+## Still open
+
+- **12, 13 and 15 report the all-terms version only.**
+  - 12 compares FinBERT with all-terms net stance.
+  - 13 is dropped from the thesis.
+  - 15's tables pass both versions' rows through, but its H1 figure is the all-terms one.
+  - 15's robustness figure would now have twice the columns, up to 36; 18 already needed a wider layout.
+
+  Decision 6 says every stance result is reported in both versions, so 12 and 15 are left to do.
+- **`sensitivity.variants` is still not wired.** 14 still builds the add-back variant when the withheld terms have roles. They have none, so it is reported as not built. Decision 11 dropped it.
+- **The audit does not say why an occurrence did not fire.** A held instrument appears as an occurrence that did not fire, with no reason given. A hold word in another sense ("inflation kept rising") also holds a nearby instrument. A `held` flag in the audit rows would let the R6 audit see this.

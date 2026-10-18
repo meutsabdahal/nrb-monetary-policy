@@ -59,7 +59,7 @@ def main() -> int:
         for name, path in reports.items()
         if not config.path(path).is_file()
     ]
-    lexicon = load_lexicon(config.path(v["stance"]["lexicon"]))
+    lexicon = load_lexicon(config.path(v["stance"]["lexicon"]), v["stance"])
     if not lexicon.frozen:
         missing.append(f"{v['stance']['lexicon']} is not frozen")
     if missing:

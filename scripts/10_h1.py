@@ -7,6 +7,8 @@ correlation with the next statement's rate_change_bp, and mean stance for hike, 
 and hold statements. Every correlation is recomputed leaving out each document, and a
 document whose removal reverses its sign is named. Every p-value is diagnostic. Plots
 the policy rate and stance over time on one figure with each rate_type change marked.
+Every stance measure is reported with all terms and excluding rate terms (S12), each
+version labelled, with one figure per version.
 
 Reads the stance scores that scripts/09_stance_oos.py wrote once with the frozen
 lexicon; scores nothing itself. Refuses unless the lexicon is frozen and every score
@@ -25,13 +27,14 @@ from nrbnlp.config import load_config
 from nrbnlp.h1 import (
     associations,
     direction_means,
+    figure_path,
     plot_timeline,
     rate_type_changes,
     registry_facts,
     summary_markdown,
 )
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
-from nrbnlp.stance import load_lexicon
+from nrbnlp.stance import VERSIONS, load_lexicon
 from nrbnlp.stance_oos import MEASURES
 
 
@@ -42,7 +45,7 @@ def main() -> int:
 
     config = load_config(args.config)
     stance, settings = config.values["stance"], config.values["h1"]
-    lexicon = load_lexicon(config.path(stance["lexicon"]))
+    lexicon = load_lexicon(config.path(stance["lexicon"]), stance)
 
     # Nothing about rates is read until the scores are known to come from the final lexicon.
     if not lexicon.entries or not lexicon.frozen:
@@ -86,7 +89,9 @@ def main() -> int:
         out = config.path(settings[key])
         out.parent.mkdir(parents=True, exist_ok=True)
         frame.to_csv(out, index=False, lineterminator="\n")
-    plot_timeline(facts, documents, config.path(settings["figure"]))
+    figures = [figure_path(settings["figure"], version) for version in VERSIONS]
+    for version, figure in zip(VERSIONS, figures, strict=True):
+        plot_timeline(facts, documents, config.path(figure), version)
 
     changes = rate_type_changes(facts)
     missing = [
@@ -104,6 +109,10 @@ def main() -> int:
         + ".",
         "Next rate change: the rate_change_bp of the following fiscal year's statement, "
         "read from the registry; flagged when it crosses a rate_type change.",
+        "Every measure is reported in two versions (S12): all terms, and excluding rate "
+        "terms (names ending in _excluding_rate_terms), scored again without the rate_term "
+        f"entries ({', '.join(e.term for e in lexicon.entries if e.rate_term) or 'none'}).",
+        f"Figures: {', '.join(figures)}.",
     ]
     summary = config.path(settings["summary"])
     summary.write_text(
@@ -117,7 +126,7 @@ def main() -> int:
             index=False, float_format="{:.3f}".format
         )
     )
-    print("wrote " + ", ".join(settings[key] for key in (*outputs, "summary", "figure")))
+    print("wrote " + ", ".join([*(settings[key] for key in (*outputs, "summary")), *figures]))
     return 0
 
 

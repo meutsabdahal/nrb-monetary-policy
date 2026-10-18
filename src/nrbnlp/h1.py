@@ -25,7 +25,7 @@ not independent of each other.
 
 import math
 from collections.abc import Iterable, Mapping, Sequence
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 import matplotlib
@@ -38,6 +38,7 @@ import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
 from nrbnlp.registry import DIRECTIONS, RATE_TYPES, unavailable_statements  # noqa: E402
+from nrbnlp.stance import VERSIONS, version_of, versioned  # noqa: E402
 from nrbnlp.stance_oos import MEASURES, MIN_DOCUMENTS, SECONDARY  # noqa: E402
 
 OVERALL = "all_documents"
@@ -256,6 +257,7 @@ def associations(documents: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
                     "group": group,
                     "pooled_rate_types": _pooled(frame, target),
                     "measure": measure,
+                    "version": version_of(measure),
                     "secondary": measure in SECONDARY,
                 }
                 details += [{**keys, **row} for row in loo]
@@ -296,6 +298,7 @@ def direction_means(documents: pd.DataFrame) -> pd.DataFrame:
                         "pooled_rate_types": frame["rate_type"].nunique() > 1,
                         "rate_direction": direction,
                         "measure": measure,
+                        "version": version_of(measure),
                         "secondary": measure in SECONDARY,
                         "n": len(values),
                         "mean": float(values.mean()) if len(values) else math.nan,
@@ -369,14 +372,23 @@ def summary_markdown(
     return "\n".join(lines) + "\n"
 
 
-def plot_timeline(facts: pd.DataFrame, documents: pd.DataFrame, path: Path) -> None:
+def figure_path(path: str, version: str) -> str:
+    """The figure path for a version: the configured one, its name versioned (S12)."""
+    path_ = PurePosixPath(path)
+    return str(path_.with_name(versioned(path_.stem, version) + path_.suffix))
+
+
+def plot_timeline(
+    facts: pd.DataFrame, documents: pd.DataFrame, path: Path, version: str = VERSIONS[0]
+) -> None:
     """Policy rate, the two intensities and net stance over fiscal years, one figure.
 
     Three panels share the time axis (one y-scale each, never two on one panel). Each
     rate_type change is a vertical line through every panel, and the policy rate line
     breaks there, so a bank rate is never joined to a repo rate. Missing statements are
-    gaps.
+    gaps. The stance panels show one version (S12), named in their titles.
     """
+    named = version.replace("_", " ")
     years = list(facts["fy_bs"])
     x = {fy: i for i, fy in enumerate(years)}
     scored = documents.set_index("fy_bs")
@@ -386,8 +398,8 @@ def plot_timeline(facts: pd.DataFrame, documents: pd.DataFrame, path: Path) -> N
     )
     titles = [
         "Policy rate (percent); the line breaks where rate_type changes",
-        "Hawkish and dovish intensity (segments per 100 prose segments)",
-        "Net stance, secondary: (hawkish - dovish) / (hawkish + dovish) hits",
+        f"Hawkish and dovish intensity, {named} (segments per 100 prose segments)",
+        f"Net stance, secondary, {named}: (hawkish - dovish) / (hawkish + dovish) hits",
     ]
     for axis, title in zip(axes, titles, strict=True):
         axis.set_facecolor(SURFACE)
@@ -409,7 +421,7 @@ def plot_timeline(facts: pd.DataFrame, documents: pd.DataFrame, path: Path) -> N
         span = facts.loc[inside[0] : inside[-1]]
         rates = span["policy_rate"].where(span["era"] == era)
         axes[0].plot([x[fy] for fy in span["fy_bs"]], rates, color=INK, **style)
-    values = {m: [scored[m].get(fy, math.nan) for fy in years] for m in MEASURES}
+    values = {m: [scored[versioned(m, version)].get(fy, math.nan) for fy in years] for m in SERIES}
     for measure, label in (("hawkish_intensity", "hawkish"), ("dovish_intensity", "dovish")):
         axes[1].plot(
             range(len(years)), values[measure], color=SERIES[measure], label=label, **style

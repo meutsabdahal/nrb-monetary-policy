@@ -54,7 +54,7 @@ def instruments(config) -> tuple[dict, list[str]]:
     """The frozen instruments and English scores, or every reason they are not ready."""
     ready, problems = {}, []
     stance = config.values["stance"]
-    lexicon = load_lexicon(config.path(stance["lexicon"]))
+    lexicon = load_lexicon(config.path(stance["lexicon"]), stance)
     if not lexicon.entries or not lexicon.frozen:
         problems.append(f"{stance['lexicon']} is not final: it needs terms and frozen: true")
     elif not config.path(stance["scores"]).is_file():

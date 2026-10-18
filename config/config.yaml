@@ -142,7 +142,8 @@ finbert:
 
 stance:
   # The stance lexicon: inclusion rules, entry schema, scoring spec, safeguards and
-  # terms. Its R4 window_tokens and S7 negation_tokens are the scoring parameters.
+  # terms. Its R4 window_tokens is a scoring parameter; the others are hold_words to
+  # rate_terms below.
   lexicon: data/stance_lexicon/hawkish_dovish.yaml
   # Candidate terms with their sources and forms: the input to R1.
   candidates: data/stance_lexicon/candidates.yaml
@@ -160,9 +161,11 @@ stance:
   oos_report: reports/stance_oos.csv
   oos_summary: reports/stance_oos.md
   # Decisions recorded before the freeze in
-  # notes/experiments/2026-10-18_decisions-before-freeze.md, numbered as there. No code
-  # reads these keys yet: until the scoring spec (S5, S7) and the engine are amended,
-  # the lexicon file's spec and its negation_tokens still apply.
+  # notes/experiments/2026-10-18_decisions-before-freeze.md, numbered as there. The
+  # engine (nrbnlp.stance) reads hold_words, tie_rule, negators, negation_window and
+  # rate_terms (S5, S7, S11, S12), and they enter the lexicon digest (S9), so a change
+  # after the freeze cannot pass for the frozen lexicon. versions names the two versions
+  # of every stance figure; a test checks it against nrbnlp.stance.VERSIONS.
   # Decision 2: an instrument whose nearest word within the R4 window is one of these
   # scores nothing. A hold word is never consumed, so one can block every instrument
   # in its window. It needs no R2 source, because it can only prevent a hit.
@@ -176,12 +179,12 @@ stance:
   # (2011), plus "cannot", the one-word form of "can not" (the user's addition). One of
   # these within negation_window tokens before an instrument, its direction word or a
   # one-way term, in the same segment, voids the hit. Replaces the Shah et al. (2023)
-  # panel C list. The window's only home is here: S7's negation_tokens leaves the
-  # lexicon file in the wiring step, together with the engine change.
+  # panel C list. The window's only home is here (S7).
   negators: ["no", "not", "none", "neither", "never", "nobody", "cannot"]
   negation_window: 3
-  # Decision 6: terms flagged rate_term in the lexicon. A repo rate form gets the flag
-  # if one is added with a source. Every stance result is reported in both versions.
+  # Decision 6: the terms whose lexicon entries carry rate_term: true, exactly (the
+  # engine refuses a mismatch). A repo rate form gets the flag if one is added with a
+  # source. Every stance result is reported in both versions (S12).
   rate_terms: ["policy rate", "bank rate"]
   versions: [all_terms, excluding_rate_terms]
 

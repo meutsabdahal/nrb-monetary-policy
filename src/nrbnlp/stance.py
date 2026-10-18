@@ -1,23 +1,28 @@
 """Hawkish and dovish stance scores from the rule-governed lexicon.
 
-Implements the scoring clauses (S1 to S10) of data/stance_lexicon/hawkish_dovish.yaml.
+Implements the scoring clauses (S1 to S12) of data/stance_lexicon/hawkish_dovish.yaml.
 Each term lists its forms explicitly and has one role: two_way (an instrument with no
-direction of its own), one_way (carries its direction), direction (an up or down word)
-or negator. A segment is matched in two passes. The first pairs two_way occurrences
-with direction words within the R4 window, nearest first, each direction word used
-once. The second matches one_way forms on the tokens the pairs did not consume. A
-negator just before a hit voids it. Blocked forms and missing anchors remove a
+direction of its own), one_way (carries its direction) or direction (an up or down
+word). Negators and hold words come from config's stance section. A segment is matched
+in two passes. The first pairs two_way occurrences with direction words within the R4
+window, nearest first, each direction word used once; an occurrence whose nearest hold
+word is as near as the direction word it would take pairs with nothing, and between an
+equally near up and down word the one before the occurrence wins. The second matches
+one_way forms on the tokens the pairs did not consume. A negator just before a hit's
+term or its direction word voids the hit. Blocked forms and missing anchors remove a
 candidate before overlaps are resolved.
 
 Per document, a segment is hawkish or dovish when it has at least one such hit, and
 each intensity is those segments per 100 prose segments. Net stance, from hit counts,
-is a secondary figure only.
+is a secondary figure only. Every figure is computed with all terms and again without
+the rate_term entries.
 """
 
 import hashlib
+import json
 import math
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -26,15 +31,14 @@ import yaml
 
 from nrbnlp.lm_scoring import words
 
-# Valid polarities for each role; a negator has none.
-POLARITIES: dict[str, tuple[str | None, ...]] = {
+# Valid polarities for each role.
+POLARITIES: dict[str, tuple[str, ...]] = {
     "two_way": ("direct", "reverse"),
     "one_way": ("hawkish", "dovish"),
     "direction": ("up", "down"),
-    "negator": (None,),
 }
 # Roles matched in the same pass, where a form may belong to only one entry (S3).
-_PASSES = (("two_way", "direction"), ("one_way",), ("negator",))
+_PASSES = (("two_way", "direction"), ("one_way",))
 # The stance a two_way hit takes from its polarity and its direction word (S5).
 _TWO_WAY_STANCE = {
     ("direct", "up"): "hawkish",
@@ -42,25 +46,34 @@ _TWO_WAY_STANCE = {
     ("reverse", "up"): "dovish",
     ("reverse", "down"): "hawkish",
 }
+# The versions of every per-document figure (S12), as stance.versions in config.
+VERSIONS = ("all_terms", "excluding_rate_terms")
+# Tie rules the engine implements (S5); stance.tie_rule must be one of them.
+TIE_RULES = ("preceding",)
+# The settings in config's stance section that scoring reads; they enter the digest (S9).
+SETTINGS = ("hold_words", "tie_rule", "negators", "negation_window", "rate_terms")
 
 
 @dataclass(frozen=True)
 class Entry:
     term: str
     role: str
-    polarity: str | None
+    polarity: str
     forms: tuple[str, ...]
     anchors: tuple[str, ...] = ()
     blocked: tuple[str, ...] = ()
+    rate_term: bool = False
 
 
 @dataclass(frozen=True)
 class Lexicon:
     entries: tuple[Entry, ...]
     window: int  # R4 window_tokens
-    negation: int  # S7 negation_tokens
+    negation: int  # stance.negation_window
+    negators: tuple[str, ...]  # stance.negators
+    hold_words: tuple[str, ...]  # stance.hold_words
     frozen: bool
-    digest: str  # short sha256 of the lexicon file
+    digest: str  # short sha256 of the lexicon file and its scoring settings
 
 
 @dataclass(frozen=True)
@@ -73,6 +86,7 @@ class Hit:
     direction: str | None = None  # the direction word of a two_way hit
     direction_start: int | None = None
     distance: int | None = None
+    tie: bool = False  # an up and a down word were equally near (S5)
     voided: bool = False
 
 
@@ -93,14 +107,32 @@ def _tokens(form: str) -> tuple[str, ...]:
     return tuple(words(form))
 
 
-def load_lexicon(path: Path) -> Lexicon:
-    """Read the lexicon file: its terms, R4 window, S7 negation window and freeze flag."""
+def versioned(name: str, version: str) -> str:
+    """A figure's name in a version: as is for all_terms, with the version appended else."""
+    return name if version == VERSIONS[0] else f"{name}_{version}"
+
+
+def version_of(name: str) -> str:
+    """The version a figure's name belongs to (the inverse of versioned)."""
+    return next((v for v in VERSIONS[1:] if name.endswith(f"_{v}")), VERSIONS[0])
+
+
+def lexicon_digest(raw: bytes, settings: Mapping[str, Any]) -> str:
+    """Short sha256 of the lexicon file and the scoring settings it reads (S9, G3)."""
+    used = json.dumps({key: settings[key] for key in SETTINGS}, sort_keys=True)
+    return hashlib.sha256(raw + b"\n" + used.encode("utf-8")).hexdigest()[:12]
+
+
+def load_lexicon(path: Path, settings: Mapping[str, Any]) -> Lexicon:
+    """Read the lexicon file, with the scoring settings of config's stance section."""
     raw = path.read_bytes()
-    return lexicon_from_values(yaml.safe_load(raw), hashlib.sha256(raw).hexdigest()[:12])
+    return lexicon_from_values(yaml.safe_load(raw), settings, lexicon_digest(raw, settings))
 
 
-def lexicon_from_values(values: Mapping[str, Any], digest: str = "") -> Lexicon:
-    """Build a Lexicon from the parsed file, checking every entry."""
+def lexicon_from_values(
+    values: Mapping[str, Any], settings: Mapping[str, Any], digest: str = ""
+) -> Lexicon:
+    """Build a Lexicon from the parsed file and config's stance section, checking both."""
     entries = tuple(_entry(raw) for raw in values.get("terms") or ())
     for roles in _PASSES:
         owner: dict[tuple[str, ...], str] = {}
@@ -112,13 +144,36 @@ def lexicon_from_values(values: Mapping[str, Any], digest: str = "") -> Lexicon:
                     raise ValueError(
                         f"form {form!r} belongs to both {owner[_tokens(form)]} and {entry.term}"
                     )
+    if settings["tie_rule"] not in TIE_RULES:
+        raise ValueError(f"stance.tie_rule {settings['tie_rule']!r} is not one of {TIE_RULES}")
+    rate_terms = set(settings["rate_terms"])
+    for entry in entries:
+        if entry.rate_term != (entry.term in rate_terms):
+            raise ValueError(
+                f"{entry.term}: rate_term is {entry.rate_term}, but stance.rate_terms "
+                f"{'lists' if entry.term in rate_terms else 'does not list'} it"
+            )
+    forms = {_tokens(form): entry.term for entry in entries for form in entry.forms}
+    for key in ("negators", "hold_words"):
+        for word in settings[key]:
+            if not _tokens(word):
+                raise ValueError(f"stance.{key}: {word!r} has no tokens")
+            if _tokens(word) in forms:
+                raise ValueError(f"stance.{key}: {word!r} is also a form of {forms[_tokens(word)]}")
     return Lexicon(
         entries=entries,
         window=clause_parameter(values["rules"], "R4", "window_tokens"),
-        negation=clause_parameter(values["scoring"], "S7", "negation_tokens"),
+        negation=int(settings["negation_window"]),
+        negators=tuple(settings["negators"]),
+        hold_words=tuple(settings["hold_words"]),
         frozen=bool(values["frozen"]),
         digest=digest,
     )
+
+
+def without_rate_terms(lexicon: Lexicon) -> Lexicon:
+    """The lexicon with its rate_term entries removed: the excluding_rate_terms version."""
+    return replace(lexicon, entries=tuple(e for e in lexicon.entries if not e.rate_term))
 
 
 def clause_parameter(clauses: Iterable[Mapping[str, Any]], clause_id: str, key: str) -> int:
@@ -134,6 +189,9 @@ def _entry(raw: Mapping[str, Any]) -> Entry:
         raise ValueError(f"{term}: unknown role {role!r}")
     if polarity not in POLARITIES[role]:
         raise ValueError(f"{term}: polarity {polarity!r} is not valid for {role}")
+    rate_term = raw.get("rate_term", False)
+    if not isinstance(rate_term, bool):
+        raise ValueError(f"{term}: rate_term {rate_term!r} is not true or false")
     entry = Entry(
         term=term,
         role=role,
@@ -141,6 +199,7 @@ def _entry(raw: Mapping[str, Any]) -> Entry:
         forms=tuple(raw.get("forms") or ()),
         anchors=tuple(raw.get("anchors") or ()),
         blocked=tuple(raw.get("blocked") or ()),
+        rate_term=rate_term,
     )
     if not entry.forms:
         raise ValueError(f"{term}: no forms")
@@ -222,12 +281,19 @@ def _select(candidates: Iterable[_Match], taken: set[int]) -> list[_Match]:
 
 
 def _pairs(
-    instruments: Sequence[_Match], directions: Sequence[_Match], window: int
-) -> list[tuple[_Match, _Match, int]]:
-    """Pair two_way occurrences with direction words, nearest first, each word once (S5).
+    instruments: Sequence[_Match],
+    directions: Sequence[_Match],
+    holds: Sequence[tuple[int, int, str]],
+    window: int,
+) -> list[tuple[_Match, _Match, int, bool]]:
+    """Pair two_way occurrences with direction words, nearest first, each word once.
 
-    An occurrence whose nearest unused direction words include an up and a down word
-    at the same distance pairs with neither and consumes nothing.
+    Options are taken in order of distance, then the occurrence's start, then the
+    direction word's start, so between an equally near up and down word the one before
+    the occurrence wins (S5); such a pair is flagged as a tie. When an occurrence's
+    nearest hold word is as near as the direction word it would take, it pairs with
+    nothing and the direction word stays free (S11). Returns (occurrence, direction
+    word, distance, tie).
     """
     options = sorted(
         (_distance(inst, direction), inst.start, direction.start, i, d)
@@ -235,6 +301,7 @@ def _pairs(
         for d, direction in enumerate(directions)
         if _distance(inst, direction) <= window
     )
+    hold = [min((_distance(inst, h[:2]) for h in holds), default=math.inf) for inst in instruments]
     resolved: set[int] = set()
     used: set[int] = set()
     pairs = []
@@ -242,29 +309,31 @@ def _pairs(
         if i in resolved or d in used:
             continue
         resolved.add(i)
+        if hold[i] <= distance:
+            continue
         polarity = directions[d].entry.polarity
-        if any(
+        tie = any(
             other not in used
             and directions[other].entry.polarity != polarity
             and _distance(instruments[i], directions[other]) == distance
             for other in range(len(directions))
-        ):
-            continue
+        )
         used.add(d)
-        pairs.append((instruments[i], directions[d], distance))
+        pairs.append((instruments[i], directions[d], distance, tie))
     return pairs
 
 
-def _negated(start: int, negators: Iterable[_Match], negation: int) -> bool:
+def _negated(start: int, negators: Iterable[tuple[int, int, str]], negation: int) -> bool:
     """Whether a negator ends within negation tokens before start (S7)."""
-    return any(neg.last < start and start - neg.last <= negation for neg in negators)
+    return any(last < start and start - last <= negation for _, last, _ in negators)
 
 
 def segment_hits(text: str, lexicon: Lexicon) -> list[Hit]:
     """All hits in one segment, voided ones included, in token order."""
     tokens = words(text)
     by_role = {role: [e for e in lexicon.entries if e.role == role] for role in POLARITIES}
-    negators = _select(_candidates(tokens, by_role["negator"], lexicon.window), set())
+    negators = _occurrences(tokens, lexicon.negators)
+    holds = _occurrences(tokens, lexicon.hold_words)
 
     first = _select(
         _candidates(tokens, by_role["two_way"] + by_role["direction"], lexicon.window), set()
@@ -273,7 +342,7 @@ def segment_hits(text: str, lexicon: Lexicon) -> list[Hit]:
     directions = [m for m in first if m.entry.role == "direction"]
     consumed = {t for m in instruments for t in range(m.start, m.last + 1)}
     hits = []
-    for inst, direction, distance in _pairs(instruments, directions, lexicon.window):
+    for inst, direction, distance, tie in _pairs(instruments, directions, holds, lexicon.window):
         consumed.update(range(direction.start, direction.last + 1))
         hits.append(
             Hit(
@@ -285,6 +354,7 @@ def segment_hits(text: str, lexicon: Lexicon) -> list[Hit]:
                 direction=direction.form,
                 direction_start=direction.start,
                 distance=distance,
+                tie=tie,
                 voided=_negated(inst.start, negators, lexicon.negation)
                 or _negated(direction.start, negators, lexicon.negation),
             )
@@ -310,34 +380,48 @@ def document_scores(segments: Iterable[tuple[str, bool]], lexicon: Lexicon) -> d
 
     Debris is skipped (S1). Intensities are hawkish or dovish segments per 100 prose
     segments (S8); net stance is (hawkish - dovish) / (hawkish + dovish) hits. Both are
-    NaN when undefined.
+    NaN when undefined. Every figure but prose_segments and the digest is given in each
+    version (S12), named as versioned gives.
     """
-    prose = hawkish_segments = dovish_segments = hawkish = dovish = negated = 0
+    lexicons = {VERSIONS[0]: lexicon, VERSIONS[1]: without_rate_terms(lexicon)}
+    names = ("hawkish_segments", "dovish_segments", "hawkish", "dovish", "negated")
+    counts = {version: dict.fromkeys(names, 0) for version in VERSIONS}
+    prose = 0
     for text, is_prose in segments:
         if not is_prose:
             continue
         prose += 1
-        hits = segment_hits(text, lexicon)
-        live = [hit for hit in hits if not hit.voided]
-        negated += len(hits) - len(live)
-        seg_hawkish = sum(hit.stance == "hawkish" for hit in live)
-        seg_dovish = len(live) - seg_hawkish
-        hawkish += seg_hawkish
-        dovish += seg_dovish
-        hawkish_segments += seg_hawkish > 0
-        dovish_segments += seg_dovish > 0
-    return {
-        "prose_segments": prose,
-        "hawkish_segments": hawkish_segments,
-        "dovish_segments": dovish_segments,
-        "hawkish_intensity": 100 * hawkish_segments / prose if prose else math.nan,
-        "dovish_intensity": 100 * dovish_segments / prose if prose else math.nan,
-        "hawkish_hits": hawkish,
-        "dovish_hits": dovish,
-        "negated_hits": negated,
-        "net_stance": (hawkish - dovish) / (hawkish + dovish) if hawkish + dovish else math.nan,
-        "lexicon_sha256": lexicon.digest,
-    }
+        hits = {}
+        for version, scoring in lexicons.items():
+            # Without rate terms the excluding version is the same scoring again.
+            same = version != VERSIONS[0] and scoring.entries == lexicon.entries
+            hits[version] = hits[VERSIONS[0]] if same else segment_hits(text, scoring)
+            live = [hit for hit in hits[version] if not hit.voided]
+            seg_hawkish = sum(hit.stance == "hawkish" for hit in live)
+            seg_dovish = len(live) - seg_hawkish
+            count = counts[version]
+            count["negated"] += len(hits[version]) - len(live)
+            count["hawkish"] += seg_hawkish
+            count["dovish"] += seg_dovish
+            count["hawkish_segments"] += seg_hawkish > 0
+            count["dovish_segments"] += seg_dovish > 0
+    row: dict[str, Any] = {"prose_segments": prose}
+    for version in VERSIONS:
+        c = counts[version]
+        hawkish, dovish = c["hawkish"], c["dovish"]
+        figures = {
+            "hawkish_segments": c["hawkish_segments"],
+            "dovish_segments": c["dovish_segments"],
+            "hawkish_intensity": 100 * c["hawkish_segments"] / prose if prose else math.nan,
+            "dovish_intensity": 100 * c["dovish_segments"] / prose if prose else math.nan,
+            "hawkish_hits": hawkish,
+            "dovish_hits": dovish,
+            "negated_hits": c["negated"],
+            "net_stance": (hawkish - dovish) / (hawkish + dovish) if hawkish + dovish else math.nan,
+        }
+        row.update({versioned(name, version): value for name, value in figures.items()})
+    row["lexicon_sha256"] = lexicon.digest
+    return row
 
 
 def guard_held_out(doc_ids: Iterable[str], splits: Mapping[str, Any], lexicon: Lexicon) -> None:

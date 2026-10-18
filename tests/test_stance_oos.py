@@ -11,6 +11,7 @@ import pytest
 import yaml
 
 from nrbnlp.registry import COLUMNS, write_registry
+from nrbnlp.stance import VERSIONS
 from nrbnlp.stance_oos import (
     MEASURES,
     MIN_DOCUMENTS,
@@ -20,7 +21,7 @@ from nrbnlp.stance_oos import (
     rate_table,
     summary_markdown,
 )
-from test_stance import TERMS
+from test_stance import SETTINGS, TERMS
 
 # x = [1, 2, 3, 4], y = [3, 5, 8, 9]: slope 10.5 / 5 = 2.1, intercept 6.25 - 2.1 x 2.5 =
 # 1.0, residuals -0.1, -0.2, 0.7, -0.4, SSR 0.70, residual SD sqrt(0.70 / 2).
@@ -210,7 +211,6 @@ def make_project(root: Path, frozen: bool, rates: bool, terms=TERMS) -> Path:
     (root / "interim").mkdir()
     lexicon = {
         "rules": [{"id": "R4", "window_tokens": 12}],
-        "scoring": [{"id": "S7", "negation_tokens": 3}],
         "frozen": frozen,
         "terms": terms,
     }
@@ -224,6 +224,7 @@ def make_project(root: Path, frozen: bool, rates: bool, terms=TERMS) -> Path:
             "scores": "processed/stance_scores.csv",
             "oos_report": "reports/stance_oos.csv",
             "oos_summary": "reports/stance_oos.md",
+            **SETTINGS,
         },
         "splits": SPLITS,
     }
@@ -291,12 +292,16 @@ def test_script_writes_scores_report_and_summary(tmp_path, monkeypatch, capsys):
     assert list(scores["split"]) == ["lexicon_dev"] * 3 + ["lexicon_test"]
     assert scores["lexicon_sha256"].nunique() == 1
     assert list(scores["hawkish_intensity"]) == [50.0, 0.0, 50.0, 0.0]
+    # Both versions (S12); no sentence here has a rate term, so they agree.
+    assert list(scores["hawkish_intensity_excluding_rate_terms"]) == [50.0, 0.0, 50.0, 0.0]
     report = pd.read_csv(tmp_path / "reports" / "stance_oos.csv")
+    assert set(report["measure"]) == set(MEASURES) and set(report["version"]) == set(VERSIONS)
     assert set(report["design"]) == {"dev_to_test", "all", "loo"}
     held = pick(report, design="dev_to_test", role="held_out")
     assert set(held["doc_id"]) == {"mp_t1"}
     summary = (tmp_path / "reports" / "stance_oos.md").read_text(encoding="utf-8")
     assert "diagnostic" in summary and "mp_gone" in summary
+    assert "hawkish_intensity_excluding_rate_terms" in summary
     assert "not segmented, left out: mp_gone" in capsys.readouterr().out
 
 

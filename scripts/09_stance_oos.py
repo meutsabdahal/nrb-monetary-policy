@@ -1,11 +1,12 @@
 """Score every document's stance and relate each measure to the policy rate.
 
-Fits hawkish intensity, dovish intensity and net stance (secondary) against
-policy_rate on lexicon_dev only, with Spearman's rho and a linear fit, and predicts
-every lexicon_test document, with residuals in development residual standard
-deviations. Also fits all documents together and leave-one-out, within each rate_type
-and, flagged, across them. Every p-value is diagnostic. Writes the scores to
-stance.scores, the table to stance.oos_report and a summary to stance.oos_summary.
+Fits hawkish intensity, dovish intensity and net stance (secondary), each with all
+terms and excluding rate terms (S12), against policy_rate on lexicon_dev only, with
+Spearman's rho and a linear fit, and predicts every lexicon_test document, with
+residuals in development residual standard deviations. Also fits all documents
+together and leave-one-out, within each rate_type and, flagged, across them. Every
+p-value is diagnostic. Writes the scores to stance.scores, the table to
+stance.oos_report and a summary to stance.oos_summary.
 
 Refuses before any rate is read or any document is scored unless the lexicon has terms
 and is frozen (G3), and refuses to replace held-out scores made with another lexicon.
@@ -39,7 +40,7 @@ def main() -> int:
 
     config = load_config(args.config)
     settings, splits = config.values["stance"], config.values["splits"]
-    lexicon = load_lexicon(config.path(settings["lexicon"]))
+    lexicon = load_lexicon(config.path(settings["lexicon"]), settings)
     split_of = {doc_id: name for name in ("lexicon_dev", "lexicon_test") for doc_id in splits[name]}
 
     # Nothing about rates is read until the lexicon is final.
@@ -120,6 +121,9 @@ def main() -> int:
         + (f". Not segmented, left out: {', '.join(missing)}." if missing else "."),
         "Each measure is fitted against policy_rate; residuals are observed minus "
         "predicted measure, in residual SDs of the fit that predicted them.",
+        "Every measure is reported in two versions (S12): all terms, and excluding rate "
+        "terms (names ending in _excluding_rate_terms), scored again without the rate_term "
+        f"entries ({', '.join(e.term for e in lexicon.entries if e.rate_term) or 'none'}).",
     ]
     summary = config.path(settings["oos_summary"])
     summary.write_text(summary_markdown(table, context), encoding="utf-8")

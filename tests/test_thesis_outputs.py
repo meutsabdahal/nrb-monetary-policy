@@ -34,6 +34,7 @@ from nrbnlp.thesis_outputs import (
     write_table,
 )
 from test_sensitivity import VALUES, registry_rows, segments
+from test_stance import SETTINGS
 
 PNG, PDF = b"\x89PNG\r\n\x1a\n", b"%PDF"
 
@@ -109,7 +110,7 @@ def test_robustness_table_has_the_summary_rows(tmp_path):
 def load_lexicon_values(root: Path):
     path = root / "lexicon.yaml"
     path.write_text(yaml.safe_dump(VALUES, allow_unicode=True), encoding="utf-8")
-    return load_lexicon(path)
+    return load_lexicon(path, SETTINGS)
 
 
 # The script, end to end, on a temporary project.
@@ -184,6 +185,7 @@ def make_project(root: Path, confirmed: bool = True, with_mt: bool = False) -> P
             "lexicon": "lexicon.yaml",
             "scores": "processed/stance_scores.csv",
             "oos_report": "reports/stance_oos.csv",
+            **SETTINGS,
         },  # fmt: skip
         "h1": {
             "associations": "reports/h1_associations.csv",

@@ -34,7 +34,7 @@ def main() -> int:
 
     config = load_config(args.config)
     settings = config.values["stance"]
-    lexicon = load_lexicon(config.path(settings["lexicon"]))
+    lexicon = load_lexicon(config.path(settings["lexicon"]), settings)
     if not lexicon.entries:
         print("the lexicon has no terms yet: enter R1 survivors with roles first", file=sys.stderr)
         return 1

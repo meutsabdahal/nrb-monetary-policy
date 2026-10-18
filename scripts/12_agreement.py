@@ -51,7 +51,7 @@ def available(config) -> tuple[dict[str, pd.Series], dict[str, str], dict]:
     else:
         missing["lm_uncertainty"] = f"no LM scores or dictionary ({lm['path']})"
     stance = config.values["stance"]
-    lexicon = load_lexicon(config.path(stance["lexicon"]))
+    lexicon = load_lexicon(config.path(stance["lexicon"]), stance)
     scores_path = config.path(stance["scores"])
     if not lexicon.entries or not lexicon.frozen:
         missing["net_stance"] = "the stance lexicon is not final (terms and frozen: true)"

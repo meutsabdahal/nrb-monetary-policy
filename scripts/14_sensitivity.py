@@ -37,9 +37,14 @@ from nrbnlp.sensitivity import (
     window_variants,
     with_changes,
 )
-from nrbnlp.stance import load_lexicon
+from nrbnlp.stance import VERSIONS, load_lexicon, versioned
 
-CHECKED = ["prose_segments", "hawkish_hits", "dovish_hits", "negated_hits"]
+# Rescoring with the frozen lexicon must reproduce these, in both versions (S12).
+CHECKED = ["prose_segments"] + [
+    versioned(name, version)
+    for version in VERSIONS
+    for name in ("hawkish_hits", "dovish_hits", "negated_hits")
+]
 
 
 def main() -> int:
@@ -51,7 +56,7 @@ def main() -> int:
     stance, settings = config.values["stance"], config.values["sensitivity"]
     lexicon_path = config.path(stance["lexicon"])
     before = hashlib.sha256(lexicon_path.read_bytes()).hexdigest()
-    lexicon = load_lexicon(lexicon_path)
+    lexicon = load_lexicon(lexicon_path, stance)
 
     # Nothing about rates is read until the lexicon, the permission and the scores check out.
     if not lexicon.entries or not lexicon.frozen:
@@ -114,7 +119,7 @@ def main() -> int:
     }
     variants = [*window_variants(lexicon, settings["windows"]), *drop_variants(lexicon)]
     skipped = {}
-    added = add_back_variant(values, lexicon.digest, candidates)
+    added = add_back_variant(values, stance, lexicon.digest, candidates)
     if isinstance(added, str):
         skipped["withheld_by_r1 added back"] = added
     else:
@@ -149,6 +154,9 @@ def main() -> int:
         f"at a time, of which the {len(drops)} with the largest change are shown (all are in "
         f"`{settings['table']}`).",
         "The window variants also move the anchor window, which shares R4's window_tokens.",
+        "Every measure is reported in two versions (S12): all terms, and excluding rate "
+        "terms (names ending in _excluding_rate_terms), scored again without the rate_term "
+        f"entries ({', '.join(e.term for e in lexicon.entries if e.rate_term) or 'none'}).",
     ]
     summary = config.path(settings["summary"])
     summary.write_text(summary_markdown(table, chosen, skipped, context), encoding="utf-8")

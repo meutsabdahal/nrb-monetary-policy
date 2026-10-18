@@ -12,7 +12,8 @@ back into it (AGENTS.md section 1):
   reason is reported.
 
 Each variant scores every document and gives the H1 primary associations (Spearman and
-Pearson of each measure with the policy rate, overall and within each rate_type era).
+Pearson of each measure with the policy rate, overall and within each rate_type era), for
+both versions of every measure (all terms, and excluding rate terms, S12).
 A variant's digest is the frozen lexicon's digest plus its label, so its scores can
 never pass for the frozen ones.
 """
@@ -26,10 +27,12 @@ from typing import Any
 import pandas as pd
 
 from nrbnlp.h1 import associations
-from nrbnlp.stance import Lexicon, document_scores, lexicon_from_values
+from nrbnlp.stance import VERSIONS, Lexicon, document_scores, lexicon_from_values, version_of
 from nrbnlp.stance_oos import MEASURES, SECONDARY
 
-PRIMARY_COLUMNS = ["group", "pooled_rate_types", "measure", "n", "spearman_rho", "pearson_r"]
+PRIMARY_COLUMNS = [
+    "group", "pooled_rate_types", "measure", "version", "n", "spearman_rho", "pearson_r",
+]  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -75,11 +78,15 @@ def drop_variants(lexicon: Lexicon) -> list[Variant]:
 
 
 def add_back_variant(
-    values: Mapping[str, Any], digest: str, candidates: Mapping[str, Sequence[str]]
+    values: Mapping[str, Any],
+    settings: Mapping[str, Any],
+    digest: str,
+    candidates: Mapping[str, Sequence[str]],
 ) -> Variant | str:
     """The frozen lexicon with the withheld_by_r1 terms added, or why it cannot be built.
 
-    values is the parsed lexicon file; candidates maps each candidate term to its forms.
+    values is the parsed lexicon file, settings config's stance section, and candidates
+    maps each candidate term to its forms.
     """
     withheld = values.get("withheld_by_r1") or []
     if not withheld:
@@ -104,7 +111,7 @@ def add_back_variant(
         for w in withheld
     ]
     try:
-        lexicon = lexicon_from_values(added, digest=f"{digest}+withheld")
+        lexicon = lexicon_from_values(added, settings, digest=f"{digest}+withheld")
     except ValueError as error:
         return f"adding the withheld terms back breaks a rule: {error}"
     return Variant(f"withheld_by_r1 added back ({len(withheld)} terms)", "add_back", "", lexicon)
@@ -157,8 +164,7 @@ def _cell(value: float) -> str:
 def summary_markdown(
     table: pd.DataFrame, chosen: Sequence[str], skipped: Mapping[str, str], context: Sequence[str]
 ) -> str:
-    """One table: Spearman's rho of each measure in each group, one row per variant."""
-    columns = list(dict.fromkeys(zip(table["group"], table["measure"], strict=True)))
+    """One table per version: Spearman's rho of each measure in each group, a row per variant."""
     pooled = set(table.loc[table["pooled_rate_types"], "group"])
     lines = ["# Sensitivity of the H1 primary result", ""]
     lines += [f"- {line}" for line in context]
@@ -168,6 +174,24 @@ def summary_markdown(
         "- Variants are built in memory and reported only; the frozen lexicon file is never "
         "edited, and no variant may replace it.",
         "- Groups marked **pooled** mix bank_rate and repo_rate. Net stance is secondary.",
+    ]
+    for version in VERSIONS:
+        mine = table[[version_of(m) == version for m in table["measure"]]]
+        lines += _version_table(mine, version, pooled, chosen, skipped)
+    return "\n".join(lines) + "\n"
+
+
+def _version_table(
+    table: pd.DataFrame,
+    version: str,
+    pooled: set[str],
+    chosen: Sequence[str],
+    skipped: Mapping[str, str],
+) -> list[str]:
+    columns = list(dict.fromkeys(zip(table["group"], table["measure"], strict=True)))
+    lines = [
+        "",
+        f"## {version}",
         "",
         "| variant | "
         + " | ".join(f"{g}{' **pooled**' if g in pooled else ''}: {m}" for g, m in columns)
@@ -188,4 +212,4 @@ def summary_markdown(
         lines.append(f"| {label} | " + " | ".join(cells) + " |")
     for label, reason in skipped.items():
         lines.append(f"| {label} | not built: {reason} |" + " |" * (len(columns) - 1))
-    return "\n".join(lines) + "\n"
+    return lines

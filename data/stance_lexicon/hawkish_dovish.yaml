@@ -197,9 +197,6 @@ scoring:
       form of "can not". A voided hit scores neither way and is counted separately; a
       voided two_way pair still consumes its direction word. Negation voids instead of
       flipping: "did not raise the CRR" describes a hold, not easing.
-    # Read by the engine until step 8.3's code change, which takes the window from
-    # config (stance.negation_window) and removes this key.
-    negation_tokens: 3
 
   - id: S8
     name: intensity

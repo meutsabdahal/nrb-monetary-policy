@@ -26,9 +26,9 @@ from nrbnlp.h1 import (
     summary_markdown,
 )
 from nrbnlp.registry import COLUMNS, write_registry
-from nrbnlp.stance import load_lexicon
-from nrbnlp.stance_oos import MEASURES
-from test_stance import TERMS
+from nrbnlp.stance import VERSIONS, load_lexicon, versioned
+from nrbnlp.stance_oos import BASE_MEASURES, MEASURES
+from test_stance import EXCLUDING, SETTINGS, TERMS
 
 # Eight fiscal years: bank_rate for five, then repo_rate for three. mp_c is not scored.
 FACTS = [
@@ -75,6 +75,10 @@ def documents() -> pd.DataFrame:
             "net_stance": [math.nan if d == "mp_h" else HAWKISH[d] / 5 - 0.5 for d in SCORED],
         }
     )
+    for measure in BASE_MEASURES:
+        # Without the rate terms: here, one hawkish segment per 100 fewer.
+        shift = -1.0 if measure == "hawkish_intensity" else 0.0
+        scores[versioned(measure, EXCLUDING)] = scores[measure] + shift
     return scores.merge(facts, on="doc_id").sort_values("fy_bs").reset_index(drop=True)
 
 
@@ -306,14 +310,13 @@ def make_project(root: Path, frozen: bool = True, scores: bool = True, **blank) 
     (root / "config").mkdir()
     lexicon = {
         "rules": [{"id": "R4", "window_tokens": 12}],
-        "scoring": [{"id": "S7", "negation_tokens": 3}],
         "frozen": frozen,
         "terms": TERMS,
     }
     (root / "lexicon.yaml").write_text(yaml.safe_dump(lexicon), encoding="utf-8")
     values = {
         "registry": {"path": "registry.csv"},
-        "stance": {"lexicon": "lexicon.yaml", "scores": "processed/stance_scores.csv"},
+        "stance": {"lexicon": "lexicon.yaml", "scores": "processed/stance_scores.csv", **SETTINGS},
         "h1": {
             "associations": "reports/h1_associations.csv",
             "leave_one_out": "reports/h1_leave_one_out.csv",
@@ -326,7 +329,7 @@ def make_project(root: Path, frozen: bool = True, scores: bool = True, **blank) 
     config.write_text(yaml.safe_dump(values), encoding="utf-8")
     write_registry(registry(**blank), root / "registry.csv")
     if scores:
-        digest = load_lexicon(root / "lexicon.yaml").digest
+        digest = load_lexicon(root / "lexicon.yaml", SETTINGS).digest
         frame = documents()[["doc_id", "split", *MEASURES]].assign(lexicon_sha256=digest)
         (root / "processed").mkdir()
         frame.to_csv(root / "processed" / "stance_scores.csv", index=False)
@@ -381,10 +384,16 @@ def test_script_writes_every_output(tmp_path, monkeypatch, capsys):
     reports = tmp_path / "reports"
     table = pd.read_csv(reports / "h1_associations.csv")
     assert set(table["analysis"]) == {PRIMARY, EXPLORATORY}
+    assert set(table["version"]) == set(VERSIONS)
+    means = pd.read_csv(reports / "h1_direction_means.csv")
+    assert set(means["version"]) == set(VERSIONS)
     assert (reports / "h1_leave_one_out.csv").is_file()
     assert (reports / "h1_direction_means.csv").is_file()
     summary = (reports / "h1_summary.md").read_text(encoding="utf-8")
     assert "bank_rate to repo_rate between 2070/71 and 2071/72" in summary
     assert "not scored: mp_c" in summary
+    # One figure per version: the configured name, and the same name versioned.
     assert (reports / "figures" / "h1.png").is_file()
+    assert (reports / "figures" / "h1_excluding_rate_terms.png").is_file()
+    assert "hawkish_intensity_excluding_rate_terms" in summary
     assert "wrote" in capsys.readouterr().out

@@ -202,6 +202,17 @@ def test_occurrence_rows_show_anchor_and_blocked() -> None:
     assert (by_term["down"]["fired"], by_term["down"]["blocked"]) == (False, True)
 
 
+def test_audit_flags_and_counts_ties() -> None:
+    # "raised" and "cut" are both 1 token from the CRR: the word before wins (S5).
+    lexicon = make_lexicon()
+    rows = [{**row, "doc_id": "d"} for row in occurrence_rows("They raised CRR cut.", lexicon)]
+    crr = [row for row in rows if row["term"] == "cash reserve ratio"]
+    assert [(row["fired"], row["stance"], row["tie"]) for row in crr] == [(True, "hawkish", True)]
+    summary = term_summary(rows, lexicon).set_index("term")
+    assert summary.at["cash reserve ratio", "ties"] == 1
+    assert summary.at["statutory liquidity requirement", "ties"] == 0
+
+
 def test_term_summary_counts_hits_documents_and_never_fired() -> None:
     lexicon = make_lexicon()
     rows = [
@@ -216,4 +227,4 @@ def test_term_summary_counts_hits_documents_and_never_fired() -> None:
         2,
     ]
     assert bool(summary.loc["repo", "never_fired"]) is True
-    assert len(summary) == sum(t["role"] != "negator" for t in TERMS)
+    assert len(summary) == len(TERMS)

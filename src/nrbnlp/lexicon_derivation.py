@@ -34,7 +34,7 @@ from nrbnlp.stance import Lexicon, resolve_matches, segment_hits
 
 # The only columns read from segment files: no registry column, so no rate column.
 SEGMENT_COLUMNS = ("doc_id", "seg_id", "para_id", "text", "is_prose")
-# Roles whose occurrences the audit lists; negators never score.
+# Roles whose occurrences the audit lists: every entry role (negators come from config).
 AUDITED_ROLES = ("two_way", "one_way", "direction")
 
 _WITHHELD_BLOCK = re.compile(
@@ -184,6 +184,7 @@ def occurrence_rows(text: str, lexicon: Lexicon) -> list[dict[str, Any]]:
                     "voided": hit.voided if hit else None,
                     "direction_word": hit.direction if hit and entry.role == "two_way" else None,
                     "distance": hit.distance if hit else None,
+                    "tie": hit.tie if hit and entry.role == "two_way" else None,
                     "paired_with": hit.term if hit and entry.role == "direction" else None,
                     "anchor_present": near_anchor if entry.anchors else None,
                     "blocked": any(b <= start and last <= e for _, _, b, e in blocked),
@@ -194,7 +195,7 @@ def occurrence_rows(text: str, lexicon: Lexicon) -> list[dict[str, Any]]:
 
 
 def term_summary(rows: Sequence[Mapping[str, Any]], lexicon: Lexicon) -> pd.DataFrame:
-    """Per audited term: occurrences, hits, voided hits, documents with a hit, never fired.
+    """Per audited term: occurrences, hits, voided hits, ties, documents with a hit, never fired.
 
     rows are occurrence_rows output with the caller's doc_id added to each.
     """
@@ -212,6 +213,8 @@ def term_summary(rows: Sequence[Mapping[str, Any]], lexicon: Lexicon) -> pd.Data
                 "occurrences": len(mine),
                 "hits": len(live),
                 "voided": sum(bool(row["fired"] and row["voided"]) for row in mine),
+                # Pairs decided by the tie rule (S5): decision 3's audit count.
+                "ties": sum(bool(row["fired"] and row["tie"]) for row in mine),
                 "documents": len({row["doc_id"] for row in live}),
                 "never_fired": not any(row["fired"] for row in mine),
             }

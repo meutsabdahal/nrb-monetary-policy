@@ -24,6 +24,7 @@ from nrbnlp.translation import (
     nepali_paragraphs,
     translate,
 )
+from test_stance import SETTINGS as STANCE_SETTINGS
 from test_stance import TERMS
 
 REPLACEMENT = chr(0xFFFD)
@@ -276,12 +277,11 @@ def make_project(root: Path, frozen: bool = True) -> Path:
     (root / "lm.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
     values = {
         "rules": [{"id": "R4", "window_tokens": 12}],
-        "scoring": [{"id": "S7", "negation_tokens": 3}],
         "frozen": frozen,
         "terms": TERMS,
     }
     (root / "lexicon.yaml").write_text(yaml.safe_dump(values), encoding="utf-8")
-    lexicon = stance.load_lexicon(root / "lexicon.yaml")
+    lexicon = stance.load_lexicon(root / "lexicon.yaml", STANCE_SETTINGS)
     dictionary = lm_scoring.load_dictionary(root / "lm.csv")
     stance_rows, lm_rows, fb_rows = [], [], []
     for doc_id, texts in ENGLISH.items():
@@ -304,7 +304,11 @@ def make_project(root: Path, frozen: bool = True) -> Path:
             "header_footer_lines": 0,
             "min_running_pages": 3,
         },  # fmt: skip
-        "stance": {"lexicon": "lexicon.yaml", "scores": "processed/stance_scores.csv"},
+        "stance": {
+            "lexicon": "lexicon.yaml",
+            "scores": "processed/stance_scores.csv",
+            **STANCE_SETTINGS,
+        },
         "lm": {"path": "processed/lm_scores.csv", "dictionary": "lm.csv"},
         "finbert": {
             "path": "processed/finbert_scores.csv",

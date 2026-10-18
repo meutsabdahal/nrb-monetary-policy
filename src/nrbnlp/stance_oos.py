@@ -1,7 +1,8 @@
 """Stance measures against the policy rate: a development fit and held-out residuals.
 
-Each measure (hawkish and dovish intensity, and net stance as a secondary figure, S9)
-is fitted against policy_rate: Spearman's rho, and the least-squares line measure =
+Each measure (hawkish and dovish intensity, and net stance as a secondary figure, S9),
+in both versions (all terms, and excluding rate terms, S12), is fitted against
+policy_rate: Spearman's rho, and the least-squares line measure =
 intercept + slope x policy_rate. A fit's residual standard deviation is
 sqrt(SSR / (n - 2)). A document's residual, observed minus predicted measure, is also
 given in units of the residual standard deviation of the fit that predicted it.
@@ -32,9 +33,12 @@ import pandas as pd
 from scipy import stats
 
 from nrbnlp.registry import RATE_TYPES
+from nrbnlp.stance import VERSIONS, version_of, versioned
 
-MEASURES = ("hawkish_intensity", "dovish_intensity", "net_stance")
-SECONDARY = ("net_stance",)
+# The measures in each version (S12); net stance is secondary in both.
+BASE_MEASURES = ("hawkish_intensity", "dovish_intensity", "net_stance")
+MEASURES = tuple(versioned(measure, version) for version in VERSIONS for measure in BASE_MEASURES)
+SECONDARY = tuple(versioned("net_stance", version) for version in VERSIONS)
 POOLED = "all_rate_types"
 # A residual standard deviation needs more documents than the line's two parameters.
 MIN_DOCUMENTS = 3
@@ -44,6 +48,7 @@ COLUMNS = (
     "rate_group",
     "pooled_rate_types",
     "measure",
+    "version",
     "secondary",
     "role",
     "doc_id",
@@ -167,6 +172,7 @@ def _rows(
                 "rate_group": group,
                 "pooled_rate_types": len(fitted_types | {document.rate_type}) > 1,
                 "measure": measure,
+                "version": version_of(measure),
                 "secondary": measure in SECONDARY,
                 "role": role,
                 "doc_id": document.doc_id,

@@ -21,7 +21,7 @@ from nrbnlp.agreement import (
     summary_markdown,
 )
 from nrbnlp.registry import COLUMNS, write_registry
-from test_stance import TERMS
+from test_stance import SETTINGS, TERMS
 
 
 def test_contributions_sum_to_the_distance_from_the_reference():
@@ -185,12 +185,11 @@ def make_project(root: Path, frozen: bool = True, stance_scores: bool = True) ->
     dictionary.write_text("\n".join(rows) + "\n", encoding="utf-8")
     lexicon_values = {
         "rules": [{"id": "R4", "window_tokens": 12}],
-        "scoring": [{"id": "S7", "negation_tokens": 3}],
         "frozen": frozen,
         "terms": TERMS,
     }
     (root / "lexicon.yaml").write_text(yaml.safe_dump(lexicon_values), encoding="utf-8")
-    lexicon = stance.load_lexicon(root / "lexicon.yaml")
+    lexicon = stance.load_lexicon(root / "lexicon.yaml", SETTINGS)
     words_lists = lm_scoring.load_dictionary(dictionary)
     sentence_rows, finbert_rows, lm_rows, stance_rows = [], [], [], []
     for d, (doc_id, texts) in enumerate(TEXTS.items()):
@@ -259,7 +258,7 @@ def make_project(root: Path, frozen: bool = True, stance_scores: bool = True) ->
             "sentences": "processed/finbert_sentences.csv",
         },  # fmt: skip
         "lm": {"path": "processed/lm_scores.csv", "dictionary": "lm.csv"},
-        "stance": {"lexicon": "lexicon.yaml", "scores": "processed/stance_scores.csv"},
+        "stance": {"lexicon": "lexicon.yaml", "scores": "processed/stance_scores.csv", **SETTINGS},
         "agreement": {
             "top_documents": 2,
             "top_sentences": 3,
