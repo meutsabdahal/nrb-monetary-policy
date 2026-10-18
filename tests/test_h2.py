@@ -202,6 +202,7 @@ def load_script():
 def make_project(root: Path, confirmed: bool, frame: pd.DataFrame | None = None) -> Path:
     (root / "config").mkdir()
     values = {
+        "scoring_scope": "body",
         "registry": {"path": "registry.csv"},
         "lm": {"path": "processed/lm_scores.csv"},
         "periods": {"shock": SHOCKS, "confirmed": confirmed},

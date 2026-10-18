@@ -12,6 +12,12 @@ Refuses before any rate is read or any document is scored unless the lexicon has
 and is frozen (G3), and refuses to replace held-out scores made with another lexicon.
 Rates come only from the registry; a blank or invalid cell stops the run. Statements
 marked unavailable in the registry are skipped and named once.
+
+Documents are scored on the prose segments in the configured scoring_scope
+(nrbnlp.scope). The primary scope is the body. A run in the document scope is the step
+4.2 check: its outputs are named for the scope, and it refuses unless the primary scores
+exist and were made with this lexicon, so the held-out statements' one primary scoring
+always comes first.
 """
 
 import argparse
@@ -23,6 +29,7 @@ import pandas as pd
 
 from nrbnlp.config import load_config
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
+from nrbnlp.scope import PRIMARY_SCOPE, SCOPE_COLUMNS, in_scope, scope_of, scoped
 from nrbnlp.stance import (
     FreezeError,
     document_scores,
@@ -75,7 +82,23 @@ def main() -> int:
             print(f"  {problem}", file=sys.stderr)
         return 1
 
-    scores_path = config.path(settings["scores"])
+    scope = scope_of(config.values)
+    if scope != PRIMARY_SCOPE:
+        primary = config.path(settings["scores"])
+        made = (
+            set(pd.read_csv(primary, usecols=["lexicon_sha256"], dtype=str)["lexicon_sha256"])
+            if primary.is_file()
+            else set()
+        )
+        if made != {lexicon.digest}:
+            print(
+                f"scoring_scope {scope} is the step 4.2 check: score the {PRIMARY_SCOPE} "
+                f"first, with this lexicon ({settings['scores']})",
+                file=sys.stderr,
+            )
+            return 1
+    outputs = {key: scoped(settings[key], scope) for key in ("scores", "oos_report", "oos_summary")}
+    scores_path = config.path(outputs["scores"])
     if scores_path.is_file():
         saved = pd.read_csv(scores_path, usecols=["doc_id", "lexicon_sha256"], dtype=str)
         try:
@@ -89,8 +112,9 @@ def main() -> int:
     fy = {row["doc_id"]: (row["fy_bs"], row["fy_gregorian"]) for row in registry}
     scores = []
     for doc_id in segmented:
-        segments = pd.read_parquet(paths[doc_id], columns=["text", "is_prose"])
-        row = document_scores(zip(segments["text"], segments["is_prose"], strict=True), lexicon)
+        segments = pd.read_parquet(paths[doc_id], columns=SCOPE_COLUMNS)
+        chosen = in_scope(segments, scope)
+        row = document_scores(zip(segments["text"], chosen, strict=True), lexicon)
         fy_bs, fy_gregorian = fy[doc_id]
         scores.append(
             {
@@ -98,6 +122,7 @@ def main() -> int:
                 "fy_bs": fy_bs,
                 "fy_gregorian": fy_gregorian,
                 "split": split_of[doc_id],
+                "scoring_scope": scope,
                 **row,
             }
         )
@@ -107,7 +132,7 @@ def main() -> int:
 
     documents = scores[["doc_id", "split", *MEASURES]].merge(rates, on="doc_id", validate="1:1")
     table = oos_table(documents)
-    report = config.path(settings["oos_report"])
+    report = config.path(outputs["oos_report"])
     report.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(report, index=False, lineterminator="\n")
 
@@ -121,20 +146,21 @@ def main() -> int:
         + (f". Not segmented, left out: {', '.join(missing)}." if missing else "."),
         "Each measure is fitted against policy_rate; residuals are observed minus "
         "predicted measure, in residual SDs of the fit that predicted them.",
+        f"Scoring scope: {scope} (nrbnlp.scope; scoring_scope in config).",
         "Every measure is reported in two versions (S12): all terms, and excluding rate "
         "terms (names ending in _excluding_rate_terms), scored again without the rate_term "
         f"entries ({', '.join(e.term for e in lexicon.entries if e.rate_term) or 'none'}).",
     ]
-    summary = config.path(settings["oos_summary"])
+    summary = config.path(outputs["oos_summary"])
     summary.write_text(summary_markdown(table, context), encoding="utf-8")
 
-    print(f"config {config.digest()}, lexicon {lexicon.digest} (frozen)")
+    print(f"config {config.digest()}, lexicon {lexicon.digest} (frozen), scoring_scope {scope}")
     print(
         scores[["doc_id", "split", *MEASURES]].to_string(index=False, float_format="{:.3f}".format)
     )
     if missing:
         print(f"not segmented, left out: {', '.join(missing)}")
-    print(f"wrote {settings['scores']}, {settings['oos_report']} and {settings['oos_summary']}")
+    print(f"wrote {', '.join(outputs.values())}")
     return 0
 
 

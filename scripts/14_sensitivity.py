@@ -12,7 +12,9 @@ exception to AGENTS.md section 6, so the script refuses unless the user has set
 sensitivity.allow_held_out_variants to true. It also refuses unless the lexicon is
 frozen, the stance scores were made with it and its rescoring reproduces them, and,
 only then, unless the registry's rate facts are filled in. Statements marked
-unavailable in the registry are skipped and named once.
+unavailable in the registry are skipped and named once. Documents are scored on the
+prose segments in the configured scoring_scope (nrbnlp.scope), and the outputs of that
+scope are read and written, named for it when it is not the primary one.
 """
 
 import argparse
@@ -26,6 +28,7 @@ import pandas as pd
 from nrbnlp.config import load_config
 from nrbnlp.h1 import registry_facts
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
+from nrbnlp.scope import SCOPE_COLUMNS, in_scope, scope_of, scoped
 from nrbnlp.sensitivity import (
     VARIANT_KINDS,
     baseline,
@@ -74,9 +77,12 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-    scores_path = config.path(stance["scores"])
+    scope = scope_of(config.values)
+    names = {key: scoped(settings[key], scope) for key in ("table", "summary")}
+    scores_name = scoped(stance["scores"], scope)
+    scores_path = config.path(scores_name)
     if not scores_path.is_file():
-        print(f"{stance['scores']} not found: run scripts/09_stance_oos.py first", file=sys.stderr)
+        print(f"{scores_name} not found: run scripts/09_stance_oos.py first", file=sys.stderr)
         return 1
     saved = pd.read_csv(scores_path, dtype={"lexicon_sha256": str})
     if (saved["lexicon_sha256"] != lexicon.digest).any():
@@ -89,15 +95,15 @@ def main() -> int:
     name = config.values["segmentation"]["segments_name"]
     segments = {}
     for doc_id in saved["doc_id"]:
-        frame = pd.read_parquet(interim / name.format(doc_id=doc_id), columns=["text", "is_prose"])
-        segments[doc_id] = list(zip(frame["text"], frame["is_prose"], strict=True))
+        frame = pd.read_parquet(interim / name.format(doc_id=doc_id), columns=SCOPE_COLUMNS)
+        segments[doc_id] = list(zip(frame["text"], in_scope(frame, scope), strict=True))
     base = baseline(lexicon)
     base_scores = score_documents(segments, lexicon)
     merged = base_scores.merge(saved, on="doc_id", suffixes=("", "_saved"))
     differ = [c for c in CHECKED if not (merged[c] == merged[f"{c}_saved"]).all()]
     if len(merged) != len(saved) or differ:
         print(
-            f"rescoring with the frozen lexicon does not reproduce {stance['scores']} "
+            f"rescoring with the frozen lexicon does not reproduce {scores_name} "
             f"({', '.join(differ) or 'documents'}); rerun 09 or the segmentation",
             file=sys.stderr,
         )
@@ -129,7 +135,7 @@ def main() -> int:
     table = pd.concat(tables, ignore_index=True)
     first = ["label", "kind", "detail"]
     table = table[first + [c for c in table.columns if c not in first]]
-    out = config.path(settings["table"])
+    out = config.path(names["table"])
     out.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(out, index=False, lineterminator="\n")
 
@@ -142,15 +148,16 @@ def main() -> int:
         f"config `{config.digest()}`, frozen lexicon sha256 `{lexicon.digest}`.",
         f"{len(segments)} documents; {sum(v.kind == 'drop' for v in variants)} terms dropped one "
         f"at a time, of which the {len(drops)} with the largest change are shown (all are in "
-        f"`{settings['table']}`).",
+        f"`{names['table']}`).",
         f"Variants (sensitivity.variants): {', '.join(settings['variants'])}. The variant "
         "that added the withheld_by_r1 terms back was dropped (decision 11).",
         "The window variants also move the anchor window, which shares R4's window_tokens.",
+        f"Scoring scope: {scope} (nrbnlp.scope; scoring_scope in config).",
         "Every measure is reported in two versions (S12): all terms, and excluding rate "
         "terms (names ending in _excluding_rate_terms), scored again without the rate_term "
         f"entries ({', '.join(e.term for e in lexicon.entries if e.rate_term) or 'none'}).",
     ]
-    summary = config.path(settings["summary"])
+    summary = config.path(names["summary"])
     summary.write_text(summary_markdown(table, chosen, context), encoding="utf-8")
 
     after = hashlib.sha256(lexicon_path.read_bytes()).hexdigest()
@@ -161,7 +168,7 @@ def main() -> int:
     shown = table[table["label"].isin(chosen)]
     print(shown[["label", "group", "measure", "spearman_rho", "spearman_change"]].to_string(
         index=False, float_format="{:.3f}".format))  # fmt: skip
-    print(f"wrote {settings['table']} and {settings['summary']}")
+    print(f"wrote {names['table']} and {names['summary']}")
     return 0
 
 

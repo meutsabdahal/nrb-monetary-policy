@@ -74,6 +74,13 @@ instead, run `make all PY="env PYTHONPATH=src /path/to/python"`. Any script can 
 run on its own, for example `uv run python scripts/06_score_lm.py`. Every script reads
 `config/config.yaml`, the single source of paths, document lists and thresholds.
 
+LM, the stance lexicon and FinBERT score the prose segments in `scoring_scope`: `body`
+(numbered paragraphs inside the statement body, without headings) or `document` (every
+prose segment). The primary scope is `body`. Step 4.2, body against whole document, is
+run by setting `scoring_scope: document` and running 06 to 15 again; every output that
+depends on the scope is then written with `_document` in its name, so the body outputs
+are never replaced.
+
 | script | what it does | main outputs |
 |---|---|---|
 | `01_registry.py` | Generates the registry rows; never replaces an existing registry (`--keep-existing` keeps it and succeeds) | `data/registry/corpus_registry.csv` |
@@ -82,6 +89,7 @@ run on its own, for example `uv run python scripts/06_score_lm.py`. Every script
 | `02_splits.py` | Checks the lexicon split against its seeded draw | (exit status) |
 | `03_segment.py` | Segments into sentences, flags prose and labels sections from the statements' headings | `data/interim/*.segments.parquet` |
 | `03b_headings.py` | Lists every heading per statement | `reports/headings.csv` |
+| `03c_body_scope.py` | Prose segments, body segments and body share per statement | `reports/body_scope.csv` |
 | `04_baseline.py` | Checks segment counts against the accepted baseline (accepting a new baseline is a separate, manual step) | (exit status) |
 | `05_comparability.py` | Length, pages, prose and translation note per statement | `reports/comparability.csv` |
 | `06_score_lm.py` | Loughran-McDonald proportions per statement | `data/processed/lm_scores.csv` |

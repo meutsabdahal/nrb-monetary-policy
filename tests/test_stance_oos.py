@@ -217,6 +217,7 @@ def make_project(root: Path, frozen: bool, rates: bool, terms=TERMS) -> Path:
     (root / "lexicon.yaml").write_text(yaml.safe_dump(lexicon), encoding="utf-8")
     values = {
         "paths": {"interim": "interim"},
+        "scoring_scope": "body",
         "segmentation": {"segments_name": "{doc_id}.segments.parquet"},
         "registry": {"path": "registry.csv"},
         "stance": {
@@ -246,6 +247,8 @@ def make_project(root: Path, frozen: bool, rates: bool, terms=TERMS) -> Path:
                 "para_id": pd.array([1] * len(texts), dtype="Int64"),
                 "text": texts,
                 "is_prose": True,
+                "section_id": pd.array([1] * len(texts), dtype="Int64"),
+                "section": "Monetary Policy Stance",
             }
         ).to_parquet(root / "interim" / f"{doc_id}.segments.parquet", index=False)
     return config
@@ -312,3 +315,29 @@ def test_script_never_replaces_held_out_scores_from_another_lexicon(tmp_path, mo
     scores.write_text("doc_id,lexicon_sha256\nmp_t1,0123456789ab\n", encoding="utf-8")
     assert run(monkeypatch, config) == 1
     assert scores.read_text(encoding="utf-8") == "doc_id,lexicon_sha256\nmp_t1,0123456789ab\n"
+
+
+def with_scope(config: Path, scope: str) -> None:
+    values = yaml.safe_load(config.read_text(encoding="utf-8"))
+    values["scoring_scope"] = scope
+    config.write_text(yaml.safe_dump(values), encoding="utf-8")
+
+
+def test_document_scope_is_the_step_4_2_check_after_the_body(tmp_path, monkeypatch, capsys):
+    config = make_project(tmp_path, frozen=True, rates=True)
+    with_scope(config, "document")
+    # Before the primary (body) scoring exists, the check refuses.
+    assert run(monkeypatch, config) == 1
+    assert "score the body first" in capsys.readouterr().err
+    with_scope(config, "body")
+    assert run(monkeypatch, config) == 0
+    body = tmp_path / "processed" / "stance_scores.csv"
+    before = body.read_bytes()
+    with_scope(config, "document")
+    assert run(monkeypatch, config) == 0
+    # The document scope writes its own outputs and leaves the body's untouched.
+    assert body.read_bytes() == before
+    document = pd.read_csv(tmp_path / "processed" / "stance_scores_document.csv")
+    assert set(document["scoring_scope"]) == {"document"}
+    assert (tmp_path / "reports" / "stance_oos_document.csv").is_file()
+    assert (tmp_path / "reports" / "stance_oos_document.md").is_file()

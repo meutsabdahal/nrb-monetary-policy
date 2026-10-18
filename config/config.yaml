@@ -87,6 +87,8 @@ segmentation:
   report_name: "{doc_id}.segmentation.json"
   # Every heading found, per document, with the segments under it.
   headings_report: reports/headings.csv
+  # Prose segments, body segments and body share per statement (scripts/03c_body_scope.py).
+  body_scope_report: reports/body_scope.csv
 
 baseline:
   path: data/baselines/segmentation_baseline.csv
@@ -101,13 +103,14 @@ comparability:
   # Note marking a statement as an unofficial English translation (ignoring case).
   translation_note: "unofficial translation"
 
-# Decision 7 in notes/experiments/2026-10-18_decisions-before-freeze.md. The segments
-# that stance, LM and FinBERT score. body: prose segments in numbered paragraphs, with
-# no headings, contents or back matter. Whole-document scoring (every prose segment)
-# is the step 4.2 sensitivity check. No code reads these keys yet: every script still
-# scores the whole document.
+# Decision 7 in notes/experiments/2026-10-18_decisions-before-freeze.md: the segments
+# that LM, the stance lexicon and FinBERT score (nrbnlp.scope.in_scope). body, the
+# primary scope: prose segments in a numbered paragraph inside the statement body,
+# without headings, the contents or back matter. document: every prose segment, the
+# step 4.2 check, run by setting this to document. A document-scope run writes every
+# scope-dependent output with "_document" added to its name, so it never replaces a
+# body-scope output.
 scoring_scope: body
-scoring_scope_sensitivity: whole_document
 
 lm:
   # Loughran-McDonald Master Dictionary: licensed and git-ignored, download it

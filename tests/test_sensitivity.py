@@ -195,14 +195,19 @@ def make_project(
     lexicon = load_lexicon(root / "lexicon.yaml", SETTINGS)
     rows = []
     for doc_id, segs in segments().items():
+        # One numbered paragraph in one section: the body is every prose segment.
         pd.DataFrame({"doc_id": doc_id, "seg_id": range(1, len(segs) + 1),
-                      "text": [t for t, _ in segs], "is_prose": True}).to_parquet(
+                      "para_id": pd.array([1] * len(segs), dtype="Int64"),
+                      "text": [t for t, _ in segs], "is_prose": True,
+                      "section_id": pd.array([1] * len(segs), dtype="Int64"),
+                      "section": "Monetary Policy Stance"}).to_parquet(
             root / "interim" / f"{doc_id}.segments.parquet", index=False)  # fmt: skip
         rows.append({"doc_id": doc_id, "split": "lexicon_test", **document_scores(segs, lexicon)})
     pd.DataFrame(rows).to_csv(root / "processed" / "stance_scores.csv", index=False)
     write_registry(registry_rows(**blank), root / "registry.csv")
     config_values = {
         "paths": {"interim": "interim"},
+        "scoring_scope": "body",
         "segmentation": {"segments_name": "{doc_id}.segments.parquet"},
         "registry": {"path": "registry.csv"},
         "stance": {

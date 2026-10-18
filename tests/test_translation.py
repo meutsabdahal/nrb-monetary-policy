@@ -290,11 +290,14 @@ def make_project(root: Path, frozen: bool = True) -> Path:
         lm_rows.append({"doc_id": doc_id, **lm_scoring.score(texts, dictionary)})
         fb_rows.append({"doc_id": doc_id, **finbert_module.document_scores(
             texts, fake_classify(texts, None, None, 8, 512))})  # fmt: skip
-    pd.DataFrame(stance_rows).to_csv(root / "processed" / "stance_scores.csv", index=False)
-    pd.DataFrame(lm_rows).to_csv(root / "processed" / "lm_scores.csv", index=False)
-    pd.DataFrame(fb_rows).to_csv(root / "processed" / "finbert_scores.csv", index=False)
+    # The comparison is of whole documents, so the English scores are the document scope's.
+    pd.DataFrame(stance_rows).to_csv(root / "processed" / "stance_scores_document.csv",
+                                     index=False)  # fmt: skip
+    pd.DataFrame(lm_rows).to_csv(root / "processed" / "lm_scores_document.csv", index=False)
+    pd.DataFrame(fb_rows).to_csv(root / "processed" / "finbert_scores_document.csv", index=False)
     config_values = {
         "paths": {"interim": "interim"},
+        "scoring_scope": "document",
         "registry": {"path": "registry.csv"},
         "extraction": {"min_upright_share": 0.5},
         "segmentation": {
@@ -378,7 +381,7 @@ def test_script_stops_on_any_unusable_extraction(tmp_path, monkeypatch, capsys):
     assert "mp_b: Devanagari share 0.0000 is below 0.8" in err and "mp_a" not in err
     audit = pd.read_csv(tmp_path / "reports" / "mt_audit.csv")
     assert list(audit["doc_id"]) == ["mp_a", "mp_b", "mp_c"]
-    assert not (tmp_path / "processed" / "mt_scores.csv").exists()
+    assert not (tmp_path / "processed" / "mt_scores_document.csv").exists()
 
 
 def test_script_translates_nothing_until_the_instruments_are_frozen(tmp_path, monkeypatch, capsys):
@@ -388,13 +391,24 @@ def test_script_translates_nothing_until_the_instruments_are_frozen(tmp_path, mo
     assert "instruments are not ready" in capsys.readouterr().err
 
 
+def test_script_compares_whole_documents_only(tmp_path, monkeypatch, capsys):
+    # The translations have no section labels, so the body scope cannot be compared.
+    config = make_project(tmp_path)
+    values = yaml.safe_load(config.read_text(encoding="utf-8"))
+    values["scoring_scope"] = "body"
+    config.write_text(yaml.safe_dump(values), encoding="utf-8")
+    script = patched(monkeypatch, config)
+    assert script.main() == 1
+    assert "run with scoring_scope: document" in capsys.readouterr().err
+
+
 def test_script_compares_every_measure_and_reuses_its_caches(tmp_path, monkeypatch, capsys):
     config = make_project(tmp_path)
     script = patched(monkeypatch, config, translator=fake_translate)
     assert script.main() == 0
     out = capsys.readouterr().out
     assert "PASS" not in out and "FAIL" not in out
-    report = pd.read_csv(tmp_path / "reports" / "mt_check.csv")
+    report = pd.read_csv(tmp_path / "reports" / "mt_check_document.csv")
     assert list(report["measure"]) == [
         "hawkish_intensity", "dovish_intensity", "net_stance", "uncertainty_prop",
         "modal_confidence", "pos_minus_neg", "share_neutral",
@@ -402,7 +416,7 @@ def test_script_compares_every_measure_and_reuses_its_caches(tmp_path, monkeypat
     assert set(report["n"]) == {3}
     mt_text = (tmp_path / "interim" / "mp_a.mt.en.txt").read_text(encoding="utf-8")
     assert "decided to raise the CRR" in mt_text
-    summary = (tmp_path / "reports" / "mt_check.md").read_text(encoding="utf-8")
+    summary = (tmp_path / "reports" / "mt_check_document.md").read_text(encoding="utf-8")
     assert "never an input to main results" in summary
     # A rerun reads the translation and FinBERT caches and calls neither model.
     script = patched(monkeypatch, config)

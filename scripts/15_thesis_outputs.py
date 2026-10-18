@@ -13,6 +13,8 @@ Nothing is scored or fitted here. All or nothing: unless every required input ex
 and is consistent (stance scores from the frozen lexicon, registry rate facts, confirmed
 shock periods, and each script's report), the script lists what is missing and writes
 nothing. Statements marked unavailable in the registry are skipped and named once.
+Reads the outputs of the configured scoring_scope (nrbnlp.scope) and writes the figures
+and tables to folders named for the scope when it is not the primary one.
 """
 
 import argparse
@@ -26,6 +28,7 @@ from nrbnlp.config import load_config
 from nrbnlp.h1 import plot_timeline, registry_facts
 from nrbnlp.h2 import plot_uncertainty, shock_problems
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
+from nrbnlp.scope import scope_of, scoped
 from nrbnlp.stance import VERSIONS, load_lexicon, versioned
 from nrbnlp.stance_oos import MEASURES
 from nrbnlp.thesis_outputs import (
@@ -46,6 +49,7 @@ def main() -> int:
     config = load_config(args.config)
     v = config.values
     settings = v["thesis"]
+    scope = scope_of(v)
     reports = {
         "stance scores": v["stance"]["scores"],
         "step 4.1 report": v["stance"]["oos_report"],
@@ -57,6 +61,7 @@ def main() -> int:
         "agreement documents": v["agreement"]["documents"],
         "sensitivity table": v["sensitivity"]["table"],
     }
+    reports = {name: scoped(path, scope) for name, path in reports.items()}
     missing = [
         f"{name}: {path} not found"
         for name, path in reports.items()
@@ -89,7 +94,8 @@ def main() -> int:
             print(f"  {line}", file=sys.stderr)
         return 1
 
-    figures, tables = config.path(settings["figures_dir"]), config.path(settings["tables_dir"])
+    figures = config.path(scoped(settings["figures_dir"], scope))
+    tables = config.path(scoped(settings["tables_dir"], scope))
     names, written = settings["figures"], []
     documents = stance[["doc_id", "split", *MEASURES]].merge(facts, on="doc_id", validate="1:1")
     # One H1 figure per stance version (S12): the configured stem, then the same versioned.
@@ -225,7 +231,7 @@ def main() -> int:
             "Sensitivity of the H1 primary result to the lexicon, in both stance versions",
         ),
     ]
-    mt_path = config.path(v["mt"]["report"])
+    mt_path = config.path(scoped(v["mt"]["report"], scope))
     if mt_path.is_file():
         built.append(
             (
@@ -237,9 +243,9 @@ def main() -> int:
     for frame, stem, caption in built:
         written += write_table(frame, stem, caption, tables)
 
-    print(f"config {config.digest()}, lexicon {lexicon.digest} (frozen)")
+    print(f"config {config.digest()}, lexicon {lexicon.digest} (frozen), scoring_scope {scope}")
     if not mt_path.is_file():
-        print(f"no translation check ({v['mt']['report']}); its table is left out")
+        print(f"no translation check ({mt_path.name}); its table is left out")
     for path in written:
         print(f"wrote {path.relative_to(config.root)}")
     return 0

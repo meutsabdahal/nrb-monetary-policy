@@ -23,6 +23,7 @@ all:
 	$(PY) scripts/02_splits.py
 	$(PY) scripts/03_segment.py
 	$(PY) scripts/03b_headings.py
+	$(PY) scripts/03c_body_scope.py
 	$(PY) scripts/04_baseline.py
 	$(PY) scripts/05_comparability.py
 	$(PY) scripts/06_score_lm.py

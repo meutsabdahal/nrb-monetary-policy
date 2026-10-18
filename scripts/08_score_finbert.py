@@ -4,8 +4,11 @@ FinBERT is not a measure of stance or uncertainty; it is run, for inference only
 CPU, to compare the lexicon measures against. Per sentence (prose segment): word
 pieces, whether it was truncated, P(positive), P(negative), P(neutral) and the label.
 Per document: the length-weighted mean of P(positive) - P(negative) and each label's
-share of sentences. Probabilities are cached per document in paths.interim, and a
-rerun reads the cache instead of scoring when nothing that can change them has changed.
+share of sentences, over the prose segments in the configured scoring_scope
+(nrbnlp.scope). Every prose segment is classified, so the per-sentence cache, kept per
+document in paths.interim, serves either scope; a rerun reads it instead of scoring
+when nothing that can change the probabilities has changed. The per-document table is
+named for the scope when it is not the primary one.
 Statements marked unavailable in the registry are skipped and named once.
 """
 
@@ -20,8 +23,9 @@ from nrbnlp.config import load_config
 from nrbnlp.finbert import cache_key, cached_classify, classify, document_scores, load_model
 from nrbnlp.lm_scoring import words
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
+from nrbnlp.scope import SCOPE_COLUMNS, in_scope, scope_of, scoped
 
-SEGMENT_COLUMNS = ["doc_id", "seg_id", "para_id", "text", "is_prose"]
+SEGMENT_COLUMNS = ["doc_id", "seg_id", *SCOPE_COLUMNS]
 SHOWN = (
     "doc_id",
     "sentences",
@@ -43,6 +47,7 @@ def main() -> int:
     settings = config.values["finbert"]
     interim = config.path(config.values["paths"]["interim"])
     segments_name = config.values["segmentation"]["segments_name"]
+    scope = scope_of(config.values)
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
     unavailable = unavailable_statements(registry)
 
@@ -68,6 +73,8 @@ def main() -> int:
         segments = pd.read_parquet(path, columns=SEGMENT_COLUMNS)
         prose = segments[segments["is_prose"]].reset_index(drop=True)
         texts = list(prose["text"])
+        # Aggregated over the segments in scope, from the per-sentence results.
+        chosen = list(in_scope(prose, scope))
         key = cache_key(
             settings["model"],
             settings["revision"],
@@ -82,7 +89,11 @@ def main() -> int:
                 "doc_id": doc_id,
                 "fy_bs": entry["fy_bs"],
                 "fy_gregorian": entry["fy_gregorian"],
-                **document_scores(texts, results),
+                "scoring_scope": scope,
+                **document_scores(
+                    [t for t, keep in zip(texts, chosen, strict=True) if keep],
+                    [r for r, keep in zip(results, chosen, strict=True) if keep],
+                ),
                 "source": "cache" if from_cache else "scored",
             }
         )
@@ -103,8 +114,13 @@ def main() -> int:
         return 1
 
     table = pd.DataFrame(documents)
-    for key_name, frame in (("path", table.drop(columns="source")), ("sentences", sentences)):
-        out = config.path(settings[key_name])
+    outputs = {
+        scoped(settings["path"], scope): table.drop(columns="source"),
+        # Every prose sentence, in either scope.
+        settings["sentences"]: sentences,
+    }
+    for relative, frame in outputs.items():
+        out = config.path(relative)
         out.parent.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(frame).to_csv(out, index=False, lineterminator="\n")
 
@@ -120,7 +136,8 @@ def main() -> int:
         print(unavailable_line(unavailable))
     if missing:
         print(f"not segmented, left out: {', '.join(missing)}")
-    print(f"wrote {settings['path']} and {settings['sentences']}")
+    print(f"scoring_scope {scope}")
+    print(f"wrote {' and '.join(outputs)}")
     return 0
 
 

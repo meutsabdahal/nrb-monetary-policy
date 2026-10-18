@@ -251,6 +251,7 @@ def make_project(root: Path, frozen: bool = True, stance_scores: bool = True) ->
     write_registry(registry, root / "registry.csv")
     values = {
         "paths": {"interim": "interim"},
+        "scoring_scope": "body",
         "registry": {"path": "registry.csv"},
         "segmentation": {"segments_name": "{doc_id}.segments.parquet"},
         "finbert": {

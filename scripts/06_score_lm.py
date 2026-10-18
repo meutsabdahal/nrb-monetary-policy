@@ -2,9 +2,11 @@
 
 Per segmented document: total words, the count and proportion of words in each of the
 Uncertainty, Strong_Modal, Weak_Modal, Negative, Positive, Litigious and Constraining
-lists, and modal confidence, strong / (strong + weak). Only prose segments are scored
-and no stopword is removed. Saves the table to lm.path. Statements marked unavailable
-in the registry are skipped and named once.
+lists, and modal confidence, strong / (strong + weak). Only the prose segments in the
+configured scoring_scope are scored (nrbnlp.scope: the body, or every prose segment)
+and no stopword is removed. Saves the table to lm.path, named for the scope when it is
+not the primary one. Statements marked unavailable in the registry are skipped and
+named once.
 """
 
 import argparse
@@ -17,6 +19,7 @@ import pandas as pd
 from nrbnlp.config import load_config
 from nrbnlp.lm_scoring import load_dictionary, score
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
+from nrbnlp.scope import SCOPE_COLUMNS, in_scope, scope_of, scoped, scoped_path
 
 SHOWN = (
     "doc_id",
@@ -39,6 +42,7 @@ def main() -> int:
 
     config = load_config(args.config)
     settings = config.values["lm"]
+    scope = scope_of(config.values)
     interim = config.path(config.values["paths"]["interim"])
     segments_name = config.values["segmentation"]["segments_name"]
     dictionary_path = config.path(settings["dictionary"])
@@ -61,14 +65,15 @@ def main() -> int:
         if not path.is_file():
             missing.append(entry["doc_id"])
             continue
-        segments = pd.read_parquet(path, columns=["text", "is_prose"])
-        prose = segments.loc[segments["is_prose"], "text"]
+        segments = pd.read_parquet(path, columns=SCOPE_COLUMNS)
+        prose = segments.loc[in_scope(segments, scope), "text"]
         rows.append(
             {
                 "doc_id": entry["doc_id"],
                 "fy_bs": entry["fy_bs"],
                 "fy_gregorian": entry["fy_gregorian"],
-                "prose_segments": len(prose),
+                "scoring_scope": scope,
+                "scored_segments": len(prose),
                 **score(prose, dictionary),
             }
         )
@@ -77,20 +82,20 @@ def main() -> int:
         return 1
 
     table = pd.DataFrame(rows)
-    out = config.path(settings["path"])
+    out = scoped_path(config, settings["path"])
     out.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(out, index=False, lineterminator="\n")
 
     digest = hashlib.sha256(dictionary_path.read_bytes()).hexdigest()[:12]
     print(f"config {config.digest()}")
-    print(f"dictionary {settings['dictionary']} (sha256 {digest})")
+    print(f"dictionary {settings['dictionary']} (sha256 {digest}); scoring_scope {scope}")
     print("words per list: " + ", ".join(f"{c} {len(w)}" for c, w in dictionary.items()))
     print(table[list(SHOWN)].to_string(index=False, float_format="{:.4f}".format))
     if unavailable:
         print(unavailable_line(unavailable))
     if missing:
         print(f"not segmented, left out: {', '.join(missing)}")
-    print(f"wrote {settings['path']}")
+    print(f"wrote {scoped(settings['path'], scope)}")
     return 0
 
 

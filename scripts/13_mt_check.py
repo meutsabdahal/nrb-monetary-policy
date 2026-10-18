@@ -8,7 +8,9 @@ and dictionary; the FinBERT scores), translates the Nepali sentences to English 
 IndicTrans2 (cached), segments the translation with the English rules, scores it with
 the same instruments and compares each measure with the English original. Results are
 reported as they are; there is no pass or fail. Statements marked unavailable in the
-registry are skipped and named once.
+registry are skipped and named once. The translations have no section labels, so the
+comparison is of whole documents and needs scoring_scope: document (nrbnlp.scope); the
+audit runs in either scope.
 """
 
 import argparse
@@ -25,6 +27,7 @@ from nrbnlp.extraction import extract_pdf
 from nrbnlp.lm_scoring import load_dictionary, score
 from nrbnlp.mt_check import SOURCES, compare, summary_markdown
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
+from nrbnlp.scope import scope_of, scoped, scoped_path
 from nrbnlp.segmentation import segment_text
 from nrbnlp.stance import document_scores, load_lexicon
 from nrbnlp.translation import (
@@ -53,30 +56,38 @@ SHOWN = [
 def instruments(config) -> tuple[dict, list[str]]:
     """The frozen instruments and English scores, or every reason they are not ready."""
     ready, problems = {}, []
+    if scope_of(config.values) != "document":
+        problems.append(
+            "the translations have no section labels, so the comparison is of whole "
+            "documents: run with scoring_scope: document"
+        )
     stance = config.values["stance"]
     lexicon = load_lexicon(config.path(stance["lexicon"]), stance)
+    scores_path = scoped_path(config, stance["scores"])
     if not lexicon.entries or not lexicon.frozen:
         problems.append(f"{stance['lexicon']} is not final: it needs terms and frozen: true")
-    elif not config.path(stance["scores"]).is_file():
-        problems.append(f"{stance['scores']} not found: run scripts/09_stance_oos.py first")
+    elif not scores_path.is_file():
+        problems.append(f"{scores_path.name} not found: run scripts/09_stance_oos.py first")
     else:
-        scores = pd.read_csv(config.path(stance["scores"]), dtype={"lexicon_sha256": str})
+        scores = pd.read_csv(scores_path, dtype={"lexicon_sha256": str})
         if (scores["lexicon_sha256"] != lexicon.digest).any():
             problems.append(
                 f"English stance scores were made with a lexicon other than {lexicon.digest}"
             )
         ready["lexicon"], ready["stance"] = lexicon, scores
     lm = config.values["lm"]
-    if config.path(lm["path"]).is_file() and config.path(lm["dictionary"]).is_file():
+    lm_path = scoped_path(config, lm["path"])
+    if lm_path.is_file() and config.path(lm["dictionary"]).is_file():
         ready["dictionary"] = load_dictionary(config.path(lm["dictionary"]))
-        ready["lm"] = pd.read_csv(config.path(lm["path"]))
+        ready["lm"] = pd.read_csv(lm_path)
     else:
         problems.append(
             f"LM scores or dictionary missing ({lm['path']}): run scripts/06_score_lm.py"
         )
     settings = config.values["finbert"]
-    if config.path(settings["path"]).is_file():
-        ready["finbert"] = pd.read_csv(config.path(settings["path"]))
+    finbert_path = scoped_path(config, settings["path"])
+    if finbert_path.is_file():
+        ready["finbert"] = pd.read_csv(finbert_path)
     else:
         problems.append(f"{settings['path']} not found: run scripts/08_score_finbert.py")
     return ready, problems
@@ -204,7 +215,9 @@ def main() -> int:
             }
         )
     translated = pd.DataFrame(rows)
-    scores_out = config.path(settings["scores"])
+    names = {key: scoped(settings[key], scope_of(config.values)) for key in ("scores", "report",
+             "summary")}  # fmt: skip
+    scores_out = config.path(names["scores"])
     scores_out.parent.mkdir(parents=True, exist_ok=True)
     translated.to_csv(scores_out, index=False, lineterminator="\n")
 
@@ -229,7 +242,7 @@ def main() -> int:
             }
         )
     table = pd.DataFrame(table)
-    report = config.path(settings["report"])
+    report = config.path(names["report"])
     report.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(report, index=False, lineterminator="\n")
     context = [
@@ -239,10 +252,10 @@ def main() -> int:
         f"{settings['tgt_lang']}, {settings['num_beams']} beams, CPU.",
         f"{len(translated)} documents translated; no Nepali PDF: {', '.join(missing) or 'none'}.",
     ]
-    summary = config.path(settings["summary"])
+    summary = config.path(names["summary"])
     summary.write_text(summary_markdown(table, audit_table, context), encoding="utf-8")
     print(table[SHOWN].to_string(index=False, float_format="{:.4f}".format))
-    print(f"wrote {settings['scores']}, {settings['report']} and {settings['summary']}")
+    print(f"wrote {', '.join(names.values())}")
     return 0
 
 

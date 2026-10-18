@@ -10,7 +10,9 @@ instrument, FinBERT included, is treated as ground truth.
 A comparison runs only when both of its instruments are available: FinBERT's outputs
 (scripts/08_score_finbert.py), LM scores and the LM dictionary (scripts/06_score_lm.py),
 or stance scores made with the frozen lexicon (scripts/09_stance_oos.py). Sentence
-values are recomputed from the segments and must reproduce each document value.
+values are recomputed from the segments in the configured scoring_scope (nrbnlp.scope)
+and must reproduce each document value. Reads and writes the outputs of that scope,
+named for it when it is not the primary one.
 Statements marked unavailable in the registry are skipped and named once.
 """
 
@@ -34,6 +36,7 @@ from nrbnlp.agreement import (
 from nrbnlp.config import load_config
 from nrbnlp.lm_scoring import load_dictionary, words
 from nrbnlp.registry import read_unavailable, unavailable_line
+from nrbnlp.scope import SCOPE_COLUMNS, in_scope, scope_of, scoped, scoped_path
 from nrbnlp.stance import VERSIONS, load_lexicon, segment_hits, versioned, without_rate_terms
 
 FINBERT_COLUMNS = ["seg_id", "words", "p_positive", "p_negative", "p_neutral", "label"]
@@ -43,8 +46,9 @@ def available(config) -> tuple[dict[str, pd.Series], dict[str, str], dict]:
     """Each available instrument's document values, why the others are missing, and inputs."""
     values, missing, inputs = {}, {}, {}
     finbert = config.values["finbert"]
-    if config.path(finbert["path"]).is_file() and config.path(finbert["sentences"]).is_file():
-        scores = pd.read_csv(config.path(finbert["path"])).set_index("doc_id")
+    finbert_path = scoped_path(config, finbert["path"])
+    if finbert_path.is_file() and config.path(finbert["sentences"]).is_file():
+        scores = pd.read_csv(finbert_path).set_index("doc_id")
         values["finbert_score"] = scores["pos_minus_neg"]
         values["finbert_neutral_share"] = scores["share_neutral"]
         inputs["finbert_sentences"] = pd.read_csv(config.path(finbert["sentences"]))
@@ -52,16 +56,15 @@ def available(config) -> tuple[dict[str, pd.Series], dict[str, str], dict]:
         reason = f"no FinBERT outputs ({finbert['path']}): run scripts/08_score_finbert.py"
         missing["finbert_score"] = missing["finbert_neutral_share"] = reason
     lm = config.values["lm"]
-    if config.path(lm["path"]).is_file() and config.path(lm["dictionary"]).is_file():
-        values["lm_uncertainty"] = pd.read_csv(config.path(lm["path"])).set_index("doc_id")[
-            "uncertainty_prop"
-        ]
+    lm_path = scoped_path(config, lm["path"])
+    if lm_path.is_file() and config.path(lm["dictionary"]).is_file():
+        values["lm_uncertainty"] = pd.read_csv(lm_path).set_index("doc_id")["uncertainty_prop"]
         inputs["uncertainty"] = load_dictionary(config.path(lm["dictionary"]))["Uncertainty"]
     else:
         missing["lm_uncertainty"] = f"no LM scores or dictionary ({lm['path']})"
     stance = config.values["stance"]
     lexicon = load_lexicon(config.path(stance["lexicon"]), stance)
-    scores_path = config.path(stance["scores"])
+    scores_path = scoped_path(config, stance["scores"])
     reason = None
     if not lexicon.entries or not lexicon.frozen:
         reason = "the stance lexicon is not final (terms and frozen: true)"
@@ -82,13 +85,14 @@ def available(config) -> tuple[dict[str, pd.Series], dict[str, str], dict]:
 
 
 def sentence_table(config, doc_id: str, instruments: tuple[str, str], inputs) -> pd.DataFrame:
-    """Prose segments of one document with every column the instruments need."""
+    """A document's prose segments in scope, with every column the instruments need."""
     settings = config.values["segmentation"]
     path = config.path(config.values["paths"]["interim"]) / settings["segments_name"].format(
         doc_id=doc_id
     )
-    segments = pd.read_parquet(path, columns=["seg_id", "text", "is_prose", "section"])
-    table = segments[segments["is_prose"]].drop(columns="is_prose").reset_index(drop=True)
+    segments = pd.read_parquet(path, columns=["seg_id", *SCOPE_COLUMNS])
+    chosen = in_scope(segments, scope_of(config.values))
+    table = segments.loc[chosen, ["seg_id", "text", "section"]].reset_index(drop=True)
     if any(i.startswith("finbert") for i in instruments):
         finbert = inputs["finbert_sentences"]
         mine = finbert.loc[finbert["doc_id"] == doc_id, FINBERT_COLUMNS]
@@ -190,8 +194,10 @@ def main() -> int:
         "documents": pd.concat(documents, ignore_index=True),
         "sentences": sentences,
     }
+    scope = scope_of(config.values)
+    names = {key: scoped(settings[key], scope) for key in (*outputs, "summary")}
     for key, frame in outputs.items():
-        out = config.path(settings[key])
+        out = config.path(names[key])
         out.parent.mkdir(parents=True, exist_ok=True)
         frame.to_csv(out, index=False, lineterminator="\n")
     context = [
@@ -199,14 +205,15 @@ def main() -> int:
         f"config `{config.digest()}`.",
         f"Top {settings['top_documents']} documents per comparison, "
         f"{settings['top_sentences']} sentences per instrument; full text in "
-        f"`{settings['sentences']}`.",
+        f"`{names['sentences']}`.",
+        f"Scoring scope: {scope} (nrbnlp.scope; scoring_scope in config).",
     ]
-    summary = config.path(settings["summary"])
+    summary = config.path(names["summary"])
     summary.write_text(summary_markdown(results, sentences, skipped, context), encoding="utf-8")
 
-    print(f"config {config.digest()}")
+    print(f"config {config.digest()}, scoring_scope {scope}")
     print(outputs["correlations"].to_string(index=False, float_format="{:.3f}".format))
-    print("wrote " + ", ".join(settings[key] for key in (*outputs, "summary")))
+    print("wrote " + ", ".join(names.values()))
     return 0
 
 

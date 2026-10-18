@@ -315,6 +315,7 @@ def make_project(root: Path, frozen: bool = True, scores: bool = True, **blank) 
     }
     (root / "lexicon.yaml").write_text(yaml.safe_dump(lexicon), encoding="utf-8")
     values = {
+        "scoring_scope": "body",
         "registry": {"path": "registry.csv"},
         "stance": {"lexicon": "lexicon.yaml", "scores": "processed/stance_scores.csv", **SETTINGS},
         "h1": {

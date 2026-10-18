@@ -189,6 +189,7 @@ def make_project(root: Path, confirmed: bool = True, with_mt: bool = False) -> P
             root / "reports" / "mt_check.csv", index=False
         )
     values = {
+        "scoring_scope": "body",
         "registry": {"path": "registry.csv"},
         "stance": {
             "lexicon": "lexicon.yaml",
