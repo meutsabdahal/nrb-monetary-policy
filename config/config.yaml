@@ -144,6 +144,16 @@ stance:
   oos_report: reports/stance_oos.csv
   oos_summary: reports/stance_oos.md
 
+h1:
+  # H1: stance and the policy rate level (primary); the next rate change and mean
+  # stance by rate decision (exploratory, never a test of H1). Reads stance.scores.
+  # Every p-value is diagnostic.
+  associations: reports/h1_associations.csv
+  leave_one_out: reports/h1_leave_one_out.csv
+  direction_means: reports/h1_direction_means.csv
+  summary: reports/h1_summary.md
+  figure: reports/figures/h1_stance_rate.png
+
 splits:
   # Fixed before the draw on 2026-10-16 and never changed afterwards.
   # tests/test_splits.py fails if the lists stop matching a draw from this seed.
