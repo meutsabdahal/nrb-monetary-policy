@@ -2,7 +2,9 @@
 
 Fills doc_id, fy_bs, fy_gregorian, en_pdf and ne_pdf only. Every policy fact is left
 blank, to be entered by hand from NRB sources. An existing registry is never replaced
-unless --overwrite is given, because it may hold hand-entered values.
+unless --overwrite is given, because it may hold hand-entered values. With
+--keep-existing an existing registry is kept and the script succeeds, as `make all`
+needs.
 """
 
 import argparse
@@ -21,6 +23,11 @@ def main() -> int:
         action="store_true",
         help="replace an existing registry, discarding any hand-entered values",
     )
+    parser.add_argument(
+        "--keep-existing",
+        action="store_true",
+        help="keep an existing registry untouched and exit successfully",
+    )
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -35,6 +42,10 @@ def main() -> int:
     try:
         write_registry(rows, config.path(settings["path"]), overwrite=args.overwrite)
     except FileExistsError:
+        if args.keep_existing:
+            print(f"config {config.digest()}")
+            print(f"{settings['path']} exists and is kept unchanged")
+            return 0
         print(
             f"{settings['path']} already exists and may hold hand-entered values. "
             "Not replaced. Use --overwrite to discard it.",

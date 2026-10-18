@@ -144,6 +144,27 @@ stance:
   oos_report: reports/stance_oos.csv
   oos_summary: reports/stance_oos.md
 
+thesis:
+  # Final figures (PDF and PNG) and tables (CSV and LaTeX), built by
+  # scripts/15_thesis_outputs.py from the outputs of the earlier scripts only.
+  figures_dir: reports/figures
+  tables_dir: reports/tables
+  figures:
+    stance_rate: fig_stance_policy_rate
+    uncertainty: fig_uncertainty_shocks
+    agreement: fig_agreement
+    robustness: fig_robustness
+  tables:
+    corpus: table_corpus
+    stance_oos: table_stance_oos
+    h1_primary: table_h1_primary
+    h1_exploratory: table_h1_exploratory
+    h1_direction_means: table_h1_direction_means
+    h2: table_h2
+    agreement: table_agreement
+    robustness: table_robustness
+    mt_check: table_mt_check
+
 sensitivity:
   # Sensitivity of the H1 primary result (step 5.1). Variants are built in memory from
   # the frozen lexicon, which is never edited, and are reported only.

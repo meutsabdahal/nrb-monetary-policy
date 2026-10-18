@@ -1,4 +1,8 @@
-.PHONY: install test lint
+.PHONY: install test lint all
+
+# The interpreter that runs each pipeline script. Override it to use an existing
+# environment, for example: make all PY="env PYTHONPATH=src /path/to/.venv/bin/python"
+PY ?= uv run python
 
 install:
 	uv sync --all-groups
@@ -9,3 +13,25 @@ test:
 lint:
 	uv run ruff check .
 	uv run ruff format --check .
+
+# Every pipeline script in order. make stops at the first one that fails.
+all:
+	$(PY) scripts/01_registry.py --keep-existing
+	$(PY) scripts/01b_validate_registry.py
+	$(PY) scripts/02_extract.py
+	$(PY) scripts/02_splits.py
+	$(PY) scripts/03_segment.py
+	$(PY) scripts/03b_headings.py
+	$(PY) scripts/04_baseline.py
+	$(PY) scripts/05_comparability.py
+	$(PY) scripts/06_score_lm.py
+	$(PY) scripts/07_derive_lexicon.py
+	$(PY) scripts/07b_audit.py
+	$(PY) scripts/08_score_finbert.py
+	$(PY) scripts/09_stance_oos.py
+	$(PY) scripts/10_h1.py
+	$(PY) scripts/11_h2.py
+	$(PY) scripts/12_agreement.py
+	$(PY) scripts/13_mt_check.py
+	$(PY) scripts/14_sensitivity.py
+	$(PY) scripts/15_thesis_outputs.py

@@ -4,6 +4,8 @@ Calls the leakage guard before reading anything: only lexicon_dev documents and 
 segment columns are read, never a lexicon_test document or rate data. Counts each
 candidate's forms (R1), writes every count to stance.r1_report, and writes the
 candidates that fail into the lexicon file's withheld_by_r1 block with their counts.
+A frozen lexicon is never rewritten: R1 is only checked against its withheld block,
+and the script fails if the block would change.
 """
 
 import argparse
@@ -59,7 +61,19 @@ def main() -> int:
     table.to_csv(out, index=False, lineterminator="\n")
 
     withheld = [(r["term"], r["occurrences"]) for r in rows if r["status"] == "withheld_by_r1"]
-    lexicon_path.write_text(with_withheld(lexicon_text, withheld), encoding="utf-8")
+    updated = with_withheld(lexicon_text, withheld)
+    if yaml.safe_load(lexicon_text).get("frozen") is True:
+        # A frozen lexicon is never rewritten (G3): R1 is only checked against it.
+        if updated != lexicon_text:
+            print(
+                f"{settings['lexicon']} is frozen and R1 would change its withheld_by_r1 "
+                "block; not written",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"{settings['lexicon']} is frozen; R1 reproduces its withheld_by_r1 block")
+    else:
+        lexicon_path.write_text(updated, encoding="utf-8")
 
     read = sorted(set(prose["doc_id"]))
     print(f"config {config.digest()}")

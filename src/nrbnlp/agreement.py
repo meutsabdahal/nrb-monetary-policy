@@ -35,13 +35,22 @@ Neutral-share ties are broken by P(neutral).
 
 import math
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
-import numpy as np
-import pandas as pd
-from scipy.stats import rankdata
+import matplotlib
 
-from nrbnlp.h1 import correlate
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from scipy.stats import rankdata  # noqa: E402
+
+from nrbnlp.h1 import GRID, INK, MUTED, SURFACE, correlate  # noqa: E402
+
+# The validated default palette's first two slots: every document, then the top gaps.
+POINT, HIGHLIGHT = "#2a78d6", "#eb6834"
 
 COMPARISONS = {
     "finbert_score_vs_net_stance": ("finbert_score", "net_stance"),
@@ -227,3 +236,53 @@ def summary_markdown(
                 if not len(chosen):
                     lines.append("| | | | | (no sentence moves it this way) |")
     return "\n".join(lines) + "\n"
+
+
+def plot_agreement(documents: pd.DataFrame, correlations: pd.DataFrame, path: Path) -> None:
+    """One scatter panel per comparison run: each document as a point, top gaps labelled.
+
+    documents and correlations are the rows of agreement_documents.csv and
+    agreement.csv. Each panel has its own axes (one scale each); the documents with the
+    largest rank gaps are drawn in the second palette colour and named.
+    """
+    runs = list(correlations.itertuples())
+    plt.rcParams.update({"font.family": "sans-serif", "font.size": 9})
+    figure, axes = plt.subplots(
+        1, max(len(runs), 1), figsize=(4.2 * max(len(runs), 1), 4), facecolor=SURFACE
+    )
+    axes = np.atleast_1d(axes)
+    for axis, run in zip(axes, runs, strict=False):
+        mine = documents[documents["comparison"] == run.comparison]
+        a, b = run.instrument_a, run.instrument_b
+        axis.set_facecolor(SURFACE)
+        axis.grid(color=GRID, linewidth=0.75)
+        axis.set_axisbelow(True)
+        for side in ("top", "right"):
+            axis.spines[side].set_visible(False)
+        for side in ("left", "bottom"):
+            axis.spines[side].set_color(MUTED)
+        axis.tick_params(colors=MUTED, labelcolor=INK)
+        style = {"s": 40, "edgecolors": SURFACE, "linewidths": 1.5}
+        rest, top = mine[~mine["top"].astype(bool)], mine[mine["top"].astype(bool)]
+        axis.scatter(rest[a], rest[b], color=POINT, label="document", **style)
+        axis.scatter(top[a], top[b], color=HIGHLIGHT, label="largest rank gap", **style)
+        for doc in top.itertuples():
+            axis.annotate(
+                doc.doc_id,
+                (getattr(doc, a), getattr(doc, b)),
+                xytext=(5, 4),
+                textcoords="offset points",
+                color=INK,
+            )
+        rho = run.spearman_rho
+        shown = f"{rho:.2f}" if math.isfinite(rho) else "n/a"
+        axis.set_title(f"{a} and {b}\nSpearman rho {shown}, {run.n} documents", loc="left",
+                       color=INK)  # fmt: skip
+        axis.set_xlabel(a, color=INK)
+        axis.set_ylabel(b, color=INK)
+    axes[0].legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 1.12), ncol=2,
+                   labelcolor=INK)  # fmt: skip
+    figure.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(path, dpi=200, facecolor=SURFACE)
+    plt.close(figure)
