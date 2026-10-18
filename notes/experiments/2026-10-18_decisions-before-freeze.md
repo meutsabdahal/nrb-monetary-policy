@@ -360,3 +360,23 @@ On the user's instruction, the body definition (step 8.4) and the "may" rule (st
 **Limitations to state:** summary items 24 to 30, and the Preeti font (decision 10). Summary item 23 applies only to the whole-document check.
 
 **Housekeeping:** summary items 31 to 33.
+
+## Third amendment, 2026-10-18 (16:20 +0545)
+
+Recorded on the user's instruction before the R6 audit runs. The lexicon has no terms yet, so the audit has never produced a row. The entries and amendments above are left as written.
+
+### C1. How held occurrences are judged in the R6 audit
+
+- **What the audit shows.**
+  - `reports/stance_occurrences.csv` has a row for every two_way occurrence that a hold word kept from pairing (S11). `held_by` gives the hold word, and `hold_correct` is left empty for the user. Both sit next to `monetary`, also left empty, for the R6 judgement of every occurrence.
+  - `reports/stance_term_summary.csv` counts the held occurrences per term (`held`).
+  - `07b_audit.py` prints the number held by each hold word.
+- **When a hold is correct:** when the hold word says that the instrument itself is unchanged.
+- **Threshold:** R6's 0.9, applied per hold word: the share of that hold word's holds judged correct.
+- **Remedy:** the only remedy is a blocked collocation for that hold word, inside which the word does not hold, for example "kept rising" or "remained high".
+- **File names.** The instruction named "the existing monetary column" and `r6_summary.csv`, but neither existed: the audit had no judgement column, and its per-term summary is `stance.term_summary` (`reports/stance_term_summary.csv`). So the `monetary` column was added, empty, and the held count went into that summary.
+
+### Not settled by C1
+
+- **The remedy has no mechanism yet.** A hold word cannot carry blocked collocations: S11 and config have no place for them, and the engine has no such check. A spec clause, a config key and engine support are needed before any remedy is applied.
+- **A hold word still below 0.9 after its remedies:** what happens to it is not decided. It could leave `stance.hold_words`, or stay as a stated limitation.

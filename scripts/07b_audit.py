@@ -3,8 +3,10 @@
 Calls the leakage guard before reading anything and never reads rate data. lexicon_dev
 statements marked unavailable in the registry are skipped and named once. Writes one
 row per occurrence (doc_id, seg_id, para_id, term, role, matched span, whether it
-fired, direction word, anchor present, the sentence) to stance.occurrences, and a
-per-term summary (occurrences, hits, documents, never fired) to stance.term_summary.
+fired, direction word, tie, anchor present, the hold word that kept it from pairing,
+the sentence) to stance.occurrences, with the monetary and hold_correct columns left
+empty for the user's judgements, and a per-term summary (occurrences, hits, voided,
+ties, held, documents, never fired) to stance.term_summary.
 Segments carry no section labels, so seg_id and para_id locate each occurrence.
 """
 
@@ -64,6 +66,9 @@ def main() -> int:
     print(summary.to_string(index=False))
     never = summary.loc[summary["never_fired"], "term"].tolist()
     print(f"never fired: {', '.join(never) or 'none'}")
+    # Hold words are judged one by one (R6's threshold per hold word), so count them.
+    held = occurrences.get("held_by", pd.Series(dtype=object)).dropna().value_counts()
+    print("held, by hold word: " + (", ".join(f"{w} {n}" for w, n in held.items()) or "none"))
     print(f"wrote {settings['occurrences']} and {settings['term_summary']}")
     return 0
 

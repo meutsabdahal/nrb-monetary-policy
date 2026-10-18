@@ -22,7 +22,7 @@ from nrbnlp.sensitivity import (
     window_variants,
     with_changes,
 )
-from nrbnlp.stance import document_scores, load_lexicon
+from nrbnlp.stance import VERSIONS, document_scores, load_lexicon
 from nrbnlp.stance_oos import MEASURES, oos_table
 from nrbnlp.thesis_outputs import (
     latex_escape,
@@ -91,7 +91,13 @@ def sensitivity_table(lexicon, facts) -> pd.DataFrame:
 def test_robustness_table_has_the_summary_rows(tmp_path):
     lexicon = load_lexicon_values(tmp_path)
     facts, _ = registry_facts(registry_rows(), list(segments()))
-    table = robustness_table(sensitivity_table(lexicon, facts), 2)
+    sensitivity = sensitivity_table(lexicon, facts)
+    table = robustness_table(sensitivity, 2, VERSIONS[0])
+    # Each version has its own table in the same layout: measures named without suffix.
+    excluding = robustness_table(sensitivity, 2, VERSIONS[1])
+    assert list(excluding.columns) == list(table.columns)
+    assert list(excluding["variant"]) == list(table["variant"])
+    assert not any("excluding" in column for column in table.columns)
     assert list(table["variant"][:4]) == [
         "frozen lexicon", "window 8", "window 12 (frozen)", "window 16",
     ]  # fmt: skip
@@ -159,7 +165,7 @@ def make_project(root: Path, confirmed: bool = True, with_mt: bool = False) -> P
     effects, _ = comparisons(lm, SHOCKS, bootstrap)
     effects.to_csv(root / "reports" / "h2_effects.csv", index=False)
     frame = (
-        stance[["doc_id", "net_stance"]]
+        stance[["doc_id", "net_stance", "net_stance_excluding_rate_terms"]]
         .merge(lm, on="doc_id")
         .assign(
             finbert_score=[0.1, 0.2, 0.05, 0.3, 0.15, 0.12],
@@ -170,8 +176,11 @@ def make_project(root: Path, confirmed: bool = True, with_mt: bool = False) -> P
     correlations, docs = [], []
     for name, (a, b) in agreement_module.COMPARISONS.items():
         row, table = agreement_module.agreement(frame, a, b, top=2)
-        correlations.append({"comparison": name, "instrument_a": a, "instrument_b": b, **row})
-        docs.append(table.assign(comparison=name))
+        version = agreement_module.comparison_version(name)
+        correlations.append(
+            {"comparison": name, "version": version, "instrument_a": a, "instrument_b": b, **row}
+        )
+        docs.append(table.assign(comparison=name, version=version))
     pd.DataFrame(correlations).to_csv(root / "reports" / "agreement.csv", index=False)
     pd.concat(docs).to_csv(root / "reports" / "agreement_documents.csv", index=False)
     sensitivity_table(lexicon, facts).to_csv(root / "reports" / "sensitivity.csv", index=False)
@@ -239,7 +248,10 @@ def test_script_builds_every_figure_and_table(tmp_path, monkeypatch, capsys):
     config = make_project(tmp_path)
     assert run(monkeypatch, config) == 0
     figures = tmp_path / "reports" / "figures"
-    for stem in ("fig_stance", "fig_uncertainty", "fig_agreement", "fig_robustness"):
+    # One stance and one robustness figure per stance version.
+    stems = ["fig_stance", "fig_stance_excluding_rate_terms", "fig_uncertainty", "fig_agreement",
+             "fig_robustness", "fig_robustness_excluding_rate_terms"]  # fmt: skip
+    for stem in stems:
         assert (figures / f"{stem}.pdf").read_bytes()[:4] == PDF
         assert (figures / f"{stem}.png").read_bytes()[:8] == PNG
     tables = tmp_path / "reports" / "tables"
@@ -253,6 +265,12 @@ def test_script_builds_every_figure_and_table(tmp_path, monkeypatch, capsys):
     assert list(corpus["doc_id"]) == list(segments())
     primary_rows = pd.read_csv(tables / "table_h1_primary.csv")
     assert "spearman_p_diagnostic" in primary_rows.columns
+    # Every stance table carries both versions, labelled.
+    for stem in ("stance_oos", "h1_primary", "h1_exploratory", "h1_direction_means",
+                 "robustness"):  # fmt: skip
+        assert set(pd.read_csv(tables / f"table_{stem}.csv")["version"]) == set(VERSIONS)
+    agreement = pd.read_csv(tables / "table_agreement.csv")
+    assert set(agreement["version"].dropna()) == set(VERSIONS)
 
 
 def test_script_adds_the_translation_check_when_it_has_run(tmp_path, monkeypatch):

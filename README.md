@@ -104,10 +104,10 @@ and is consistent. Each figure is written as both PDF and PNG.
 
 | file in `reports/figures/` | shows | built from | written by |
 |---|---|---|---|
-| `fig_stance_policy_rate` | policy rate, hawkish and dovish intensity, and net stance by fiscal year, with each rate_type change marked | `data/processed/stance_scores.csv`, registry rate facts | 09, registry |
+| `fig_stance_policy_rate`, `fig_stance_policy_rate_excluding_rate_terms` | policy rate, hawkish and dovish intensity, and net stance by fiscal year, with each rate_type change marked; one figure per stance version (all terms, excluding rate terms) | `data/processed/stance_scores.csv`, registry rate facts | 09, registry |
 | `fig_uncertainty_shocks` | LM uncertainty by fiscal year, with shock statements marked | `data/processed/lm_scores.csv`, `periods.shock` | 06, config |
 | `fig_agreement` | FinBERT against net stance, and FinBERT neutral share against LM uncertainty, with the largest rank disagreements named | `reports/agreement.csv`, `reports/agreement_documents.csv` | 12 (from 06, 08, 09) |
-| `fig_robustness` | the H1 primary correlations under each lexicon variant | `reports/sensitivity.csv` | 14 |
+| `fig_robustness`, `fig_robustness_excluding_rate_terms` | the H1 primary correlations under each lexicon variant (sensitivity.variants: window, drop_one); one figure per stance version | `reports/sensitivity.csv` | 14 |
 
 | file in `reports/tables/` (CSV and LaTeX) | from |
 |---|---|

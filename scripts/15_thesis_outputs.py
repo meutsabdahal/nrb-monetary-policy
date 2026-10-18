@@ -2,9 +2,12 @@
 
 Figures, as PDF and PNG in thesis.figures_dir: stance and the policy rate over time,
 LM uncertainty over time with shock statements marked, inter-method agreement, and the
-robustness table. Tables, as CSV and LaTeX in thesis.tables_dir: the corpus, step 4.1
-(stance against the policy rate), H1 primary and exploratory, H2, agreement,
-robustness, and the translation check when it has run (it is optional).
+robustness table. The stance figures come once per stance version (S12): all terms
+under the configured stem, excluding rate terms under the same stem with
+_excluding_rate_terms. Tables, as CSV and LaTeX in thesis.tables_dir: the corpus, step
+4.1 (stance against the policy rate), H1 primary and exploratory, H2, agreement,
+robustness, and the translation check when it has run (it is optional). Every stance
+table holds both versions, labelled by a version column.
 
 Nothing is scored or fitted here. All or nothing: unless every required input exists
 and is consistent (stance scores from the frozen lexicon, registry rate facts, confirmed
@@ -23,7 +26,7 @@ from nrbnlp.config import load_config
 from nrbnlp.h1 import plot_timeline, registry_facts
 from nrbnlp.h2 import plot_uncertainty, shock_problems
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
-from nrbnlp.stance import load_lexicon
+from nrbnlp.stance import VERSIONS, load_lexicon, versioned
 from nrbnlp.stance_oos import MEASURES
 from nrbnlp.thesis_outputs import (
     plot_table,
@@ -89,9 +92,13 @@ def main() -> int:
     figures, tables = config.path(settings["figures_dir"]), config.path(settings["tables_dir"])
     names, written = settings["figures"], []
     documents = stance[["doc_id", "split", *MEASURES]].merge(facts, on="doc_id", validate="1:1")
-    written += save_figure(
-        lambda path: plot_timeline(facts, documents, path), names["stance_rate"], figures
-    )
+    # One H1 figure per stance version (S12): the configured stem, then the same versioned.
+    for version in VERSIONS:
+        written += save_figure(
+            lambda path, version=version: plot_timeline(facts, documents, path, version),
+            versioned(names["stance_rate"], version),
+            figures,
+        )
     shocks = {name: list(ids) for name, ids in v["periods"]["shock"].items()}
     years = sorted(row["fy_bs"] for row in registry)
     lm = load["LM scores"].astype({"fy_bs": str})
@@ -105,17 +112,30 @@ def main() -> int:
         names["agreement"],
         figures,
     )
-    robustness = robustness_table(load["sensitivity table"], v["sensitivity"]["top_drops"])
-    written += save_figure(
-        lambda path: plot_table(
-            robustness_display(robustness),
-            "Spearman's rho with the policy rate under each lexicon variant "
-            "(change from the frozen lexicon in brackets)",
-            path,
-        ),
-        names["robustness"],
-        figures,
+    # One robustness figure per stance version, each in the one-version layout; the
+    # table holds both, labelled.
+    robustness = {
+        version: robustness_table(load["sensitivity table"], v["sensitivity"]["top_drops"], version)
+        for version in VERSIONS
+    }
+    for version, frame in robustness.items():
+        written += save_figure(
+            lambda path, frame=frame, version=version: plot_table(
+                robustness_display(frame),
+                "Spearman's rho with the policy rate under each lexicon variant, "
+                f"{version.replace('_', ' ')} (change from the frozen lexicon in brackets)",
+                path,
+            ),
+            versioned(names["robustness"], version),
+            figures,
+        )
+    robustness_both = pd.concat(
+        [frame.assign(version=version) for version, frame in robustness.items()],
+        ignore_index=True,
     )
+    robustness_both = robustness_both[
+        ["version", *(c for c in robustness_both.columns if c != "version")]
+    ]
 
     t = settings["tables"]
     corpus = (
@@ -131,7 +151,8 @@ def main() -> int:
         lambda f: f["design"] != "loo"
     ]
     h1 = load["H1 associations"]
-    h1_columns = ["group", "pooled_rate_types", "measure", "secondary", "n", "spearman_rho",
+    h1_columns = ["group", "pooled_rate_types", "measure", "version", "secondary", "n",
+                  "spearman_rho",
                   "spearman_p_diagnostic", "pearson_r", "pearson_p_diagnostic",
                   "loo_spearman_min", "loo_spearman_max", "spearman_sign_flipped_by"]  # fmt: skip
     built = [
@@ -144,6 +165,7 @@ def main() -> int:
                     "rate_group",
                     "pooled_rate_types",
                     "measure",
+                    "version",
                     "fit_n",
                     "fit_slope",
                     "fit_spearman_rho",
@@ -197,7 +219,11 @@ def main() -> int:
             t["agreement"],
             "Agreement between instruments; no instrument is ground truth (p-values diagnostic)",
         ),
-        (robustness, t["robustness"], "Sensitivity of the H1 primary result to the lexicon"),
+        (
+            robustness_both,
+            t["robustness"],
+            "Sensitivity of the H1 primary result to the lexicon, in both stance versions",
+        ),
     ]
     mt_path = config.path(v["mt"]["report"])
     if mt_path.is_file():

@@ -18,6 +18,7 @@ import pandas as pd  # noqa: E402
 
 from nrbnlp.h1 import INK, SURFACE  # noqa: E402
 from nrbnlp.sensitivity import largest_drops  # noqa: E402
+from nrbnlp.stance import unversioned, version_of  # noqa: E402
 
 FORMATS = ("pdf", "png")
 _LATEX_SPECIAL = {
@@ -86,26 +87,28 @@ def save_figure(plot: Callable[[Path], None], stem: str, folder: Path) -> list[P
     return paths
 
 
-def robustness_table(sensitivity: pd.DataFrame, top_drops: int) -> pd.DataFrame:
-    """The sensitivity summary: Spearman's rho per group and measure, one row per variant.
+def robustness_table(sensitivity: pd.DataFrame, top_drops: int, version: str) -> pd.DataFrame:
+    """The sensitivity summary for one stance version (S12): rho per group and measure.
 
-    Rows are the frozen lexicon, every window variant, the top_drops drops with the
-    largest change (as scripts/14_sensitivity.py ranks them) and the add-back variant
-    when it was built. Each group and measure has a rho column and a change column; a
-    group that mixes rate types is named with "(pooled)".
+    Rows are the frozen lexicon, every window variant and the top_drops drops with the
+    largest change, as scripts/14_sensitivity.py ranks them over both versions. Each
+    group and measure has a rho column and a change column, the measure named without
+    its version suffix so that both versions share one layout; a group that mixes rate
+    types is named with "(pooled)".
     """
     pooled = set(sensitivity.loc[sensitivity["pooled_rate_types"].astype(bool), "group"])
     chosen = list(dict.fromkeys(sensitivity.loc[sensitivity["kind"] == "baseline", "label"]))
     chosen += list(dict.fromkeys(sensitivity.loc[sensitivity["kind"] == "window", "label"]))
     chosen += largest_drops(sensitivity, top_drops)
-    chosen += list(dict.fromkeys(sensitivity.loc[sensitivity["kind"] == "add_back", "label"]))
+    versions = [version_of(measure) for measure in sensitivity["measure"]]
+    sensitivity = sensitivity[[v == version for v in versions]]
     rows = []
     for label in chosen:
         mine = sensitivity[sensitivity["label"] == label]
         row: dict[str, object] = {"variant": label}
         for item in mine.itertuples():
             group = f"{item.group} (pooled)" if item.group in pooled else item.group
-            key = f"{group}: {item.measure}"
+            key = f"{group}: {unversioned(item.measure)}"
             row[f"{key} rho"] = item.spearman_rho
             row[f"{key} change"] = item.spearman_change
         rows.append(row)

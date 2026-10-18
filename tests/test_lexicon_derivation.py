@@ -202,6 +202,27 @@ def test_occurrence_rows_show_anchor_and_blocked() -> None:
     assert (by_term["down"]["fired"], by_term["down"]["blocked"]) == (False, True)
 
 
+def test_audit_lists_held_occurrences_with_their_hold_word() -> None:
+    lexicon = make_lexicon()
+    text = "The CRR was kept unchanged though other rates were raised."
+    rows = [{**row, "doc_id": "d"} for row in occurrence_rows(text, lexicon)]
+    crr = next(row for row in rows if row["term"] == "cash reserve ratio")
+    # "kept" (2 tokens away) is nearer than "unchanged" (3); both judgements are empty.
+    assert (crr["fired"], crr["held_by"], crr["hold_correct"], crr["monetary"]) == (
+        False,
+        "kept",
+        None,
+        None,
+    )
+    assert all(row["held_by"] is None for row in rows if row is not crr)
+    columns = list(crr)
+    assert columns.index("held_by") == columns.index("monetary") + 1
+    assert columns.index("hold_correct") == columns.index("held_by") + 1
+    summary = term_summary(rows, lexicon).set_index("term")
+    assert summary.at["cash reserve ratio", "held"] == 1
+    assert summary.at["statutory liquidity requirement", "held"] == 0
+
+
 def test_audit_flags_and_counts_ties() -> None:
     # "raised" and "cut" are both 1 token from the CRR: the word before wins (S5).
     lexicon = make_lexicon()

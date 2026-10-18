@@ -4,9 +4,11 @@ FinBERT is a comparison instrument, not ground truth, and so is every other inst
 here: a disagreement says that two instruments order a document differently, never
 which of them is right. Both sides of every disagreement are listed the same way.
 
-Two comparisons, each across documents with Pearson's r and Spearman's rho (diagnostic
-p-values): FinBERT's document score (length-weighted mean of P(positive) -
-P(negative)) against net stance, and FinBERT's neutral share against LM uncertainty.
+Three comparisons, each across documents with Pearson's r and Spearman's rho
+(diagnostic p-values): FinBERT's document score (length-weighted mean of P(positive) -
+P(negative)) against net stance with all terms and against net stance excluding rate
+terms (S12), each labelled with its version, and FinBERT's neutral share against LM
+uncertainty.
 
 Rank disagreement. Each instrument ranks the documents (average ranks for ties). The
 two instruments have no built-in common direction (good news is not hawkish), so the
@@ -48,14 +50,26 @@ import pandas as pd  # noqa: E402
 from scipy.stats import rankdata  # noqa: E402
 
 from nrbnlp.h1 import GRID, INK, MUTED, SURFACE, correlate  # noqa: E402
+from nrbnlp.stance import VERSIONS, version_of, versioned  # noqa: E402
 
 # The validated default palette's first two slots: every document, then the top gaps.
 POINT, HIGHLIGHT = "#2a78d6", "#eb6834"
 
+# FinBERT's score against net stance in each version (S12), then its neutral share
+# against LM uncertainty.
+NET_STANCE = {versioned("net_stance", version): version for version in VERSIONS}
 COMPARISONS = {
-    "finbert_score_vs_net_stance": ("finbert_score", "net_stance"),
+    **{
+        versioned("finbert_score_vs_net_stance", version): ("finbert_score", instrument)
+        for instrument, version in NET_STANCE.items()
+    },
     "finbert_neutral_vs_lm_uncertainty": ("finbert_neutral_share", "lm_uncertainty"),
 }
+
+
+def comparison_version(name: str) -> str:
+    """The stance version a comparison uses, or "" when it has no stance instrument."""
+    return next((version_of(i) for i in COMPARISONS[name] if i in NET_STANCE), "")
 
 
 def _numerator_weight(sentences: pd.DataFrame, instrument: str) -> tuple[np.ndarray, np.ndarray]:
@@ -69,9 +83,10 @@ def _numerator_weight(sentences: pd.DataFrame, instrument: str) -> tuple[np.ndar
         return neutral, np.ones(len(sentences))
     if instrument == "lm_uncertainty":
         return sentences["uncertainty_words"].to_numpy(float), sentences["words"].to_numpy(float)
-    if instrument == "net_stance":
-        hawkish = sentences["hawkish_hits"].to_numpy(float)
-        dovish = sentences["dovish_hits"].to_numpy(float)
+    if instrument in NET_STANCE:
+        version = NET_STANCE[instrument]
+        hawkish = sentences[versioned("hawkish_hits", version)].to_numpy(float)
+        dovish = sentences[versioned("dovish_hits", version)].to_numpy(float)
         return hawkish - dovish, hawkish + dovish
     raise ValueError(f"unknown instrument {instrument!r}")
 
@@ -186,10 +201,12 @@ def summary_markdown(
         lines += ["", f"## {name}", "", f"Not run: {reason}."]
     for name, (row, table) in results.items():
         a, b = COMPARISONS[name]
+        version = comparison_version(name)
         lines += [
             "",
             f"## {name}",
             "",
+            *([f"Stance version: {version}.", ""] if version else []),
             f"{row['n']} documents. Pearson r {_cell(row['pearson_r'])} "
             f"(p {_p(row['pearson_p_diagnostic'])}, diagnostic); "
             f"Spearman rho {_cell(row['spearman_rho'])} "

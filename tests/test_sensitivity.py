@@ -15,8 +15,8 @@ import yaml
 from nrbnlp.h1 import registry_facts
 from nrbnlp.registry import COLUMNS, write_registry
 from nrbnlp.sensitivity import (
-    add_back_variant,
     baseline,
+    build_variants,
     drop_variants,
     largest_drops,
     primary,
@@ -28,16 +28,7 @@ from nrbnlp.sensitivity import (
 from nrbnlp.stance import VERSIONS, document_scores, lexicon_from_values, load_lexicon
 from test_stance import SETTINGS, TERMS
 
-VALUES = {
-    "rules": [{"id": "R4", "window_tokens": 12}],
-    "frozen": True,
-    "withheld_by_r1": [
-        {"term": "loosening", "count": 0, "role": "one_way", "polarity": "dovish"},
-        {"term": "downward", "count": 1, "role": "direction", "polarity": "down"},
-    ],
-    "terms": TERMS,
-}
-CANDIDATES = {"loosening": ["loosening"], "downward": ["downward"]}
+VALUES = {"rules": [{"id": "R4", "window_tokens": 12}], "frozen": True, "terms": TERMS}
 LEXICON = lexicon_from_values(VALUES, SETTINGS, digest="frozen123456")
 # The CRR and "raised" are 10 tokens apart: inside a window of 12 or 16, outside 8.
 FAR = "The CRR one two three four five six seven eight nine raised."
@@ -71,28 +62,13 @@ def test_drop_variants_leave_out_each_term_once():
     assert score_documents(segments, without.lexicon).at[0, "hawkish_hits"] == 0
 
 
-def test_withheld_terms_are_added_back_with_their_recorded_roles():
-    variant = add_back_variant(VALUES, SETTINGS, "frozen123456", CANDIDATES)
-    assert variant.kind == "add_back" and variant.lexicon.digest == "frozen123456+withheld"
-    terms = {e.term: e for e in variant.lexicon.entries}
-    assert terms["loosening"].role == "one_way" and terms["downward"].role == "direction"
-    segments = {"d": [("Monetary loosening continued this year.", True)]}
-    assert score_documents(segments, variant.lexicon).at[0, "dovish_hits"] == 1
-    assert "withheld_by_r1" in VALUES and len(VALUES["terms"]) == len(TERMS)  # untouched
-
-
-def test_add_back_reports_why_it_cannot_be_built():
-    no_roles = {**VALUES, "withheld_by_r1": [{"term": "loosening", "count": 0}]}
-    assert "have no role and polarity" in add_back_variant(no_roles, SETTINGS, "x", CANDIDATES)
-    assert "withholds no term" in add_back_variant(
-        {**VALUES, "withheld_by_r1": []}, SETTINGS, "x", {}
-    )
-    assert "not in candidates.yaml" in add_back_variant(
-        VALUES, SETTINGS, "x", {"loosening": ["loosening"]}
-    )
-    clash = {**VALUES, "withheld_by_r1": [{"term": "cut", "count": 1, "role": "direction",
-                                           "polarity": "down"}]}  # fmt: skip
-    assert "breaks a rule" in add_back_variant(clash, SETTINGS, "x", {"cut": ["cut"]})
+def test_only_the_configured_variants_are_built():
+    both = build_variants(LEXICON, ["window", "drop_one"], [8, 12, 16])
+    assert [v.kind for v in both] == ["window"] * 3 + ["drop"] * len(TERMS)
+    assert [v.kind for v in build_variants(LEXICON, ["drop_one"], [8])] == ["drop"] * len(TERMS)
+    # The add-back variant is gone (decision 11).
+    with pytest.raises(ValueError, match="add_back"):
+        build_variants(LEXICON, ["window", "add_back"], [8])
 
 
 def test_largest_drops_rank_by_the_biggest_intensity_change():
@@ -180,9 +156,7 @@ def test_summary_has_one_table_per_version_with_a_row_per_variant():
         rows = primary(score_documents(segments(), v.lexicon), facts)
         tables.append(with_changes(rows, base_rows).assign(label=v.label, kind=v.kind, detail=""))
     table = pd.concat(tables, ignore_index=True)
-    text = summary_markdown(
-        table, [b.label, "window 8"], {"withheld_by_r1 added back": "no roles"}, []
-    )
+    text = summary_markdown(table, [b.label, "window 8"], [])
     assert [line for line in text.splitlines() if line.startswith("## ")] == [
         f"## {version}" for version in VERSIONS
     ]
@@ -195,10 +169,8 @@ def test_summary_has_one_table_per_version_with_a_row_per_variant():
         assert [r.split(" | ")[0] for r in rows[1:]] == [
             "| frozen lexicon",
             "| window 8",
-            "| withheld_by_r1 added back",
         ]
         assert "(+" in rows[2] or "(-" in rows[2]
-    assert "not built: no roles" in rows[3]
 
 
 # The script, end to end, on a temporary project.
@@ -212,14 +184,14 @@ def load_script():
     return module
 
 
-def make_project(root: Path, frozen: bool = True, allow: bool = True, **blank) -> Path:
+def make_project(
+    root: Path, frozen: bool = True, allow: bool = True, variants=("window", "drop_one"), **blank
+) -> Path:
     for folder in ("config", "interim", "processed"):
         (root / folder).mkdir()
     values = copy.deepcopy(VALUES)
     values["frozen"] = frozen
     (root / "lexicon.yaml").write_text(yaml.safe_dump(values, allow_unicode=True), encoding="utf-8")
-    candidates = {"terms": [{"term": t, "forms": f} for t, f in CANDIDATES.items()]}
-    (root / "candidates.yaml").write_text(yaml.safe_dump(candidates), encoding="utf-8")
     lexicon = load_lexicon(root / "lexicon.yaml", SETTINGS)
     rows = []
     for doc_id, segs in segments().items():
@@ -235,12 +207,12 @@ def make_project(root: Path, frozen: bool = True, allow: bool = True, **blank) -
         "registry": {"path": "registry.csv"},
         "stance": {
             "lexicon": "lexicon.yaml",
-            "candidates": "candidates.yaml",
             "scores": "processed/stance_scores.csv",
             **SETTINGS,
         },  # fmt: skip
         "sensitivity": {
             "windows": [8, 12, 16],
+            "variants": list(variants),
             "top_drops": 5,
             "allow_held_out_variants": allow,
             "table": "reports/sensitivity.csv",
@@ -303,7 +275,7 @@ def test_script_reports_every_variant_and_never_edits_the_lexicon(tmp_path, monk
     assert hashlib.sha256((tmp_path / "lexicon.yaml").read_bytes()).hexdigest() == before
     table = pd.read_csv(tmp_path / "reports" / "sensitivity.csv")
     kinds = table.groupby("kind")["label"].nunique().to_dict()
-    assert kinds == {"baseline": 1, "window": 3, "drop": len(TERMS), "add_back": 1}
+    assert kinds == {"baseline": 1, "window": 3, "drop": len(TERMS)}
     assert set(table["version"]) == set(VERSIONS)
     frozen = table[table["label"] == "window 12 (frozen)"]
     assert (frozen["spearman_change"].dropna() == 0).all()
@@ -311,24 +283,19 @@ def test_script_reports_every_variant_and_never_edits_the_lexicon(tmp_path, monk
     rows = [line for line in summary.splitlines() if line.startswith("| ")]
     variant_rows = [line for line in rows if not line.startswith("| variant")]
     # One table per version, each with a row per variant shown.
-    assert len(variant_rows) == len(VERSIONS) * (1 + 3 + 5 + 1)
+    assert len(variant_rows) == len(VERSIONS) * (1 + 3 + 5)
     assert "file unchanged" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("withheld", [[{"term": "loosening", "count": 0}]])
-def test_script_says_why_the_add_back_variant_was_not_built(
-    tmp_path, monkeypatch, capsys, withheld
-):
-    config = make_project(tmp_path)
-    path = tmp_path / "lexicon.yaml"
-    values = yaml.safe_load(path.read_text(encoding="utf-8"))
-    values["withheld_by_r1"] = withheld
-    path.write_text(yaml.safe_dump(values, allow_unicode=True), encoding="utf-8")
-    # The scores must come from this lexicon file, so rewrite their digest.
-    scores = pd.read_csv(tmp_path / "processed" / "stance_scores.csv")
-    scores["lexicon_sha256"] = load_lexicon(path, SETTINGS).digest
-    scores.to_csv(tmp_path / "processed" / "stance_scores.csv", index=False)
+def test_script_builds_only_the_variants_config_lists(tmp_path, monkeypatch):
+    config = make_project(tmp_path, variants=["drop_one"])
     assert run(monkeypatch, config) == 0
-    assert "not built: 1 withheld terms have no role" in capsys.readouterr().out
-    summary = (tmp_path / "reports" / "sensitivity.md").read_text(encoding="utf-8")
-    assert "| withheld_by_r1 added back | not built:" in summary
+    table = pd.read_csv(tmp_path / "reports" / "sensitivity.csv")
+    assert set(table["kind"]) == {"baseline", "drop"}
+
+
+def test_script_refuses_an_unknown_variant(tmp_path, monkeypatch, capsys):
+    config = make_project(tmp_path, variants=["window", "add_back"])
+    assert run(monkeypatch, config) == 1
+    assert "unknown variants: add_back" in capsys.readouterr().err
+    assert not (tmp_path / "reports").exists()

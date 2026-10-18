@@ -215,8 +215,8 @@ sensitivity:
   windows: [8, 12, 16]
   top_drops: 5
   # Decision 11 in notes/experiments/2026-10-18_decisions-before-freeze.md: the
-  # variants reported. The withheld add-back variant is dropped. No code reads this
-  # key yet.
+  # variants 14_sensitivity.py builds, window (R4 at each of windows) and drop_one (each
+  # term left out in turn). The variant adding the withheld terms back is dropped.
   variants: [window, drop_one]
   # The variants score lexicon_test documents with lexicons other than the frozen one,
   # an exception to AGENTS.md section 6 ("scored once, with the frozen lexicon") that

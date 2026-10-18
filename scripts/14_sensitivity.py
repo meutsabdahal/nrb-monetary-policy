@@ -1,10 +1,11 @@
-"""Sensitivity of the H1 primary result to the R4 window, to each term, and to R1.
+"""Sensitivity of the H1 primary result to the R4 window and to each term.
 
 Without editing the frozen lexicon file, reruns the step 5.1 primary result (each
-measure against the policy rate level, overall and within each rate_type era) with the
-direction window at each configured value, with each term dropped in turn, and with the
-withheld_by_r1 terms added back, and reports the primary correlation under each variant
-in one table, with the five drops that change it most.
+measure against the policy rate level, overall and within each rate_type era) under the
+variants that sensitivity.variants lists (decision 11): the direction window at each
+configured value (window), and each term dropped in turn (drop_one). Reports the
+primary correlation under each variant in one table per stance version, with the drops
+that change it most.
 
 The variants score lexicon_test documents with lexicons other than the frozen one, an
 exception to AGENTS.md section 6, so the script refuses unless the user has set
@@ -21,20 +22,18 @@ from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
-import yaml
 
 from nrbnlp.config import load_config
 from nrbnlp.h1 import registry_facts
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.sensitivity import (
-    add_back_variant,
+    VARIANT_KINDS,
     baseline,
-    drop_variants,
+    build_variants,
     largest_drops,
     primary,
     score_documents,
     summary_markdown,
-    window_variants,
     with_changes,
 )
 from nrbnlp.stance import VERSIONS, load_lexicon, versioned
@@ -54,6 +53,11 @@ def main() -> int:
 
     config = load_config(args.config)
     stance, settings = config.values["stance"], config.values["sensitivity"]
+    unknown = [name for name in settings["variants"] if name not in VARIANT_KINDS]
+    if unknown:
+        print(f"sensitivity.variants lists unknown variants: {', '.join(unknown)} "
+              f"(known: {', '.join(VARIANT_KINDS)})", file=sys.stderr)  # fmt: skip
+        return 1
     lexicon_path = config.path(stance["lexicon"])
     before = hashlib.sha256(lexicon_path.read_bytes()).hexdigest()
     lexicon = load_lexicon(lexicon_path, stance)
@@ -110,20 +114,7 @@ def main() -> int:
             print(f"  {problem}", file=sys.stderr)
         return 1
 
-    values = yaml.safe_load(lexicon_path.read_bytes())
-    candidates = {
-        c["term"]: c["forms"]
-        for c in yaml.safe_load(config.path(stance["candidates"]).read_text(encoding="utf-8"))[
-            "terms"
-        ]
-    }
-    variants = [*window_variants(lexicon, settings["windows"]), *drop_variants(lexicon)]
-    skipped = {}
-    added = add_back_variant(values, stance, lexicon.digest, candidates)
-    if isinstance(added, str):
-        skipped["withheld_by_r1 added back"] = added
-    else:
-        variants.append(added)
+    variants = build_variants(lexicon, settings["variants"], settings["windows"])
 
     base_rows = primary(base_scores, facts)
     tables = [with_changes(base_rows, base_rows).assign(label=base.label, kind=base.kind,
@@ -146,20 +137,21 @@ def main() -> int:
     chosen = [base.label]
     chosen += [v.label for v in variants if v.kind == "window"]
     chosen += drops
-    chosen += [v.label for v in variants if v.kind == "add_back"]
     context = [
         f"Written {datetime.now().astimezone():%Y-%m-%d %H:%M %z} by scripts/14_sensitivity.py; "
         f"config `{config.digest()}`, frozen lexicon sha256 `{lexicon.digest}`.",
         f"{len(segments)} documents; {sum(v.kind == 'drop' for v in variants)} terms dropped one "
         f"at a time, of which the {len(drops)} with the largest change are shown (all are in "
         f"`{settings['table']}`).",
+        f"Variants (sensitivity.variants): {', '.join(settings['variants'])}. The variant "
+        "that added the withheld_by_r1 terms back was dropped (decision 11).",
         "The window variants also move the anchor window, which shares R4's window_tokens.",
         "Every measure is reported in two versions (S12): all terms, and excluding rate "
         "terms (names ending in _excluding_rate_terms), scored again without the rate_term "
         f"entries ({', '.join(e.term for e in lexicon.entries if e.rate_term) or 'none'}).",
     ]
     summary = config.path(settings["summary"])
-    summary.write_text(summary_markdown(table, chosen, skipped, context), encoding="utf-8")
+    summary.write_text(summary_markdown(table, chosen, context), encoding="utf-8")
 
     after = hashlib.sha256(lexicon_path.read_bytes()).hexdigest()
     if after != before:
@@ -169,8 +161,6 @@ def main() -> int:
     shown = table[table["label"].isin(chosen)]
     print(shown[["label", "group", "measure", "spearman_rho", "spearman_change"]].to_string(
         index=False, float_format="{:.3f}".format))  # fmt: skip
-    for label, reason in skipped.items():
-        print(f"{label}: not built: {reason}")
     print(f"wrote {settings['table']} and {settings['summary']}")
     return 0
 

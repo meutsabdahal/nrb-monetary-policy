@@ -1,10 +1,11 @@
 """Agreement between FinBERT, the stance lexicon and LM uncertainty, per document.
 
 Pearson and Spearman across documents between FinBERT's document score and net stance,
-and between FinBERT's neutral share and LM uncertainty. For each comparison, the
-documents whose ranks disagree most and, for each, the sentences that pull each
-instrument's value toward where it places the document. No instrument, FinBERT
-included, is treated as ground truth.
+with all terms and excluding rate terms (S12), each comparison labelled with its
+version in the same report, and between FinBERT's neutral share and LM uncertainty.
+For each comparison, the documents whose ranks disagree most and, for each, the
+sentences that pull each instrument's value toward where it places the document. No
+instrument, FinBERT included, is treated as ground truth.
 
 A comparison runs only when both of its instruments are available: FinBERT's outputs
 (scripts/08_score_finbert.py), LM scores and the LM dictionary (scripts/06_score_lm.py),
@@ -21,11 +22,19 @@ from pathlib import Path
 
 import pandas as pd
 
-from nrbnlp.agreement import COMPARISONS, agreement, document_value, drivers, summary_markdown
+from nrbnlp.agreement import (
+    COMPARISONS,
+    NET_STANCE,
+    agreement,
+    comparison_version,
+    document_value,
+    drivers,
+    summary_markdown,
+)
 from nrbnlp.config import load_config
 from nrbnlp.lm_scoring import load_dictionary, words
 from nrbnlp.registry import read_unavailable, unavailable_line
-from nrbnlp.stance import load_lexicon, segment_hits
+from nrbnlp.stance import VERSIONS, load_lexicon, segment_hits, versioned, without_rate_terms
 
 FINBERT_COLUMNS = ["seg_id", "words", "p_positive", "p_negative", "p_neutral", "label"]
 
@@ -53,17 +62,22 @@ def available(config) -> tuple[dict[str, pd.Series], dict[str, str], dict]:
     stance = config.values["stance"]
     lexicon = load_lexicon(config.path(stance["lexicon"]), stance)
     scores_path = config.path(stance["scores"])
+    reason = None
     if not lexicon.entries or not lexicon.frozen:
-        missing["net_stance"] = "the stance lexicon is not final (terms and frozen: true)"
+        reason = "the stance lexicon is not final (terms and frozen: true)"
     elif not scores_path.is_file():
-        missing["net_stance"] = f"no stance scores ({stance['scores']}): run 09_stance_oos.py"
+        reason = f"no stance scores ({stance['scores']}): run 09_stance_oos.py"
     else:
         scores = pd.read_csv(scores_path, dtype={"lexicon_sha256": str}).set_index("doc_id")
         if (scores["lexicon_sha256"] != lexicon.digest).any():
-            missing["net_stance"] = f"stance scores made with a lexicon other than {lexicon.digest}"
+            reason = f"stance scores made with a lexicon other than {lexicon.digest}"
         else:
-            values["net_stance"] = scores["net_stance"]
+            # Net stance in both versions (S12).
+            for instrument in NET_STANCE:
+                values[instrument] = scores[instrument]
             inputs["lexicon"] = lexicon
+    if reason:
+        missing.update(dict.fromkeys(NET_STANCE, reason))
     return values, missing, inputs
 
 
@@ -87,13 +101,19 @@ def sentence_table(config, doc_id: str, instruments: tuple[str, str], inputs) ->
         uncertainty = inputs["uncertainty"]
         table["words"] = [len(t) for t in tokens]
         table["uncertainty_words"] = [sum(w in uncertainty for w in t) for t in tokens]
-    if "net_stance" in instruments:
-        hits = [
-            [h for h in segment_hits(text, inputs["lexicon"]) if not h.voided]
-            for text in table["text"]
+    for version in VERSIONS:
+        if versioned("net_stance", version) not in instruments:
+            continue
+        # Excluding rate terms, each sentence is scored without the rate_term entries.
+        lexicon = inputs["lexicon"]
+        scoring = lexicon if version == VERSIONS[0] else without_rate_terms(lexicon)
+        hits = [[h for h in segment_hits(text, scoring) if not h.voided] for text in table["text"]]
+        table[versioned("hawkish_hits", version)] = [
+            sum(h.stance == "hawkish" for h in hs) for hs in hits
         ]
-        table["hawkish_hits"] = [sum(h.stance == "hawkish" for h in hs) for hs in hits]
-        table["dovish_hits"] = [sum(h.stance == "dovish" for h in hs) for hs in hits]
+        table[versioned("dovish_hits", version)] = [
+            sum(h.stance == "dovish" for h in hs) for hs in hits
+        ]
     return table
 
 
@@ -128,8 +148,11 @@ def main() -> int:
         frame = pd.concat({a: values[a], b: values[b]}, axis=1).reset_index(names="doc_id")
         row, table = agreement(frame, a, b, settings["top_documents"])
         results[name] = (row, table)
-        correlations.append({"comparison": name, "instrument_a": a, "instrument_b": b, **row})
-        documents.append(table.assign(comparison=name))
+        version = comparison_version(name)
+        correlations.append(
+            {"comparison": name, "version": version, "instrument_a": a, "instrument_b": b, **row}
+        )
+        documents.append(table.assign(comparison=name, version=version))
         for doc in table[table["top"]].itertuples():
             sentences = sentence_table(config, doc.doc_id, (a, b), inputs)
             for instrument, direction in ((a, doc.direction_a), (b, doc.direction_b)):
@@ -150,6 +173,7 @@ def main() -> int:
                 chosen.append(
                     top.assign(
                         comparison=name,
+                        version=version,
                         doc_id=doc.doc_id,
                         instrument=instrument,
                         direction={1: "raise", -1: "lower"}.get(direction, "neither"),
@@ -157,7 +181,8 @@ def main() -> int:
                 )
 
     sentences = pd.concat(chosen, ignore_index=True) if chosen else pd.DataFrame()
-    first = ["comparison", "doc_id", "instrument", "direction", "rank", "seg_id", "section"]
+    first = ["comparison", "version", "doc_id", "instrument", "direction", "rank", "seg_id",
+             "section"]  # fmt: skip
     if len(sentences):
         sentences = sentences[first + [c for c in sentences.columns if c not in first]]
     outputs = {

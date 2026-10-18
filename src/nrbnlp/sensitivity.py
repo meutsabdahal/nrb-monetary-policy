@@ -6,10 +6,10 @@ back into it (AGENTS.md section 1):
 - window: R4's window_tokens set to each configured value. The engine uses the same
   window for anchors (S4), so the anchor distance moves with it.
 - drop: each term left out in turn, whatever its role.
-- add back: the withheld_by_r1 terms added, with the role and polarity recorded for each
-  in the lexicon file and the forms listed for it in candidates.yaml. Without a role for
-  every withheld term, or with a form that clashes, the variant is not built and the
-  reason is reported.
+
+sensitivity.variants in config lists which are built: window and drop_one (decision 11
+of notes/experiments/2026-10-18_decisions-before-freeze.md, which dropped the variant
+that added the withheld_by_r1 terms back).
 
 Each variant scores every document and gives the H1 primary associations (Spearman and
 Pearson of each measure with the policy rate, overall and within each rate_type era), for
@@ -18,16 +18,14 @@ A variant's digest is the frozen lexicon's digest plus its label, so its scores 
 never pass for the frozen ones.
 """
 
-import copy
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import Any
 
 import pandas as pd
 
 from nrbnlp.h1 import associations
-from nrbnlp.stance import VERSIONS, Lexicon, document_scores, lexicon_from_values, version_of
+from nrbnlp.stance import VERSIONS, Lexicon, document_scores, version_of
 from nrbnlp.stance_oos import MEASURES, SECONDARY
 
 PRIMARY_COLUMNS = [
@@ -38,7 +36,7 @@ PRIMARY_COLUMNS = [
 @dataclass(frozen=True)
 class Variant:
     label: str
-    kind: str  # baseline, window, drop or add_back
+    kind: str  # baseline, window or drop
     detail: str
     lexicon: Lexicon
 
@@ -77,44 +75,21 @@ def drop_variants(lexicon: Lexicon) -> list[Variant]:
     ]
 
 
-def add_back_variant(
-    values: Mapping[str, Any],
-    settings: Mapping[str, Any],
-    digest: str,
-    candidates: Mapping[str, Sequence[str]],
-) -> Variant | str:
-    """The frozen lexicon with the withheld_by_r1 terms added, or why it cannot be built.
+# The variants sensitivity.variants may list (decision 11), and the kind each builds.
+VARIANT_KINDS = {"window": "window", "drop_one": "drop"}
 
-    values is the parsed lexicon file, settings config's stance section, and candidates
-    maps each candidate term to its forms.
-    """
-    withheld = values.get("withheld_by_r1") or []
-    if not withheld:
-        return "the lexicon file withholds no term"
-    missing = [w["term"] for w in withheld if "role" not in w]
-    if missing:
-        return (
-            f"{len(missing)} withheld terms have no role and polarity in the lexicon file "
-            f"(for example {missing[0]}); they must be set before the lexicon is frozen"
-        )
-    unknown = [w["term"] for w in withheld if w["term"] not in candidates]
+
+def build_variants(lexicon: Lexicon, names: Sequence[str], windows: Sequence[int]) -> list[Variant]:
+    """The variants config lists, in its order; an unknown name raises ValueError."""
+    unknown = [name for name in names if name not in VARIANT_KINDS]
     if unknown:
-        return f"withheld terms not in candidates.yaml: {', '.join(unknown)}"
-    added = copy.deepcopy(dict(values))
-    added["terms"] = list(added.get("terms") or []) + [
-        {
-            "term": w["term"],
-            "role": w["role"],
-            "polarity": w.get("polarity"),
-            "forms": list(candidates[w["term"]]),
-        }
-        for w in withheld
-    ]
-    try:
-        lexicon = lexicon_from_values(added, settings, digest=f"{digest}+withheld")
-    except ValueError as error:
-        return f"adding the withheld terms back breaks a rule: {error}"
-    return Variant(f"withheld_by_r1 added back ({len(withheld)} terms)", "add_back", "", lexicon)
+        raise ValueError(
+            f"sensitivity.variants lists {unknown}; known variants: {', '.join(VARIANT_KINDS)}"
+        )
+    built = []
+    for name in names:
+        built += window_variants(lexicon, windows) if name == "window" else drop_variants(lexicon)
+    return built
 
 
 def score_documents(
@@ -161,9 +136,7 @@ def _cell(value: float) -> str:
     return f"{value:.3f}" if math.isfinite(value) else "n/a"
 
 
-def summary_markdown(
-    table: pd.DataFrame, chosen: Sequence[str], skipped: Mapping[str, str], context: Sequence[str]
-) -> str:
+def summary_markdown(table: pd.DataFrame, chosen: Sequence[str], context: Sequence[str]) -> str:
     """One table per version: Spearman's rho of each measure in each group, a row per variant."""
     pooled = set(table.loc[table["pooled_rate_types"], "group"])
     lines = ["# Sensitivity of the H1 primary result", ""]
@@ -177,16 +150,12 @@ def summary_markdown(
     ]
     for version in VERSIONS:
         mine = table[[version_of(m) == version for m in table["measure"]]]
-        lines += _version_table(mine, version, pooled, chosen, skipped)
+        lines += _version_table(mine, version, pooled, chosen)
     return "\n".join(lines) + "\n"
 
 
 def _version_table(
-    table: pd.DataFrame,
-    version: str,
-    pooled: set[str],
-    chosen: Sequence[str],
-    skipped: Mapping[str, str],
+    table: pd.DataFrame, version: str, pooled: set[str], chosen: Sequence[str]
 ) -> list[str]:
     columns = list(dict.fromkeys(zip(table["group"], table["measure"], strict=True)))
     lines = [
@@ -210,6 +179,4 @@ def _version_table(
             shown = _cell(rho) if kind == "baseline" else f"{_cell(rho)} ({change:+.3f})"
             cells.append(shown if math.isfinite(change) or kind == "baseline" else _cell(rho))
         lines.append(f"| {label} | " + " | ".join(cells) + " |")
-    for label, reason in skipped.items():
-        lines.append(f"| {label} | not built: {reason} |" + " |" * (len(columns) - 1))
     return lines

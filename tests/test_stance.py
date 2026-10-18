@@ -17,6 +17,8 @@ from nrbnlp.stance import (
     lexicon_from_values,
     load_lexicon,
     segment_hits,
+    segment_holds,
+    unversioned,
     version_of,
     versioned,
     without_rate_terms,
@@ -153,6 +155,13 @@ def test_raised_crr_and_cut_slr_gives_one_hit_each() -> None:
 def test_unchanged_instrument_does_not_borrow_a_nearby_direction_word() -> None:
     text = "the CRR was kept unchanged though other rates were raised"
     assert segment_hits(text, LEXICON) == []
+
+
+def test_holds_name_the_hold_word_and_the_direction_word_left_free() -> None:
+    holds = segment_holds("the CRR was kept unchanged though other rates were raised", LEXICON)
+    assert [(h.term, h.hold_word, h.distance, h.direction, h.direction_distance)
+            for h in holds] == [("cash reserve ratio", "kept", 2, "raised", 8)]  # fmt: skip
+    assert segment_holds("The CRR was raised.", LEXICON) == []
 
 
 def test_hold_word_as_near_as_the_direction_word_holds_the_instrument() -> None:
@@ -308,6 +317,7 @@ def test_every_figure_is_given_in_both_versions() -> None:
         "lexicon_sha256",
     ]
     assert all(version_of(versioned(name, v)) == v for v in VERSIONS for name in figures)
+    assert all(unversioned(versioned(name, v)) == name for v in VERSIONS for name in figures)
 
 
 def test_rate_term_flags_must_match_config() -> None:

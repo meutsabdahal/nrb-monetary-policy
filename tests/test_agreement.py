@@ -159,7 +159,7 @@ TEXTS = {
     "mp_c": ["The SLR was raised and tightening continued.", "Prices rose sharply last year.",
              "The economy may face uncertain risks ahead.", "Credit growth was strong overall."],
     "mp_d": ["Monetary easing continued with a cut in the CRR.", "Growth may slow further.",
-             "The outlook remains uncertain for exports.", "Liquidity was ample all year."],
+             "The outlook remains uncertain for exports.", "The policy rate was raised."],
 }  # fmt: skip
 TONE = {"mp_a": 0.6, "mp_b": -0.4, "mp_c": 0.2, "mp_d": -0.1}
 CATEGORIES = lm_scoring.CATEGORIES
@@ -295,6 +295,17 @@ def test_script_runs_both_comparisons_and_lists_drivers(tmp_path, monkeypatch, c
     summary = (tmp_path / "reports" / "agreement_summary.md").read_text(encoding="utf-8")
     assert "No instrument is ground truth" in summary
     assert capsys.readouterr().out.count("unavailable, skipped: mp_gone (no PDF)") == 1
+    # Net stance in both versions, labelled in the same report (S12). mp_d's policy rate
+    # hit counts only with all terms: easing and the CRR cut are dovish, so -1/3 against -1.
+    versions = correlations.set_index("comparison")["version"]
+    assert versions["finbert_score_vs_net_stance"] == "all_terms"
+    assert versions["finbert_score_vs_net_stance_excluding_rate_terms"] == "excluding_rate_terms"
+    assert pd.isna(versions["finbert_neutral_vs_lm_uncertainty"])
+    mp_d = documents[documents["doc_id"] == "mp_d"].set_index("comparison")
+    assert mp_d.at["finbert_score_vs_net_stance", "net_stance"] == pytest.approx(-1 / 3)
+    excluding = "finbert_score_vs_net_stance_excluding_rate_terms"
+    assert mp_d.at[excluding, "net_stance_excluding_rate_terms"] == -1
+    assert "Stance version: excluding_rate_terms." in summary
 
 
 def test_script_skips_the_stance_comparison_until_stance_scores_exist(

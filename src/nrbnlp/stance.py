@@ -91,6 +91,20 @@ class Hit:
 
 
 @dataclass(frozen=True)
+class Hold:
+    """A two_way occurrence that a hold word kept from pairing (S11), for the audit."""
+
+    term: str
+    form: str
+    start: int  # token index of the term
+    hold_word: str
+    hold_start: int
+    distance: int  # to the hold word
+    direction: str  # the direction word it would otherwise have taken
+    direction_distance: int
+
+
+@dataclass(frozen=True)
 class _Match:
     entry: Entry
     form: str
@@ -115,6 +129,12 @@ def versioned(name: str, version: str) -> str:
 def version_of(name: str) -> str:
     """The version a figure's name belongs to (the inverse of versioned)."""
     return next((v for v in VERSIONS[1:] if name.endswith(f"_{v}")), VERSIONS[0])
+
+
+def unversioned(name: str) -> str:
+    """A figure's name without its version suffix."""
+    version = version_of(name)
+    return name if version == VERSIONS[0] else name[: -len(version) - 1]
 
 
 def lexicon_digest(raw: bytes, settings: Mapping[str, Any]) -> str:
@@ -285,15 +305,15 @@ def _pairs(
     directions: Sequence[_Match],
     holds: Sequence[tuple[int, int, str]],
     window: int,
-) -> list[tuple[_Match, _Match, int, bool]]:
+) -> tuple[list[tuple[_Match, _Match, int, bool]], list[Hold]]:
     """Pair two_way occurrences with direction words, nearest first, each word once.
 
     Options are taken in order of distance, then the occurrence's start, then the
     direction word's start, so between an equally near up and down word the one before
     the occurrence wins (S5); such a pair is flagged as a tie. When an occurrence's
-    nearest hold word is as near as the direction word it would take, it pairs with
-    nothing and the direction word stays free (S11). Returns (occurrence, direction
-    word, distance, tie).
+    nearest hold word (the earlier of two equally near) is as near as the direction
+    word it would take, it pairs with nothing and the direction word stays free (S11).
+    Returns the pairs, as (occurrence, direction word, distance, tie), and the holds.
     """
     options = sorted(
         (_distance(inst, direction), inst.start, direction.start, i, d)
@@ -301,15 +321,32 @@ def _pairs(
         for d, direction in enumerate(directions)
         if _distance(inst, direction) <= window
     )
-    hold = [min((_distance(inst, h[:2]) for h in holds), default=math.inf) for inst in instruments]
+    nearest = [
+        min(((_distance(inst, h[:2]), h[0], h[2]) for h in holds), default=None)
+        for inst in instruments
+    ]
     resolved: set[int] = set()
     used: set[int] = set()
-    pairs = []
+    pairs, held = [], []
     for distance, _, _, i, d in options:
         if i in resolved or d in used:
             continue
         resolved.add(i)
-        if hold[i] <= distance:
+        hold = nearest[i]
+        if hold is not None and hold[0] <= distance:
+            inst, direction = instruments[i], directions[d]
+            held.append(
+                Hold(
+                    inst.entry.term,
+                    inst.form,
+                    inst.start,
+                    hold[2],
+                    hold[1],
+                    hold[0],
+                    direction.form,
+                    distance,
+                )  # fmt: skip
+            )
             continue
         polarity = directions[d].entry.polarity
         tie = any(
@@ -320,7 +357,7 @@ def _pairs(
         )
         used.add(d)
         pairs.append((instruments[i], directions[d], distance, tie))
-    return pairs
+    return pairs, held
 
 
 def _negated(start: int, negators: Iterable[tuple[int, int, str]], negation: int) -> bool:
@@ -330,6 +367,15 @@ def _negated(start: int, negators: Iterable[tuple[int, int, str]], negation: int
 
 def segment_hits(text: str, lexicon: Lexicon) -> list[Hit]:
     """All hits in one segment, voided ones included, in token order."""
+    return _segment(text, lexicon)[0]
+
+
+def segment_holds(text: str, lexicon: Lexicon) -> list[Hold]:
+    """Every two_way occurrence in one segment that a hold word kept from pairing (S11)."""
+    return _segment(text, lexicon)[1]
+
+
+def _segment(text: str, lexicon: Lexicon) -> tuple[list[Hit], list[Hold]]:
     tokens = words(text)
     by_role = {role: [e for e in lexicon.entries if e.role == role] for role in POLARITIES}
     negators = _occurrences(tokens, lexicon.negators)
@@ -342,7 +388,8 @@ def segment_hits(text: str, lexicon: Lexicon) -> list[Hit]:
     directions = [m for m in first if m.entry.role == "direction"]
     consumed = {t for m in instruments for t in range(m.start, m.last + 1)}
     hits = []
-    for inst, direction, distance, tie in _pairs(instruments, directions, holds, lexicon.window):
+    pairs, held = _pairs(instruments, directions, holds, lexicon.window)
+    for inst, direction, distance, tie in pairs:
         consumed.update(range(direction.start, direction.last + 1))
         hits.append(
             Hit(
@@ -372,7 +419,7 @@ def segment_hits(text: str, lexicon: Lexicon) -> list[Hit]:
                 voided=_negated(match.start, negators, lexicon.negation),
             )
         )
-    return sorted(hits, key=lambda h: h.start)
+    return sorted(hits, key=lambda h: h.start), sorted(held, key=lambda h: h.start)
 
 
 def document_scores(segments: Iterable[tuple[str, bool]], lexicon: Lexicon) -> dict[str, Any]:
