@@ -144,6 +144,46 @@ stance:
   oos_report: reports/stance_oos.csv
   oos_summary: reports/stance_oos.md
 
+mt:
+  # IndicTrans2 on the Nepali originals: an optional robustness check only, never an
+  # input to main results (AGENTS.md section 4). Distilled model, inference on CPU.
+  model: ai4bharat/indictrans2-indic-en-dist-200M
+  # The model's Hugging Face commit, pinned (main on 2026-10-18). The repository is
+  # gated and runs its own code (trust_remote_code), so the code at this commit is
+  # what runs.
+  revision: d66a2122ad6d28184f3dc3797b652bd80ae3f65f
+  src_lang: npi_Deva
+  tgt_lang: eng_Latn
+  batch_size: 8
+  max_length: 256
+  num_beams: 5
+  # Devanagari audit of the extracted Nepali text, fixed before any Nepali PDF was
+  # extracted. A document stops the run when less than min_devanagari_share of its
+  # letters and marks are Devanagari (legacy fonts extract as Latin letters), or when
+  # more than max_replacement_share of its non-space characters are replacement
+  # characters (U+FFFD, or pdfplumber's "(cid:N)" for a glyph with no Unicode).
+  min_devanagari_share: 0.8
+  max_replacement_share: 0.001
+  # Files inside paths.interim.
+  text_name: "{doc_id}.ne.txt"
+  report_name: "{doc_id}.ne.extraction.json"
+  cache_name: "{doc_id}.mt.cache.json"
+  finbert_cache_name: "{doc_id}.mt.finbert.cache.json"
+  mt_text_name: "{doc_id}.mt.en.txt"
+  # Measures compared between the English original and the translation.
+  measures:
+    - hawkish_intensity
+    - dovish_intensity
+    - net_stance
+    - uncertainty_prop
+    - modal_confidence
+    - pos_minus_neg
+    - share_neutral
+  audit_report: reports/mt_audit.csv
+  scores: data/processed/mt_scores.csv
+  report: reports/mt_check.csv
+  summary: reports/mt_check.md
+
 agreement:
   # Agreement between FinBERT, net stance and LM uncertainty per document. No
   # instrument is ground truth. For each comparison, the documents whose ranks disagree
