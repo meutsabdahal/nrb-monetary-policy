@@ -1,14 +1,16 @@
 """Corpus registry: one row per annual monetary policy statement.
 
-The generator fills only identifiers, fiscal years and PDF paths. Every policy fact
-(release date, governor, rate and its source) is entered by hand from NRB sources,
-and the validator checks those entries before any later step relies on them.
+The generator fills only identifiers, fiscal years, PDF paths and pdf_status
+(available). Every policy fact (release date, governor, rate and its source) is entered
+by hand from NRB sources, and the validator checks those entries before any later step
+relies on them. A statement whose PDFs cannot be found is marked unavailable, with a
+reason, and every later step skips it.
 """
 
 import csv
 import math
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -25,11 +27,19 @@ COLUMNS = (
     "rate_source",
     "en_pdf",
     "ne_pdf",
+    "pdf_status",
+    "pdf_status_reason",
     "en_pages",
     "notes",
 )
 PDF_COLUMNS = ("en_pdf", "ne_pdf")
 RATE_COLUMNS = ("policy_rate", "rate_type", "rate_change_bp", "rate_direction", "rate_source")
+PDF_STATUSES = ("available", "unavailable")
+# What an unavailable statement may leave blank: its PDFs and pages, and its policy facts.
+PDF_FACTS = (*PDF_COLUMNS, "en_pages")
+POLICY_FACTS = ("release_date", "governor", *RATE_COLUMNS)
+# The only columns read_unavailable keeps.
+STATUS_COLUMNS = ("doc_id", "pdf_status", "pdf_status_reason")
 RATE_TYPES = ("bank_rate", "repo_rate")
 DIRECTIONS = ("hike", "cut", "hold")
 
@@ -80,6 +90,7 @@ def build_rows(
             fy_gregorian=_fy_label(gregorian),
             en_pdf=str(PurePosixPath(en_dir, name)),
             ne_pdf=str(PurePosixPath(ne_dir, name)),
+            pdf_status="available",
         )
         rows.append(row)
     return rows
@@ -108,6 +119,41 @@ def read_registry(path: Path) -> tuple[list[str], list[dict[str, str | None]]]:
         return list(reader.fieldnames or []), rows
 
 
+def unavailable_statements(rows: Iterable[Mapping[str, str | None]]) -> dict[str, str]:
+    """doc_id and pdf_status_reason of every statement whose pdf_status is unavailable."""
+    return {
+        (row.get("doc_id") or "").strip(): (row.get("pdf_status_reason") or "").strip()
+        for row in rows
+        if (row.get("pdf_status") or "").strip() == "unavailable"
+    }
+
+
+def read_unavailable(path: Path, doc_ids: Iterable[str] | None = None) -> dict[str, str]:
+    """unavailable_statements of the registry at path, read through STATUS_COLUMNS only.
+
+    No other cell is kept, so a script that must never see rate data can call it. With
+    doc_ids, only the rows of those documents are kept.
+    """
+    wanted = None if doc_ids is None else set(doc_ids)
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        rows = [
+            {column: row.get(column) for column in STATUS_COLUMNS}
+            for row in csv.DictReader(handle)
+            if wanted is None or row.get("doc_id") in wanted
+        ]
+    return unavailable_statements(rows)
+
+
+def unavailable_line(unavailable: Mapping[str, str]) -> str:
+    """The one log line in which a script names the unavailable statements it skips."""
+    by_reason: dict[str, list[str]] = {}
+    for doc_id, reason in unavailable.items():
+        by_reason.setdefault(reason or "no reason given", []).append(doc_id)
+    return "unavailable, skipped: " + "; ".join(
+        f"{', '.join(doc_ids)} ({reason})" for reason, doc_ids in by_reason.items()
+    )
+
+
 @dataclass(frozen=True)
 class Issue:
     doc_id: str
@@ -126,26 +172,38 @@ def validate_registry(
 ) -> list[Issue]:
     """Return every problem in the registry. An empty list means it is valid.
 
-    PDF paths are resolved against root.
+    PDF paths are resolved against root. An unavailable statement needs a
+    pdf_status_reason instead: its PDFs, pages and policy facts may be blank, its PDF
+    paths are not checked, and any policy fact entered is still checked.
     """
     missing = [column for column in COLUMNS if column not in fieldnames]
     if missing:
         return [Issue("(header)", column, "column missing") for column in missing]
 
     # A policy rate means nothing without knowing which rate it is.
-    required = set(required) | {"rate_type"}
+    required = set(required) | {"rate_type", "pdf_status"}
     unknown = required - set(COLUMNS)
     if unknown:
         raise ValueError(f"required lists unknown columns: {sorted(unknown)}")
+    required_if_unavailable = (required - set(PDF_FACTS) - set(POLICY_FACTS)) | {
+        "pdf_status_reason"
+    }
 
     issues = []
     for line, row in enumerate(rows, start=2):
         cells = {column: (row.get(column) or "").strip() for column in COLUMNS}
         doc_id = cells["doc_id"] or f"line {line}"
-        issues += [Issue(doc_id, c, "blank") for c in COLUMNS if c in required and not cells[c]]
+        status = cells["pdf_status"]
+        unavailable = status == "unavailable"
+        needed = required_if_unavailable if unavailable else required
+        issues += [Issue(doc_id, c, "blank") for c in COLUMNS if c in needed and not cells[c]]
+        if status and status not in PDF_STATUSES:
+            issues.append(_not_one_of(doc_id, "pdf_status", status, PDF_STATUSES))
         if cells["rate_type"] and cells["rate_type"] not in RATE_TYPES:
             issues.append(_not_one_of(doc_id, "rate_type", cells["rate_type"], RATE_TYPES))
         issues += _check_direction(doc_id, cells["rate_direction"], cells["rate_change_bp"])
+        if unavailable:
+            continue
         for column in PDF_COLUMNS:
             if cells[column] and not (root / cells[column]).is_file():
                 issues.append(Issue(doc_id, column, f"no file at {cells[column]}"))

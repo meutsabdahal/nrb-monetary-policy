@@ -9,7 +9,8 @@ stance.scores, the table to stance.oos_report and a summary to stance.oos_summar
 
 Refuses before any rate is read or any document is scored unless the lexicon has terms
 and is frozen (G3), and refuses to replace held-out scores made with another lexicon.
-Rates come only from the registry; a blank or invalid cell stops the run.
+Rates come only from the registry; a blank or invalid cell stops the run. Statements
+marked unavailable in the registry are skipped and named once.
 """
 
 import argparse
@@ -20,7 +21,7 @@ from pathlib import Path
 import pandas as pd
 
 from nrbnlp.config import load_config
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.stance import (
     FreezeError,
     document_scores,
@@ -54,7 +55,14 @@ def main() -> int:
     interim = config.path(config.values["paths"]["interim"])
     segments_name = config.values["segmentation"]["segments_name"]
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
-    order = [row["doc_id"] for row in registry if row["doc_id"] in split_of]
+    unavailable = unavailable_statements(row for row in registry if row["doc_id"] in split_of)
+    order = [
+        row["doc_id"]
+        for row in registry
+        if row["doc_id"] in split_of and row["doc_id"] not in unavailable
+    ]
+    if unavailable:
+        print(unavailable_line(unavailable))
     paths = {doc_id: interim / segments_name.format(doc_id=doc_id) for doc_id in order}
     segmented = [doc_id for doc_id in order if paths[doc_id].is_file()]
     missing = [doc_id for doc_id in order if doc_id not in segmented]
@@ -108,6 +116,7 @@ def main() -> int:
         f"config `{config.digest()}`, lexicon sha256 `{lexicon.digest}` (frozen).",
         "Documents: "
         + ", ".join(f"{split} {rate_type} {n}" for (split, rate_type), n in counts.items())
+        + (f"; {unavailable_line(unavailable)}" if unavailable else "")
         + (f". Not segmented, left out: {', '.join(missing)}." if missing else "."),
         "Each measure is fitted against policy_rate; residuals are observed minus "
         "predicted measure, in residual SDs of the fit that predicted them.",

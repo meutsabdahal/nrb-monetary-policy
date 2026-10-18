@@ -2,7 +2,9 @@
 
 Lists every problem and exits with status 1 if there is any: a blank required cell,
 a missing or unknown rate_type, a rate_direction that disagrees with the sign of
-rate_change_bp, or a PDF path with no file behind it.
+rate_change_bp, or a PDF path with no file behind it. A statement marked unavailable
+(pdf_status) needs a pdf_status_reason; its PDFs, pages and policy facts may be blank,
+and its PDF paths are not checked.
 """
 
 import argparse
@@ -11,7 +13,12 @@ from collections import Counter
 from pathlib import Path
 
 from nrbnlp.config import load_config
-from nrbnlp.registry import read_registry, validate_registry
+from nrbnlp.registry import (
+    read_registry,
+    unavailable_line,
+    unavailable_statements,
+    validate_registry,
+)
 
 
 def main() -> int:
@@ -31,6 +38,9 @@ def main() -> int:
 
     print(f"config {config.digest()}")
     print(f"checked {settings['path']}: {len(rows)} rows")
+    unavailable = unavailable_statements(rows)
+    if unavailable:
+        print(unavailable_line(unavailable))
     for issue in issues:
         print(issue)
     if not issues:

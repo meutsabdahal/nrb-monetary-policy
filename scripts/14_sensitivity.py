@@ -10,7 +10,8 @@ The variants score lexicon_test documents with lexicons other than the frozen on
 exception to AGENTS.md section 6, so the script refuses unless the user has set
 sensitivity.allow_held_out_variants to true. It also refuses unless the lexicon is
 frozen, the stance scores were made with it and its rescoring reproduces them, and,
-only then, unless the registry's rate facts are filled in.
+only then, unless the registry's rate facts are filled in. Statements marked
+unavailable in the registry are skipped and named once.
 """
 
 import argparse
@@ -24,7 +25,7 @@ import yaml
 
 from nrbnlp.config import load_config
 from nrbnlp.h1 import registry_facts
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.sensitivity import (
     add_back_variant,
     baseline,
@@ -94,6 +95,9 @@ def main() -> int:
         return 1
 
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
+    unavailable = unavailable_statements(registry)
+    if unavailable:
+        print(unavailable_line(unavailable))
     facts, problems = registry_facts(registry, list(saved["doc_id"]))
     if problems:
         print(f"registry rate facts are not ready ({len(problems)}):", file=sys.stderr)

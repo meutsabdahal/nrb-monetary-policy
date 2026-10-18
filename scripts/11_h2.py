@@ -8,7 +8,8 @@ Plots uncertainty over fiscal years with shock statements marked.
 
 Refuses before reading any LM measure unless every shock list is filled in, each
 listed statement has a release date in the registry and LM scores, and the user has
-set periods.confirmed to true.
+set periods.confirmed to true. Statements marked unavailable in the registry are
+skipped and named once.
 """
 
 import argparse
@@ -20,7 +21,7 @@ import pandas as pd
 
 from nrbnlp.config import load_config
 from nrbnlp.h2 import MEASURES, comparisons, plot_uncertainty, shock_problems, summary_markdown
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 
 
 def main() -> int:
@@ -36,6 +37,9 @@ def main() -> int:
               file=sys.stderr)  # fmt: skip
         return 1
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
+    unavailable = unavailable_statements(registry)
+    if unavailable:
+        print(unavailable_line(unavailable))
     # Only the ids are read until the shock lists are known to be ready.
     scored = pd.read_csv(scores_path, usecols=["doc_id"])["doc_id"]
     problems = shock_problems(periods, registry, scored)
@@ -55,14 +59,17 @@ def main() -> int:
     years = sorted(row["fy_bs"] for row in registry)
     plot_uncertainty(years, scores, shocks, config.path(settings["figure"]))
 
-    unscored = sorted(set(row["doc_id"] for row in registry) - set(scores["doc_id"]))
+    unscored = sorted(
+        set(row["doc_id"] for row in registry) - set(scores["doc_id"]) - set(unavailable)
+    )
     context = [
         f"Written {datetime.now().astimezone():%Y-%m-%d %H:%M %z} by scripts/11_h2.py; "
         f"config `{config.digest()}`.",
         "Shock statements (periods.shock, listed by the user): "
         + "; ".join(f"{name} {', '.join(ids)}" for name, ids in shocks.items())
         + ". Every other LM-scored statement is stable.",
-        f"Not LM-scored, left out: {', '.join(unscored) or 'none'}.",
+        f"Not LM-scored, left out: {', '.join(unscored) or 'none'}"
+        + (f"; {unavailable_line(unavailable)}." if unavailable else "."),
         f"Bootstrap: {settings['bootstrap_draws']} draws, seed {settings['bootstrap_seed']}, "
         f"{settings['interval']:.0%} percentile interval.",
     ]

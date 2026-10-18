@@ -133,6 +133,37 @@ def test_eras_are_runs_of_consecutive_years():
     ]
 
 
+UNAVAILABLE = {"pdf_status": "unavailable", "pdf_status_reason": "no PDF"}
+NO_FACTS = dict.fromkeys(("policy_rate", "rate_type", "rate_change_bp", "rate_direction"), "")
+
+
+def test_an_unavailable_statement_is_never_required_and_never_ends_an_era():
+    # mp_c, after the scored mp_b, has no facts: not a problem, no era, and the bank_rate
+    # era runs on past it.
+    facts, problems = registry_facts(registry(mp_c={**UNAVAILABLE, **NO_FACTS}), SCORED)
+    assert problems == []
+    by_doc = facts.set_index("doc_id")
+    assert pd.isna(by_doc.at["mp_c", "era"])
+    assert set(by_doc.loc[["mp_a", "mp_b", "mp_d", "mp_e"], "era"]) == {
+        "bank_rate 2066/67 to 2070/71"
+    }
+    assert math.isnan(by_doc.at["mp_b", "next_rate_change_bp"])
+    assert not by_doc.at["mp_b", "next_crosses_rate_type"]
+
+
+def test_an_unavailable_statements_entered_change_is_still_the_next_change():
+    facts, problems = registry_facts(registry(mp_c=UNAVAILABLE), SCORED)
+    assert problems == []
+    assert facts.set_index("doc_id").at["mp_b", "next_rate_change_bp"] == 0
+
+
+def test_a_change_of_rate_type_across_an_unavailable_statement_is_found():
+    rows = registry(mp_e={**UNAVAILABLE, **NO_FACTS})
+    facts, problems = registry_facts(rows, [d for d in SCORED if d != "mp_e"])
+    assert problems == []
+    assert rate_type_changes(facts) == [("2069/70", "2071/72", "bank_rate", "repo_rate")]
+
+
 def test_rate_type_changes_are_found_between_consecutive_years():
     facts, _ = registry_facts(registry(), SCORED)
     assert rate_type_changes(facts) == [("2070/71", "2071/72", "bank_rate", "repo_rate")]

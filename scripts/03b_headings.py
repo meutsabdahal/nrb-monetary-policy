@@ -5,6 +5,7 @@ writes segmentation.headings_report: one row per heading with its page, the para
 it stands before, whether the table of contents lists it (blank without one), and its
 segments and prose segments. A last row per document counts the segments outside any
 section (front matter before the first heading, back matter after the body).
+Statements marked unavailable in the registry are skipped and named once.
 """
 
 import argparse
@@ -15,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from nrbnlp.config import load_config
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 
 
 def main() -> int:
@@ -27,10 +28,13 @@ def main() -> int:
     settings = config.values["segmentation"]
     interim = config.path(config.values["paths"]["interim"])
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
+    unavailable = unavailable_statements(registry)
 
     rows, missing = [], []
     for entry in registry:
         doc_id = entry["doc_id"]
+        if doc_id in unavailable:
+            continue
         report_path = interim / settings["report_name"].format(doc_id=doc_id)
         segments_path = interim / settings["segments_name"].format(doc_id=doc_id)
         if not (report_path.is_file() and segments_path.is_file()):
@@ -77,6 +81,8 @@ def main() -> int:
             f"{doc_id}: {frame['section_id'].notna().sum()} headings, "
             f"{frame['prose_segments'].sum()} prose segments, {outside} outside any section"
         )
+    if unavailable:
+        print(unavailable_line(unavailable))
     if missing:
         print(f"not segmented, left out: {', '.join(missing)}")
     print(f"wrote {settings['headings_report']}")

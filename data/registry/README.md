@@ -10,3 +10,15 @@
 - **The rate moved between statements.** If the rate changed between two annual statements, the change can be measured from the previous statement or from the rate in force just before this one, and the two give different numbers.
 
 In either case, write in `notes` what `rate_change_bp` was measured from, and cite the source in `rate_source`. Keep `rate_direction` consistent with the sign of the number entered; the validator checks that.
+
+## Unavailable statements
+
+`pdf_status` is `available`, the generator's default, or `unavailable`. A statement is unavailable when its PDFs cannot be found, and `pdf_status_reason` says why. mp_2066_67 and mp_2068_69 are unavailable: "no English or Nepali PDF found".
+
+For an unavailable statement the validator:
+
+- requires `pdf_status_reason`;
+- allows `en_pdf`, `ne_pdf`, `en_pages` and every policy fact to be blank, and never checks the PDF paths;
+- still checks any policy fact that is entered.
+
+Every later script skips an unavailable statement and names it once in its output. If its `rate_change_bp` is entered, H1 still uses it as the previous statement's next rate change, because it is the following fiscal year's statement. Its blank `rate_type` never splits a rate_type era.

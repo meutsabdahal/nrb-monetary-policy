@@ -1,8 +1,9 @@
 """Extract English text from the statement PDFs listed in the corpus registry.
 
-Reads only doc_id and en_pdf from the registry. For each document whose PDF is on
-disk, writes its text and a JSON extraction report to paths.interim. Documents
-without a PDF are skipped and listed.
+Reads only doc_id, en_pdf, pdf_status and pdf_status_reason from the registry. For each
+document whose PDF is on disk, writes its text and a JSON extraction report to
+paths.interim. Statements marked unavailable are skipped and named once; any other
+document without a PDF is skipped and listed.
 """
 
 import argparse
@@ -12,7 +13,7 @@ from pathlib import Path
 
 from nrbnlp.config import load_config
 from nrbnlp.extraction import extract_pdf
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 
 
 def main() -> int:
@@ -34,8 +35,12 @@ def main() -> int:
             print(f"not in the registry: {', '.join(unknown)}", file=sys.stderr)
             return 1
         documents = [(doc_id, pdf) for doc_id, pdf in documents if doc_id in args.doc]
+    unavailable = unavailable_statements(row for row in rows if row["doc_id"] in dict(documents))
+    documents = [(doc_id, pdf) for doc_id, pdf in documents if doc_id not in unavailable]
 
     print(f"config {config.digest()}")
+    if unavailable:
+        print(unavailable_line(unavailable))
     interim.mkdir(parents=True, exist_ok=True)
     skipped = []
     for doc_id, pdf in documents:

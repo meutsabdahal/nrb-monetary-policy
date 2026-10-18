@@ -9,14 +9,19 @@ import pytest
 
 from nrbnlp.registry import (
     COLUMNS,
+    POLICY_FACTS,
     build_rows,
     parse_fy,
     read_registry,
+    read_unavailable,
+    unavailable_line,
+    unavailable_statements,
     validate_registry,
     write_registry,
 )
 
-REQUIRED = [column for column in COLUMNS if column != "notes"]
+REQUIRED = [column for column in COLUMNS if column not in ("notes", "pdf_status_reason")]
+REASON = "no English or Nepali PDF found"
 
 
 def make_row(**changes: str) -> dict[str, str]:
@@ -33,11 +38,21 @@ def make_row(**changes: str) -> dict[str, str]:
         "rate_source": "https://example.org/statement.pdf, p. 1",
         "en_pdf": "en/statement.pdf",
         "ne_pdf": "ne/statement.pdf",
+        "pdf_status": "available",
+        "pdf_status_reason": "",
         "en_pages": "10",
         "notes": "",
     }
     row.update(changes)
     return row
+
+
+def unavailable_row(**changes: str) -> dict[str, str]:
+    """An unavailable statement: no PDF on disk, pages and policy facts left blank."""
+    blank = dict.fromkeys((*POLICY_FACTS, "en_pages"), "")
+    paths = {"en_pdf": "en/missing.pdf", "ne_pdf": "ne/missing.pdf"}
+    status = {"pdf_status": "unavailable", "pdf_status_reason": REASON}
+    return make_row(**{**blank, **paths, **status, **changes})
 
 
 @pytest.fixture
@@ -128,6 +143,61 @@ def test_pdf_path_must_be_a_file(root: Path) -> None:
     assert ("en_pdf", "no file at en") in problems(root, make_row(en_pdf="en"))
 
 
+def test_unavailable_statement_with_a_reason_passes(root: Path) -> None:
+    # Its PDFs are not on disk, and its pages and policy facts are blank.
+    assert problems(root, unavailable_row()) == []
+    assert problems(root, unavailable_row(en_pdf="", ne_pdf="")) == []
+
+
+def test_unavailable_statement_needs_a_reason(root: Path) -> None:
+    assert problems(root, unavailable_row(pdf_status_reason=" ")) == [
+        ("pdf_status_reason", "blank")
+    ]
+
+
+def test_policy_facts_of_an_unavailable_statement_are_still_checked(root: Path) -> None:
+    row = unavailable_row(rate_type="policy_rate", rate_direction="cut", rate_change_bp="25")
+    assert problems(root, row) == [
+        ("rate_type", "'policy_rate' is not one of bank_rate, repo_rate"),
+        ("rate_direction", "cut disagrees with rate_change_bp 25"),
+    ]
+
+
+def test_pdf_status_required_even_if_config_omits_it(root: Path) -> None:
+    required = [column for column in REQUIRED if column != "pdf_status"]
+    assert problems(root, make_row(pdf_status=""), required=required) == [("pdf_status", "blank")]
+
+
+def test_unknown_pdf_status_fails(root: Path) -> None:
+    # Anything but "unavailable" is checked as an available statement.
+    assert problems(root, make_row(pdf_status="missing", en_pdf="en/none.pdf")) == [
+        ("pdf_status", "'missing' is not one of available, unavailable"),
+        ("en_pdf", "no file at en/none.pdf"),
+    ]
+
+
+def test_unavailable_statements_are_named_on_one_line() -> None:
+    rows = [
+        make_row(doc_id="mp_a"),
+        unavailable_row(doc_id="mp_b"),
+        unavailable_row(doc_id="mp_c"),
+        unavailable_row(doc_id="mp_d", pdf_status_reason="withdrawn"),
+    ]
+    found = unavailable_statements(rows)
+    assert found == {"mp_b": REASON, "mp_c": REASON, "mp_d": "withdrawn"}
+    assert unavailable_line(found) == (
+        f"unavailable, skipped: mp_b, mp_c ({REASON}); mp_d (withdrawn)"
+    )
+
+
+def test_read_unavailable_reads_the_status_of_the_documents_asked_for(tmp_path: Path) -> None:
+    path = tmp_path / "registry.csv"
+    rows = [make_row(doc_id="mp_a"), unavailable_row(doc_id="mp_b"), unavailable_row(doc_id="mp_c")]
+    write_registry(rows, path)
+    assert read_unavailable(path) == {"mp_b": REASON, "mp_c": REASON}
+    assert read_unavailable(path, ["mp_a", "mp_c"]) == {"mp_c": REASON}
+
+
 def test_missing_column_fails(root: Path) -> None:
     fieldnames = [column for column in COLUMNS if column != "rate_type"]
     issues = validate_registry(fieldnames, [make_row()], root, REQUIRED)
@@ -193,9 +263,10 @@ def test_pdf_paths_follow_the_name_pattern() -> None:
 
 
 def test_policy_facts_are_left_blank() -> None:
-    generated = {"doc_id", "fy_bs", "fy_gregorian", "en_pdf", "ne_pdf"}
+    generated = {"doc_id", "fy_bs", "fy_gregorian", "en_pdf", "ne_pdf", "pdf_status"}
     for row in build_rows("2066/67", "2082/83", "en", "ne", "{doc_id}.pdf"):
         assert list(row) == list(COLUMNS)
+        assert row["pdf_status"] == "available"
         assert all(row[column] == "" for column in COLUMNS if column not in generated)
 
 

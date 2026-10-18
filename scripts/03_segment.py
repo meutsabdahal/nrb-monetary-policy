@@ -1,6 +1,7 @@
 """Segment extracted statement text into sentences, then classify prose and debris.
 
-For each document with extracted text in paths.interim, writes a parquet file of
+Statements marked unavailable in the registry are skipped and named once. For each
+document with extracted text in paths.interim, writes a parquet file of
 segments (doc_id, seg_id, para_id, text, is_prose, section_id, section) and a JSON
 report of counts and headings. The report counts suspected splices of table status
 phrases into sentences; the text itself is never edited. Sections come from the
@@ -15,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from nrbnlp.config import load_config
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.segmentation import HeadingRules, outline, segment_text
 
 
@@ -39,8 +40,12 @@ def main() -> int:
             print(f"not in the registry: {', '.join(unknown)}", file=sys.stderr)
             return 1
         doc_ids = [doc_id for doc_id in doc_ids if doc_id in args.doc]
+    unavailable = unavailable_statements(row for row in rows if row["doc_id"] in doc_ids)
+    doc_ids = [doc_id for doc_id in doc_ids if doc_id not in unavailable]
 
     print(f"config {config.digest()}")
+    if unavailable:
+        print(unavailable_line(unavailable))
     skipped = []
     for doc_id in doc_ids:
         text_path = interim / extraction["text_name"].format(doc_id=doc_id)

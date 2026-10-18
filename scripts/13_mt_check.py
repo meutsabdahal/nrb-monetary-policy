@@ -7,7 +7,8 @@ frozen (the stance lexicon, with the English stance scores made with it; the LM 
 and dictionary; the FinBERT scores), translates the Nepali sentences to English with
 IndicTrans2 (cached), segments the translation with the English rules, scores it with
 the same instruments and compares each measure with the English original. Results are
-reported as they are; there is no pass or fail.
+reported as they are; there is no pass or fail. Statements marked unavailable in the
+registry are skipped and named once.
 """
 
 import argparse
@@ -23,7 +24,7 @@ from nrbnlp.config import load_config
 from nrbnlp.extraction import extract_pdf
 from nrbnlp.lm_scoring import load_dictionary, score
 from nrbnlp.mt_check import SOURCES, compare, summary_markdown
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.segmentation import segment_text
 from nrbnlp.stance import document_scores, load_lexicon
 from nrbnlp.translation import (
@@ -91,7 +92,11 @@ def main() -> int:
     interim = config.path(config.values["paths"]["interim"])
     interim.mkdir(parents=True, exist_ok=True)
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
+    unavailable = unavailable_statements(registry)
+    registry = [row for row in registry if row["doc_id"] not in unavailable]
     print(f"config {config.digest()}")
+    if unavailable:
+        print(unavailable_line(unavailable))
 
     # 1. Extract and audit every Nepali PDF; any unusable extraction stops the run.
     audits, texts, missing, stopped = [], {}, [], {}

@@ -20,6 +20,7 @@ from nrbnlp.agreement import (
     drivers,
     summary_markdown,
 )
+from nrbnlp.registry import COLUMNS, write_registry
 from test_stance import TERMS
 
 
@@ -241,8 +242,17 @@ def make_project(root: Path, frozen: bool = True, stance_scores: bool = True) ->
     pd.DataFrame(lm_rows).to_csv(root / "processed" / "lm_scores.csv", index=False)
     if stance_scores:
         pd.DataFrame(stance_rows).to_csv(root / "processed" / "stance_scores.csv", index=False)
+    registry = []
+    for doc_id in ("mp_gone", *TEXTS):
+        row = dict.fromkeys(COLUMNS, "")
+        row.update(doc_id=doc_id, pdf_status="available")
+        if doc_id == "mp_gone":
+            row.update(pdf_status="unavailable", pdf_status_reason="no PDF")
+        registry.append(row)
+    write_registry(registry, root / "registry.csv")
     values = {
         "paths": {"interim": "interim"},
+        "registry": {"path": "registry.csv"},
         "segmentation": {"segments_name": "{doc_id}.segments.parquet"},
         "finbert": {
             "path": "processed/finbert_scores.csv",
@@ -285,6 +295,7 @@ def test_script_runs_both_comparisons_and_lists_drivers(tmp_path, monkeypatch, c
         assert mine.groupby(["doc_id", "instrument"]).size().max() <= 3
     summary = (tmp_path / "reports" / "agreement_summary.md").read_text(encoding="utf-8")
     assert "No instrument is ground truth" in summary
+    assert capsys.readouterr().out.count("unavailable, skipped: mp_gone (no PDF)") == 1
 
 
 def test_script_skips_the_stance_comparison_until_stance_scores_exist(

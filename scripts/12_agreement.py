@@ -10,6 +10,7 @@ A comparison runs only when both of its instruments are available: FinBERT's out
 (scripts/08_score_finbert.py), LM scores and the LM dictionary (scripts/06_score_lm.py),
 or stance scores made with the frozen lexicon (scripts/09_stance_oos.py). Sentence
 values are recomputed from the segments and must reproduce each document value.
+Statements marked unavailable in the registry are skipped and named once.
 """
 
 import argparse
@@ -23,6 +24,7 @@ import pandas as pd
 from nrbnlp.agreement import COMPARISONS, agreement, document_value, drivers, summary_markdown
 from nrbnlp.config import load_config
 from nrbnlp.lm_scoring import load_dictionary, words
+from nrbnlp.registry import read_unavailable, unavailable_line
 from nrbnlp.stance import load_lexicon, segment_hits
 
 FINBERT_COLUMNS = ["seg_id", "words", "p_positive", "p_negative", "p_neutral", "label"]
@@ -102,7 +104,13 @@ def main() -> int:
 
     config = load_config(args.config)
     settings = config.values["agreement"]
+    unavailable = read_unavailable(config.path(config.values["registry"]["path"]))
+    if unavailable:
+        print(unavailable_line(unavailable))
     values, missing, inputs = available(config)
+    values = {
+        key: series.drop(index=list(unavailable), errors="ignore") for key, series in values.items()
+    }
     runnable, skipped = {}, {}
     for name, pair in COMPARISONS.items():
         reasons = [missing[i] for i in pair if i in missing]

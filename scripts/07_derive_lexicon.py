@@ -1,7 +1,9 @@
 """Apply R1 to every stance candidate on the pooled lexicon_dev prose.
 
-Calls the leakage guard before reading anything: only lexicon_dev documents and their
-segment columns are read, never a lexicon_test document or rate data. Counts each
+Calls the leakage guard before reading anything: only lexicon_dev documents, their
+segment columns and their registry status columns are read, never a lexicon_test
+document or rate data. lexicon_dev statements marked unavailable are skipped and named
+once. Counts each
 candidate's forms (R1), writes every count to stance.r1_report, and writes the
 candidates that fail into the lexicon file's withheld_by_r1 block with their counts.
 A frozen lexicon is never rewritten: R1 is only checked against its withheld block,
@@ -22,8 +24,10 @@ from nrbnlp.lexicon_derivation import (
     r1_counts,
     r1_status,
     read_dev_prose,
+    unavailable_dev,
     with_withheld,
 )
+from nrbnlp.registry import unavailable_line
 from nrbnlp.stance import clause_parameter
 
 
@@ -40,7 +44,8 @@ def main() -> int:
     candidates = load_candidates(config.path(settings["candidates"]))
 
     doc_ids = list(config.values["splits"]["lexicon_dev"])
-    prose, missing = read_dev_prose(config, doc_ids)
+    unavailable = unavailable_dev(config, doc_ids)
+    prose, missing = read_dev_prose(config, [d for d in doc_ids if d not in unavailable])
     counts = r1_counts(zip(prose["doc_id"], prose["text"], strict=True), candidates)
 
     rows = []
@@ -79,6 +84,8 @@ def main() -> int:
     print(f"config {config.digest()}")
     print(f"R1 min_occurrences {minimum}")
     print(f"lexicon_dev documents read: {len(read)} ({', '.join(read)})")
+    if unavailable:
+        print(unavailable_line(unavailable))
     if missing:
         print(f"lexicon_dev documents with no segments, left out: {', '.join(missing)}")
     print(f"prose segments: {len(prose)}")

@@ -3,7 +3,8 @@
 Per segmented document: total words, the count and proportion of words in each of the
 Uncertainty, Strong_Modal, Weak_Modal, Negative, Positive, Litigious and Constraining
 lists, and modal confidence, strong / (strong + weak). Only prose segments are scored
-and no stopword is removed. Saves the table to lm.path.
+and no stopword is removed. Saves the table to lm.path. Statements marked unavailable
+in the registry are skipped and named once.
 """
 
 import argparse
@@ -15,7 +16,7 @@ import pandas as pd
 
 from nrbnlp.config import load_config
 from nrbnlp.lm_scoring import load_dictionary, score
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 
 SHOWN = (
     "doc_id",
@@ -50,9 +51,12 @@ def main() -> int:
         return 1
     dictionary = load_dictionary(dictionary_path)
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
+    unavailable = unavailable_statements(registry)
 
     rows, missing = [], []
     for entry in registry:
+        if entry["doc_id"] in unavailable:
+            continue
         path = interim / segments_name.format(doc_id=entry["doc_id"])
         if not path.is_file():
             missing.append(entry["doc_id"])
@@ -82,6 +86,8 @@ def main() -> int:
     print(f"dictionary {settings['dictionary']} (sha256 {digest})")
     print("words per list: " + ", ".join(f"{c} {len(w)}" for c, w in dictionary.items()))
     print(table[list(SHOWN)].to_string(index=False, float_format="{:.4f}".format))
+    if unavailable:
+        print(unavailable_line(unavailable))
     if missing:
         print(f"not segmented, left out: {', '.join(missing)}")
     print(f"wrote {settings['path']}")

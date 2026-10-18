@@ -3,7 +3,8 @@
 Records pages, rotated pages, words, segments, prose, debris and suspected splices for
 every segmented document and compares them with baseline.path. Fails when a
 document's segments or prose segments move by more than baseline.tolerance, or when
-a document appears or disappears. Every run prints the diff and a token naming the
+a document appears or disappears. Statements marked unavailable in the registry are
+skipped and named once. Every run prints the diff and a token naming the
 current counts. --accept TOKEN rewrites the baseline, and only when TOKEN matches,
 so what is accepted is exactly the diff that was reviewed.
 """
@@ -22,7 +23,7 @@ from nrbnlp.corpus_stats import (
     relative_change,
     rows_digest,
 )
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 
 COLUMNS = ("doc_id", *STAT_COLUMNS)
 
@@ -40,7 +41,12 @@ def main() -> int:
     config = load_config(args.config)
     settings = config.values["baseline"]
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
-    rows = [stats for r in registry if (stats := document_stats(config, r["doc_id"]))]
+    unavailable = unavailable_statements(registry)
+    rows = [
+        stats
+        for r in registry
+        if r["doc_id"] not in unavailable and (stats := document_stats(config, r["doc_id"]))
+    ]
     current = {row["doc_id"]: row for row in rows}
     token = rows_digest(rows, COLUMNS)
 
@@ -52,6 +58,8 @@ def main() -> int:
 
     print(f"config {config.digest()}")
     print(f"baseline {settings['path']}: {'missing' if baseline is None else 'found'}")
+    if unavailable:
+        print(unavailable_line(unavailable))
     print(f"{'doc_id':11}" + "".join(f"{c:>18}" for c in STAT_COLUMNS))
     for doc_id in sorted(set(current) | set(baseline or {})):
         cells = []

@@ -28,6 +28,7 @@ import yaml
 
 from nrbnlp.config import Config
 from nrbnlp.lm_scoring import word_spans, words
+from nrbnlp.registry import STATUS_COLUMNS, read_unavailable
 from nrbnlp.splits import guard_lexicon_inputs
 from nrbnlp.stance import Lexicon, resolve_matches, segment_hits
 
@@ -69,6 +70,15 @@ def load_candidates(path: Path) -> list[Candidate]:
             out = "failed_r2"
         candidates.append(Candidate(raw["term"], forms, out))
     return candidates
+
+
+def unavailable_dev(config: Config, doc_ids: Sequence[str]) -> dict[str, str]:
+    """The lexicon_dev documents marked unavailable in the registry, with their reasons.
+
+    Calls the leakage guard first, and reads only the registry's status columns.
+    """
+    guard_lexicon_inputs(doc_ids, config.values["splits"], STATUS_COLUMNS)
+    return read_unavailable(config.path(config.values["registry"]["path"]), doc_ids)
 
 
 def read_dev_prose(config: Config, doc_ids: Sequence[str]) -> tuple[pd.DataFrame, list[str]]:

@@ -1,7 +1,9 @@
-"""Tests for the script behaviour `make all` relies on: an existing registry is kept, and
-derivation never rewrites a frozen lexicon. On temporary projects only."""
+"""Tests for the script behaviour `make all` relies on: an existing registry is kept,
+derivation never rewrites a frozen lexicon, unavailable statements are skipped and named
+once, and make all leaves out the translation check. On temporary projects only."""
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -9,9 +11,14 @@ import pandas as pd
 import pytest
 import yaml
 
+from nrbnlp.registry import COLUMNS, read_registry, write_registry
+
+ROOT = Path(__file__).parent.parent
+SKIPPED = "unavailable, skipped: mp_2066_67 (no English or Nepali PDF found)"
+
 
 def load(name: str):
-    path = Path(__file__).parent.parent / "scripts" / f"{name}.py"
+    path = ROOT / "scripts" / f"{name}.py"
     spec = importlib.util.spec_from_file_location(name.replace(".", "_"), path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -47,6 +54,74 @@ def test_an_existing_registry_is_kept_only_when_asked(tmp_path, monkeypatch, cap
     assert registry.read_text(encoding="utf-8") == kept
 
 
+def mark_unavailable(registry: Path, doc_id: str, reason: str) -> None:
+    _, rows = read_registry(registry)
+    for row in rows:
+        if row["doc_id"] == doc_id:
+            row.update(pdf_status="unavailable", pdf_status_reason=reason)
+    write_registry(rows, registry, overwrite=True)
+
+
+def test_validator_accepts_an_unavailable_statement_and_names_it(tmp_path, monkeypatch, capsys):
+    config = registry_project(tmp_path)
+    run(monkeypatch, "01_registry", config)
+    registry = tmp_path / "registry.csv"
+    mark_unavailable(registry, "mp_2066_67", "no English or Nepali PDF found")
+    _, rows = read_registry(registry)
+    for row in rows:
+        if row["doc_id"] == "mp_2067_68":
+            row.update(release_date="2010-07-01", governor="Example", policy_rate="6.5",
+                       rate_type="bank_rate", rate_change_bp="0", rate_direction="hold",
+                       rate_source="synthetic", en_pages="10")  # fmt: skip
+            for column in ("en_pdf", "ne_pdf"):
+                (tmp_path / row[column]).parent.mkdir(parents=True, exist_ok=True)
+                (tmp_path / row[column]).touch()
+    write_registry(rows, registry, overwrite=True)
+    values = yaml.safe_load(config.read_text(encoding="utf-8"))
+    values["registry"]["required"] = [c for c in COLUMNS if c not in ("notes", "pdf_status_reason")]
+    config.write_text(yaml.safe_dump(values), encoding="utf-8")
+    capsys.readouterr()
+    assert run(monkeypatch, "01b_validate_registry", config) == 0
+    out = capsys.readouterr().out
+    assert out.count(SKIPPED) == 1 and "OK" in out
+
+
+def test_extraction_skips_an_unavailable_statement_once(tmp_path, monkeypatch, capsys):
+    config = registry_project(tmp_path)
+    run(monkeypatch, "01_registry", config)
+    mark_unavailable(tmp_path / "registry.csv", "mp_2066_67", "no English or Nepali PDF found")
+    values = yaml.safe_load(config.read_text(encoding="utf-8"))
+    values["paths"]["interim"] = "interim"
+    values["extraction"] = {"min_upright_share": 0.5, "text_name": "{doc_id}.en.txt",
+                            "report_name": "{doc_id}.en.extraction.json"}  # fmt: skip
+    config.write_text(yaml.safe_dump(values), encoding="utf-8")
+    capsys.readouterr()
+    assert run(monkeypatch, "02_extract", config) == 0
+    out = capsys.readouterr().out
+    # Named once as unavailable; only the other statement is a missing PDF.
+    assert out.count("mp_2066_67") == 1 and out.count(SKIPPED) == 1
+    assert "skipped, no PDF on disk: mp_2067_68" in out
+
+
+def make_targets() -> dict[str, list[str]]:
+    """The scripts each Makefile target runs, in order."""
+    targets: dict[str, list[str]] = {}
+    current = None
+    for line in (ROOT / "Makefile").read_text(encoding="utf-8").splitlines():
+        if match := re.match(r"^([\w-]+):", line):
+            current = targets.setdefault(match[1], [])
+        elif line.startswith("\t") and current is not None:
+            current += re.findall(r"scripts/(\S+\.py)", line)
+    return targets
+
+
+def test_make_all_runs_every_script_except_the_translation_check():
+    targets = make_targets()
+    scripts = sorted(path.name for path in (ROOT / "scripts").glob("*.py"))
+    assert targets["all"] == [name for name in scripts if name != "13_mt_check.py"]
+    assert targets["mt-check"] == ["13_mt_check.py"]
+
+
 LEXICON = """rules:
   - id: R1
     min_occurrences: 2
@@ -65,6 +140,14 @@ withheld_by_r1:
 def derivation_project(root: Path, frozen: bool, count: int) -> Path:
     for folder in ("config", "interim"):
         (root / folder).mkdir()
+    rows = []
+    for doc_id in ("mp_old", "mp_dev", "mp_test"):
+        row = dict.fromkeys(COLUMNS, "")
+        row.update(doc_id=doc_id, pdf_status="available")
+        if doc_id == "mp_old":
+            row.update(pdf_status="unavailable", pdf_status_reason="no PDF")
+        rows.append(row)
+    write_registry(rows, root / "registry.csv")
     pd.DataFrame(
         {
             "doc_id": "mp_dev",
@@ -82,7 +165,8 @@ def derivation_project(root: Path, frozen: bool, count: int) -> Path:
     values = {
         "paths": {"interim": "interim"},
         "segmentation": {"segments_name": "{doc_id}.segments.parquet"},
-        "splits": {"lexicon_dev": ["mp_dev"], "lexicon_test": ["mp_test"]},
+        "registry": {"path": "registry.csv"},
+        "splits": {"lexicon_dev": ["mp_old", "mp_dev"], "lexicon_test": ["mp_test"]},
         "stance": {
             "lexicon": "lexicon.yaml",
             "candidates": "candidates.yaml",
@@ -106,8 +190,12 @@ def test_derivation_never_rewrites_a_frozen_lexicon(tmp_path, monkeypatch, capsy
     assert ("not written" in err) == (code == 1)
 
 
-def test_derivation_still_writes_an_unfrozen_lexicon(tmp_path, monkeypatch):
+def test_derivation_still_writes_an_unfrozen_lexicon(tmp_path, monkeypatch, capsys):
     config = derivation_project(tmp_path, frozen=False, count=5)
     assert run(monkeypatch, "07_derive_lexicon", config) == 0
+    out = capsys.readouterr().out
+    # mp_old is unavailable: named once, and not reported as a document with no segments.
+    assert out.count("unavailable, skipped: mp_old (no PDF)") == 1
+    assert "no segments" not in out
     text = (tmp_path / "lexicon.yaml").read_text(encoding="utf-8")
     assert '{term: "pause", count: 0}' in text and "count: 5" not in text

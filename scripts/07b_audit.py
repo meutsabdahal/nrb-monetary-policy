@@ -1,6 +1,7 @@
 """Audit every occurrence of the lexicon's terms on the lexicon_dev prose, for R6.
 
-Calls the leakage guard before reading anything and never reads rate data. Writes one
+Calls the leakage guard before reading anything and never reads rate data. lexicon_dev
+statements marked unavailable in the registry are skipped and named once. Writes one
 row per occurrence (doc_id, seg_id, para_id, term, role, matched span, whether it
 fired, direction word, anchor present, the sentence) to stance.occurrences, and a
 per-term summary (occurrences, hits, documents, never fired) to stance.term_summary.
@@ -14,7 +15,13 @@ from pathlib import Path
 import pandas as pd
 
 from nrbnlp.config import load_config
-from nrbnlp.lexicon_derivation import occurrence_rows, read_dev_prose, term_summary
+from nrbnlp.lexicon_derivation import (
+    occurrence_rows,
+    read_dev_prose,
+    term_summary,
+    unavailable_dev,
+)
+from nrbnlp.registry import unavailable_line
 from nrbnlp.stance import load_lexicon
 
 LOCATION = ("doc_id", "seg_id", "para_id")
@@ -33,7 +40,8 @@ def main() -> int:
         return 1
 
     doc_ids = list(config.values["splits"]["lexicon_dev"])
-    prose, missing = read_dev_prose(config, doc_ids)
+    unavailable = unavailable_dev(config, doc_ids)
+    prose, missing = read_dev_prose(config, [d for d in doc_ids if d not in unavailable])
     rows = []
     for segment in prose.itertuples(index=False):
         location = {key: getattr(segment, key) for key in LOCATION}
@@ -49,6 +57,8 @@ def main() -> int:
     print(f"config {config.digest()}")
     print(f"lexicon sha256 {lexicon.digest}")
     print(f"lexicon_dev documents read: {prose['doc_id'].nunique()}; prose segments {len(prose)}")
+    if unavailable:
+        print(unavailable_line(unavailable))
     if missing:
         print(f"lexicon_dev documents with no segments, left out: {', '.join(missing)}")
     print(summary.to_string(index=False))

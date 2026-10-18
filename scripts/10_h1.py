@@ -11,6 +11,7 @@ the policy rate and stance over time on one figure with each rate_type change ma
 Reads the stance scores that scripts/09_stance_oos.py wrote once with the frozen
 lexicon; scores nothing itself. Refuses unless the lexicon is frozen and every score
 was made with it, and, only then, unless the registry's rate facts are filled in.
+Statements marked unavailable in the registry are skipped and named once.
 """
 
 import argparse
@@ -29,7 +30,7 @@ from nrbnlp.h1 import (
     registry_facts,
     summary_markdown,
 )
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.stance import load_lexicon
 from nrbnlp.stance_oos import MEASURES
 
@@ -61,6 +62,9 @@ def main() -> int:
         return 1
 
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
+    unavailable = unavailable_statements(registry)
+    if unavailable:
+        print(unavailable_line(unavailable))
     facts, problems = registry_facts(registry, list(scores["doc_id"]))
     if problems:
         print(f"registry rate facts are not ready ({len(problems)}):", file=sys.stderr)
@@ -85,11 +89,16 @@ def main() -> int:
     plot_timeline(facts, documents, config.path(settings["figure"]))
 
     changes = rate_type_changes(facts)
-    missing = [doc_id for doc_id in facts["doc_id"] if doc_id not in set(documents["doc_id"])]
+    missing = [
+        doc_id
+        for doc_id in facts["doc_id"]
+        if doc_id not in set(documents["doc_id"]) and doc_id not in unavailable
+    ]
     context = [
         f"Written {datetime.now().astimezone():%Y-%m-%d %H:%M %z} by scripts/10_h1.py; "
         f"config `{config.digest()}`, lexicon sha256 `{lexicon.digest}` (frozen).",
-        f"{len(documents)} scored documents; not scored: {', '.join(missing) or 'none'}.",
+        f"{len(documents)} scored documents; not scored: {', '.join(missing) or 'none'}"
+        + (f"; {unavailable_line(unavailable)}." if unavailable else "."),
         "Rate_type changes: "
         + (", ".join(f"{old} to {new} between {a} and {b}" for a, b, old, new in changes) or "none")
         + ".",

@@ -268,7 +268,7 @@ The user's instruction calls this amendment A3. The first amendment already has 
 
 ### B1. Reasons for the entries marked "not stated" (the user's)
 
-- **2, hold words:** in the archived build most CRR mentions carried no stance ("kept unchanged"), and the engine scores "kept unchanged though other rates were raised" as hawkish.
+- **2, hold words:** the engine scores the synthetic sentence "kept unchanged though other rates were raised" as hawkish, so an unchanged instrument borrows a nearby direction word. The archived build's CRR counts are a disclosure, not the reason (see below). This was restated on the user's instruction in step 8.2. It replaces "in the archived build most CRR mentions carried no stance ('kept unchanged'), and the engine scores ... as hawkish".
 - **3, tie rule:** NRB states instrument changes mostly in active order ("raised the CRR"), so the preceding word is the likelier one. Cancelling drops a real hit ("raised the CRR and cut the SLR").
 - **5, direction-word sources:** R2 requires a cited source for every term.
 - **7, scope:** headings, front matter and back matter are up to 58% of a statement's prose segments (mp_2078_79), and the share varies by year, which moves every intensity and LM proportion. Outlook headings exist only from 2077/78, so a stance-and-outlook cut cannot apply to all years.
@@ -282,7 +282,15 @@ The user's instruction calls this amendment A3. The first amendment already has 
 - **12, design choices 17 to 22:** none depends on a result, and none has been computed.
 - **15, order:** no policy rate is in view while terms are judged, matching the scripts' own rule.
 
-The archived-build observation in reason 2 is the user's. It concerns the old pipeline (tag `archive/mt-primary`) and is not recorded in this branch's logs.
+**Disclosure for decision 2: prior knowledge from held-out statements** (step 8.2, 2026-10-18, on the user's instruction).
+
+- **What was known:** the archived build counted 14 CRR firings: 2 tightening, 3 easing counted backwards, and 9 with no stance, some "kept unchanged" and some glossary rows.
+- **Citation:** tag `archive/mt-primary` (commit `23ee2dc`, 2026-08-20), `data/stance_lexicon/hawkish_dovish.yaml`, lines 102 to 106. It was read with `git show`, and the tag was not checked out. The log first named for this, `notes/experiments/2026-08-15_stance-instrument-v02.md`, is in neither the tag (whose `.gitignore` ignores `notes/`) nor any other ref.
+- **Which statements:** the archived development set, mp_2076_77 to mp_2081_82, all now lexicon_test.
+  - That they came from this set is the user's statement. The cited lines do not name the statements; lines 11 and 12 of the same file list the development set.
+  - This is prior knowledge from held-out statements.
+- **How it is covered (the user's):** by the stated limitation that the post-2019 statements were studied before this split. That limitation is not yet written in any log or in the README of this repository; it is to be stated with the other limitations.
+- **Why the rule is kept (the user's):** it rests on the synthetic case, and it is a scoring mechanism that can only prevent a hit, not a term chosen to fit.
 
 ### B2. Corrections
 

@@ -9,7 +9,7 @@ robustness, and the translation check when it has run (it is optional).
 Nothing is scored or fitted here. All or nothing: unless every required input exists
 and is consistent (stance scores from the frozen lexicon, registry rate facts, confirmed
 shock periods, and each script's report), the script lists what is missing and writes
-nothing.
+nothing. Statements marked unavailable in the registry are skipped and named once.
 """
 
 import argparse
@@ -22,7 +22,7 @@ from nrbnlp.agreement import plot_agreement
 from nrbnlp.config import load_config
 from nrbnlp.h1 import plot_timeline, registry_facts
 from nrbnlp.h2 import plot_uncertainty, shock_problems
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.stance import load_lexicon
 from nrbnlp.stance_oos import MEASURES
 from nrbnlp.thesis_outputs import (
@@ -74,6 +74,9 @@ def main() -> int:
     if (stance["lexicon_sha256"].astype(str) != lexicon.digest).any():
         problems.append(f"stance scores were made with a lexicon other than {lexicon.digest}")
     _, registry = read_registry(config.path(v["registry"]["path"]))
+    unavailable = unavailable_statements(registry)
+    if unavailable:
+        print(unavailable_line(unavailable))
     facts, fact_problems = registry_facts(registry, list(stance["doc_id"]))
     problems += fact_problems
     problems += shock_problems(v["periods"], registry, load["LM scores"]["doc_id"])

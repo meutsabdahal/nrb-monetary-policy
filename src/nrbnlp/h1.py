@@ -11,6 +11,11 @@ statement's rate_change_bp, and mean stance for statements whose rate_direction 
 hike, cut or hold. A next change measured across a change of rate_type compares two
 instruments; it is flagged, and it never enters an era's figures.
 
+A statement marked unavailable in the registry has no stance score. It belongs to no
+era and does not end one, and its policy facts are never required. When its
+rate_change_bp is entered, it is still the previous statement's next change, since it
+is the following fiscal year's statement.
+
 Associations are Spearman's rho and Pearson's r over documents where both values are
 defined. Every correlation is recomputed leaving out each document in turn, and a
 document whose removal reverses the sign of the full-sample correlation is named. Every
@@ -32,7 +37,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
-from nrbnlp.registry import DIRECTIONS, RATE_TYPES  # noqa: E402
+from nrbnlp.registry import DIRECTIONS, RATE_TYPES, unavailable_statements  # noqa: E402
 from nrbnlp.stance_oos import MEASURES, MIN_DOCUMENTS, SECONDARY  # noqa: E402
 
 OVERALL = "all_documents"
@@ -57,9 +62,11 @@ def registry_facts(
     Each row has doc_id, fy_bs, policy_rate, rate_type, rate_change_bp, rate_direction,
     era, next_rate_change_bp and next_crosses_rate_type. Problems are listed for the
     documents in doc_ids (rate facts) and for the statement after each of them (its
-    rate_change_bp and rate_type); a blank or invalid cell is reported, never filled.
+    rate_change_bp and rate_type) unless that statement is unavailable; a blank or
+    invalid cell is reported, never filled. An unavailable statement has no era.
     """
     rows = sorted(registry, key=lambda row: row["fy_bs"] or "")
+    unavailable = unavailable_statements(rows)
     table, problems = [], []
     position = {row["doc_id"]: i for i, row in enumerate(rows)}
     needed: dict[int, set[str]] = {}
@@ -71,7 +78,7 @@ def registry_facts(
         needed.setdefault(i, set()).update(
             ("policy_rate", "rate_type", "rate_change_bp", "rate_direction")
         )
-        if i + 1 < len(rows):
+        if i + 1 < len(rows) and rows[i + 1]["doc_id"] not in unavailable:
             needed.setdefault(i + 1, set()).update(("rate_type", "rate_change_bp"))
     for i, row in enumerate(rows):
         cells = {key: (row.get(key) or "").strip() for key in row}
@@ -92,8 +99,13 @@ def registry_facts(
         table,
         columns=["doc_id", "fy_bs", "policy_rate", "rate_type", "rate_change_bp", "rate_direction"],
     )
-    frame["era"] = eras(frame["rate_type"], frame["fy_bs"])
-    following = frame["rate_type"].shift(-1)
+    # An unavailable statement is in no era and does not end one.
+    kept = ~frame["doc_id"].isin(unavailable)
+    frame["era"] = None
+    frame.loc[kept, "era"] = eras(
+        list(frame.loc[kept, "rate_type"]), list(frame.loc[kept, "fy_bs"])
+    )
+    following = frame["rate_type"].where(frame["rate_type"] != "").shift(-1)
     frame["next_rate_change_bp"] = frame["rate_change_bp"].shift(-1)
     frame["next_crosses_rate_type"] = following.notna() & (following != frame["rate_type"])
     return frame, problems
@@ -133,10 +145,15 @@ def eras(rate_types: Sequence[str], fiscal_years: Sequence[str]) -> list[str | N
 
 
 def rate_type_changes(frame: pd.DataFrame) -> list[tuple[str, str, str, str]]:
-    """(fy before, fy after, rate_type before, rate_type after) at every change of type."""
+    """(fy before, fy after, rate_type before, rate_type after) at every change of type.
+
+    Compares consecutive statements that have an era, so an unavailable statement between
+    two others never hides a change.
+    """
     changes = []
-    for before, after in zip(frame.itertuples(), frame.iloc[1:].itertuples(), strict=False):
-        if before.rate_type and after.rate_type and before.rate_type != after.rate_type:
+    typed = frame[frame["era"].notna()]
+    for before, after in zip(typed.itertuples(), typed.iloc[1:].itertuples(), strict=False):
+        if before.rate_type != after.rate_type:
             changes.append((before.fy_bs, after.fy_bs, before.rate_type, after.rate_type))
     return changes
 
@@ -386,8 +403,12 @@ def plot_timeline(facts: pd.DataFrame, documents: pd.DataFrame, path: Path) -> N
     style = {"linewidth": 2, "marker": "o", "markersize": 6, "markeredgecolor": SURFACE}
     style["markeredgewidth"] = 1.5
     for era in dict.fromkeys(facts["era"].dropna()):
-        run = facts[facts["era"] == era]
-        axes[0].plot([x[fy] for fy in run["fy_bs"]], run["policy_rate"], color=INK, **style)
+        # The era's whole span, so a statement inside it with no era (an unavailable one)
+        # is a gap, never joined over.
+        inside = facts.index[facts["era"] == era]
+        span = facts.loc[inside[0] : inside[-1]]
+        rates = span["policy_rate"].where(span["era"] == era)
+        axes[0].plot([x[fy] for fy in span["fy_bs"]], rates, color=INK, **style)
     values = {m: [scored[m].get(fy, math.nan) for fy in years] for m in MEASURES}
     for measure, label in (("hawkish_intensity", "hawkish"), ("dovish_intensity", "dovish")):
         axes[1].plot(

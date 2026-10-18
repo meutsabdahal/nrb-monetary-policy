@@ -16,7 +16,9 @@ registry:
   # PDF file name inside raw_en and raw_ne. {bs} is the BS fiscal year as "76-77",
   # {ad} the Gregorian one as "19-20", and {doc_id} looks like "mp_2076_77".
   pdf_name: "Monetary Policy for {ad} ({bs}).pdf"
-  # Cells that must not be blank. The validator always requires rate_type.
+  # Cells that must not be blank. The validator always requires pdf_status, and
+  # rate_type unless the statement is unavailable. An unavailable statement needs
+  # pdf_status_reason instead; its PDFs, pages and policy facts may be blank.
   required:
     - doc_id
     - fy_bs
@@ -225,8 +227,8 @@ mt:
   # IndicTrans2 on the Nepali originals: an optional robustness check only, never an
   # input to main results (AGENTS.md section 4). Distilled model, inference on CPU.
   # Decision 10 in notes/experiments/2026-10-18_decisions-before-freeze.md: dropped
-  # from the thesis, because the Nepali PDFs use the Preeti font. 13_mt_check.py is to
-  # leave make all; the Makefile is not changed yet.
+  # from the thesis, because the Nepali PDFs use the Preeti font. 13_mt_check.py runs
+  # only through make mt-check, never under make all.
   model: ai4bharat/indictrans2-indic-en-dist-200M
   # The model's Hugging Face commit, pinned (main on 2026-10-18). The repository is
   # gated and runs its own code (trust_remote_code), so the code at this commit is

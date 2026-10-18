@@ -6,6 +6,7 @@ pieces, whether it was truncated, P(positive), P(negative), P(neutral) and the l
 Per document: the length-weighted mean of P(positive) - P(negative) and each label's
 share of sentences. Probabilities are cached per document in paths.interim, and a
 rerun reads the cache instead of scoring when nothing that can change them has changed.
+Statements marked unavailable in the registry are skipped and named once.
 """
 
 import argparse
@@ -18,7 +19,7 @@ import pandas as pd
 from nrbnlp.config import load_config
 from nrbnlp.finbert import cache_key, cached_classify, classify, document_scores, load_model
 from nrbnlp.lm_scoring import words
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 
 SEGMENT_COLUMNS = ["doc_id", "seg_id", "para_id", "text", "is_prose"]
 SHOWN = (
@@ -43,6 +44,7 @@ def main() -> int:
     interim = config.path(config.values["paths"]["interim"])
     segments_name = config.values["segmentation"]["segments_name"]
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
+    unavailable = unavailable_statements(registry)
 
     loaded = {}
 
@@ -57,6 +59,8 @@ def main() -> int:
     started = time.perf_counter()
     for entry in registry:
         doc_id = entry["doc_id"]
+        if doc_id in unavailable:
+            continue
         path = interim / segments_name.format(doc_id=doc_id)
         if not path.is_file():
             missing.append(doc_id)
@@ -112,6 +116,8 @@ def main() -> int:
     print(table[list(SHOWN)].to_string(index=False, float_format="{:.4f}".format))
     scored = int((table["source"] == "scored").sum())
     print(f"{scored} documents scored, {len(table) - scored} read from the cache, {elapsed:.1f}s")
+    if unavailable:
+        print(unavailable_line(unavailable))
     if missing:
         print(f"not segmented, left out: {', '.join(missing)}")
     print(f"wrote {settings['path']} and {settings['sentences']}")

@@ -1,4 +1,4 @@
-.PHONY: install test lint all
+.PHONY: install test lint all mt-check
 
 # The interpreter that runs each pipeline script. Override it to use an existing
 # environment, for example: make all PY="env PYTHONPATH=src /path/to/.venv/bin/python"
@@ -14,7 +14,8 @@ lint:
 	uv run ruff check .
 	uv run ruff format --check .
 
-# Every pipeline script in order. make stops at the first one that fails.
+# Every pipeline script in order, except the translation check (make mt-check), which
+# is dropped from the thesis. make stops at the first one that fails.
 all:
 	$(PY) scripts/01_registry.py --keep-existing
 	$(PY) scripts/01b_validate_registry.py
@@ -32,6 +33,10 @@ all:
 	$(PY) scripts/10_h1.py
 	$(PY) scripts/11_h2.py
 	$(PY) scripts/12_agreement.py
-	$(PY) scripts/13_mt_check.py
 	$(PY) scripts/14_sensitivity.py
 	$(PY) scripts/15_thesis_outputs.py
+
+# The translation check on its own. Its PDFs are in the legacy Preeti font, so it stops
+# at the Devanagari audit.
+mt-check:
+	$(PY) scripts/13_mt_check.py

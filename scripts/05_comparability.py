@@ -3,7 +3,8 @@
 Per segmented document: words, pages, prose segments, and whether the "unofficial
 translation" note appears in its extracted text. Flags any document whose word count
 is below comparability.min_share_of_median of the corpus median, and saves the table
-to comparability.path.
+to comparability.path. Statements marked unavailable in the registry are skipped and
+named once.
 """
 
 import argparse
@@ -14,7 +15,7 @@ import pandas as pd
 
 from nrbnlp.config import load_config
 from nrbnlp.corpus_stats import below_share_of_median, document_stats, has_note
-from nrbnlp.registry import read_registry
+from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 
 
 def main() -> int:
@@ -27,9 +28,12 @@ def main() -> int:
     interim = config.path(config.values["paths"]["interim"])
     text_name = config.values["extraction"]["text_name"]
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
+    unavailable = unavailable_statements(registry)
 
     rows, missing = [], []
     for entry in registry:
+        if entry["doc_id"] in unavailable:
+            continue
         stats = document_stats(config, entry["doc_id"])
         if stats is None:
             missing.append(entry["doc_id"])
@@ -62,6 +66,8 @@ def main() -> int:
     print(table.to_string(index=False))
     print(f"median words {median:g}; flag below {share:g} of it ({share * median:g} words)")
     print(f"flagged: {', '.join(sorted(short)) or 'none'}")
+    if unavailable:
+        print(unavailable_line(unavailable))
     if missing:
         print(f"not segmented, left out: {', '.join(missing)}")
     print(f"wrote {settings['path']}")

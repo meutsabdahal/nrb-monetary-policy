@@ -50,11 +50,11 @@ tracked file. This is deliberate.
 
 | decision | where it is recorded | blocks |
 |---|---|---|
-| Policy facts entered and every PDF present | registry; `01b_validate_registry.py` must pass | everything after step 1 |
+| Policy facts entered and every PDF present, or the statement marked unavailable with a reason (`pdf_status`, `pdf_status_reason`) | registry; `01b_validate_registry.py` must pass | everything after step 1 |
 | Lexicon terms derived, audited and frozen | `frozen: true` in the lexicon file | 09 to 15 |
 | Shock statements listed and their release dates confirmed | `periods.shock`, `periods.confirmed` | 11, 15 |
 | Variant lexicons allowed to rescore held-out statements | `sensitivity.allow_held_out_variants` | 14, 15 |
-| Nepali text available as Unicode Devanagari | the Nepali PDFs (now set in the legacy Preeti font) | 13, and so 14 and 15 under `make all` |
+| Nepali text available as Unicode Devanagari | the Nepali PDFs (now set in the legacy Preeti font) | 13 (`make mt-check`), which is dropped from the thesis |
 
 The split into lexicon_dev and lexicon_test was drawn once and is never edited.
 Held-out statements are scored once, with the frozen lexicon.
@@ -65,7 +65,8 @@ Held-out statements are scored once, with the frozen lexicon.
 make install   # uv, all dependency groups, CPU-only torch
 make test      # unit tests, all on synthetic data
 make lint      # ruff check and format check
-make all       # every pipeline script in order; stops at the first failure
+make all       # every pipeline script in order, except 13; stops at the first failure
+make mt-check  # the translation check (13) on its own; dropped from the thesis
 ```
 
 `make all` runs the scripts with `uv run python`. To use an existing environment
@@ -91,7 +92,7 @@ run on its own, for example `uv run python scripts/06_score_lm.py`. Every script
 | `10_h1.py` | H1: primary and exploratory associations, leave-one-out, figure | `reports/h1_*` |
 | `11_h2.py` | H2: Cohen's d with a seeded bootstrap interval, leave-one-out, figure | `reports/h2_*` |
 | `12_agreement.py` | Agreement between FinBERT, net stance and LM uncertainty | `reports/agreement*` |
-| `13_mt_check.py` | Devanagari audit, IndicTrans2 translation and the same measures on it | `reports/mt_*` |
+| `13_mt_check.py` | Devanagari audit, IndicTrans2 translation and the same measures on it; `make mt-check` only | `reports/mt_*` |
 | `14_sensitivity.py` | H1 primary result under lexicon variants | `reports/sensitivity.*` |
 | `15_thesis_outputs.py` | Final figures and tables | `reports/figures/`, `reports/tables/` |
 
