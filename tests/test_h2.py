@@ -1,0 +1,249 @@
+"""Tests for H2: shock list checks, Cohen's d, the seeded bootstrap, leave-one-out, the
+summary, the figure and the script's refusals, on synthetic scores only."""
+
+import importlib.util
+import math
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+import yaml
+
+from nrbnlp.h2 import (
+    ALL_SHOCKS,
+    MEASURES,
+    bootstrap_interval,
+    cohens_d,
+    comparisons,
+    plot_uncertainty,
+    shock_problems,
+    summary_markdown,
+)
+from nrbnlp.registry import COLUMNS, write_registry
+
+BOOTSTRAP = {"bootstrap_seed": 7, "bootstrap_draws": 2000, "interval": 0.95}
+SHOCKS = {"quake": ["mp_c"], "virus": ["mp_f", "mp_g"]}
+UNCERTAINTY = {"mp_a": 0.004, "mp_b": 0.005, "mp_c": 0.009, "mp_d": 0.0045, "mp_e": 0.0035,
+               "mp_f": 0.007, "mp_g": 0.006, "mp_h": 0.004}  # fmt: skip
+
+
+def scores() -> pd.DataFrame:
+    ids = list(UNCERTAINTY)
+    return pd.DataFrame(
+        {
+            "doc_id": ids,
+            "fy_bs": [f"20{66 + i}/{67 + i}" for i in range(len(ids))],
+            "uncertainty_prop": [UNCERTAINTY[d] for d in ids],
+            "modal_confidence": [0.9 - 10 * UNCERTAINTY[d] for d in ids],
+        }
+    )
+
+
+def registry_rows(**changes) -> list[dict[str, str]]:
+    rows = []
+    for doc_id, fy in zip(scores()["doc_id"], scores()["fy_bs"], strict=True):
+        row = dict.fromkeys(COLUMNS, "")
+        row.update(doc_id=doc_id, fy_bs=fy, release_date="2030-07-15")
+        row.update(changes.get(doc_id, {}))
+        rows.append(row)
+    return rows
+
+
+def pick(table: pd.DataFrame, **match) -> pd.DataFrame:
+    for column, value in match.items():
+        table = table[table[column] == value]
+    return table
+
+
+# Shock lists
+
+
+def test_ready_shock_lists_have_no_problems():
+    periods = {"shock": SHOCKS, "confirmed": True}
+    assert shock_problems(periods, registry_rows(), scores()["doc_id"]) == []
+
+
+def test_shock_lists_are_never_used_before_the_user_confirms_them():
+    periods = {"shock": SHOCKS, "confirmed": False}
+    problems = shock_problems(periods, registry_rows(), scores()["doc_id"])
+    assert len(problems) == 1 and "periods.confirmed is not true" in problems[0]
+
+
+def test_every_shock_list_problem_is_reported():
+    periods = {
+        "shock": {"quake": [], "virus": ["mp_f", "mp_z", "mp_b", "mp_x"], "other": ["mp_f"]},
+        "confirmed": True,
+    }
+    registry = registry_rows(mp_b={"release_date": ""}) + [
+        {**dict.fromkeys(COLUMNS, ""), "doc_id": "mp_x", "release_date": "2030-07-15"}
+    ]
+    assert shock_problems(periods, registry, scores()["doc_id"]) == [
+        "periods.shock.quake is empty: the user lists its doc_ids",
+        "mp_z (virus) is not in the registry",
+        "mp_b (virus) has no release_date in the registry",
+        "mp_x (virus) has no LM scores",
+        "mp_f is in both virus and other",
+    ]
+    assert "periods.shock lists no shock" in shock_problems(
+        {"shock": {}, "confirmed": True}, registry_rows(), []
+    )
+
+
+# Cohen's d and the bootstrap
+
+
+def test_cohens_d_matches_a_hand_computation():
+    # Means 5 and 2; squared deviations 2 and 2; pooled variance 4 / 3.
+    assert cohens_d([4.0, 6.0], [1.0, 2.0, 3.0]) == pytest.approx(3 / math.sqrt(4 / 3))
+    assert cohens_d([1.0, 2.0, 3.0], [4.0, 6.0]) == pytest.approx(-3 / math.sqrt(4 / 3))
+
+
+def test_cohens_d_with_one_shock_statement_uses_the_stable_spread():
+    assert cohens_d([5.0], [1.0, 2.0, 3.0]) == pytest.approx(3.0)
+
+
+def test_cohens_d_is_undefined_without_spread_or_documents():
+    assert math.isnan(cohens_d([2.0], [2.0, 2.0]))
+    assert math.isnan(cohens_d([1.0], [2.0]))
+    assert math.isnan(cohens_d([], [1.0, 2.0, 3.0]))
+
+
+def test_bootstrap_is_reproducible_from_its_seed():
+    shock, stable = [4.0, 6.0, 5.5, 4.5], [1.0, 2.0, 3.0, 2.5, 1.5, 3.5]
+    first = bootstrap_interval(shock, stable, 2000, 7, 0.95)
+    assert bootstrap_interval(shock, stable, 2000, 7, 0.95) == first
+    assert bootstrap_interval(shock, stable, 2000, 8, 0.95) != first
+    low, high, undefined = first
+    assert low < cohens_d(shock, stable) < high and undefined == 0
+
+
+def test_bootstrap_counts_draws_without_a_d():
+    # Draws that pick only the three 1.0s have pooled SD 0.
+    low, high, undefined = bootstrap_interval([5.0], [1.0, 1.0, 1.0, 2.0], 2000, 7, 0.95)
+    assert undefined > 0 and math.isfinite(low) and math.isfinite(high)
+    assert bootstrap_interval([2.0], [2.0, 2.0], 100, 7, 0.95)[:2] != (0, 0)
+    assert all(math.isnan(v) for v in bootstrap_interval([2.0], [2.0, 2.0], 100, 7, 0.95)[:2])
+
+
+# Comparisons and leave-one-out
+
+
+def test_each_shock_and_all_shocks_against_the_same_stable_group():
+    effects, _ = comparisons(scores(), SHOCKS, BOOTSTRAP)
+    assert set(effects["measure"]) == set(MEASURES)
+    rows = pick(effects, measure="uncertainty_prop").set_index("comparison")
+    assert list(rows.index) == [ALL_SHOCKS, "quake", "virus"]
+    assert list(rows["n_shock"]) == [3, 1, 2]
+    assert set(rows["n_stable"]) == {5}  # never a statement of the other shock
+    stable = [0.004, 0.005, 0.0045, 0.0035, 0.004]
+    assert rows.at["virus", "cohens_d"] == pytest.approx(cohens_d([0.007, 0.006], stable))
+    assert rows.at["virus", "mean_stable"] == pytest.approx(sum(stable) / 5)
+    assert rows.at[ALL_SHOCKS, "shock_doc_ids"] == "mp_c;mp_f;mp_g"
+    assert "one shock statement" in rows.at["quake", "note"]
+
+
+def test_each_comparison_draws_from_its_own_seeded_generator():
+    effects, _ = comparisons(scores(), SHOCKS, BOOTSTRAP)
+    row = pick(effects, measure="uncertainty_prop", comparison="virus").iloc[0]
+    stable = [0.004, 0.005, 0.0045, 0.0035, 0.004]
+    low, high, _ = bootstrap_interval([0.007, 0.006], stable, 2000, 7, 0.95)
+    assert (row["ci_low"], row["ci_high"]) == (low, high)
+    assert row["bootstrap_seed"] == 7 and row["bootstrap_draws"] == 2000
+
+
+def test_leave_one_out_drops_every_statement_and_names_sign_flips():
+    frame = pd.DataFrame(
+        {
+            "doc_id": ["s1", "s2", "s3", "s4", "s5", "big", "small"],
+            "fy_bs": ["1", "2", "3", "4", "5", "6", "7"],
+            "uncertainty_prop": [1.0, 1.2, 0.8, 1.1, 0.9, 3.0, 0.5],
+            "modal_confidence": [0.9] * 7,
+        }
+    )
+    effects, loo = comparisons(frame, {"shock": ["big", "small"]}, BOOTSTRAP)
+    rows = pick(loo, measure="uncertainty_prop", comparison="shock")
+    assert sorted(rows["dropped"]) == ["big", "s1", "s2", "s3", "s4", "s5", "small"]
+    assert set(pick(rows, dropped="big")["dropped_from"]) == {"shock"}
+    # Without "big" the shock mean falls below stable: d changes sign.
+    effect = pick(effects, measure="uncertainty_prop", comparison="shock").iloc[0]
+    assert effect["cohens_d"] > 0 and effect["loo_sign_flipped_by"] == "big"
+    assert effect["loo_d_min"] < 0 < effect["loo_d_max"]
+    constant = pick(effects, measure="modal_confidence", comparison="shock").iloc[0]
+    assert math.isnan(constant["cohens_d"]) and constant["loo_sign_flipped_by"] == ""
+
+
+def test_summary_names_both_measures_the_interval_and_flips():
+    effects, _ = comparisons(scores(), SHOCKS, BOOTSTRAP)
+    text = summary_markdown(effects, ["context line"], "fig.png")
+    assert "## uncertainty_prop" in text and "## modal_confidence" in text
+    assert "- context line" in text and "percentile bootstrap" in text
+    assert "| quake | 1 | 5 |" in text and "flipped by" in text.lower()
+
+
+def test_figure_is_written(tmp_path):
+    years = [f"20{66 + i}/{67 + i}" for i in range(10)]
+    path = tmp_path / "figures" / "h2.png"
+    plot_uncertainty(years, scores(), SHOCKS, path)
+    assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+# The script, end to end, on a temporary project.
+
+
+def load_script():
+    path = Path(__file__).parent.parent / "scripts" / "11_h2.py"
+    spec = importlib.util.spec_from_file_location("h2_script", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def make_project(root: Path, confirmed: bool, frame: pd.DataFrame | None = None) -> Path:
+    (root / "config").mkdir()
+    values = {
+        "registry": {"path": "registry.csv"},
+        "lm": {"path": "processed/lm_scores.csv"},
+        "periods": {"shock": SHOCKS, "confirmed": confirmed},
+        "h2": {
+            **BOOTSTRAP,
+            "effects": "reports/h2_effects.csv",
+            "leave_one_out": "reports/h2_leave_one_out.csv",
+            "summary": "reports/h2_summary.md",
+            "figure": "reports/figures/h2.png",
+        },
+    }
+    config = root / "config" / "config.yaml"
+    config.write_text(yaml.safe_dump(values), encoding="utf-8")
+    write_registry(registry_rows(), root / "registry.csv")
+    (root / "processed").mkdir()
+    (scores() if frame is None else frame).to_csv(root / "processed" / "lm_scores.csv", index=False)
+    return config
+
+
+def run(monkeypatch, config: Path) -> int:
+    monkeypatch.setattr(sys, "argv", ["11_h2.py", "--config", str(config)])
+    return load_script().main()
+
+
+def test_script_reads_no_measure_before_the_shock_lists_are_confirmed(
+    tmp_path, monkeypatch, capsys
+):
+    # The scores file holds ids only: reading a measure would raise, not refuse.
+    config = make_project(tmp_path, confirmed=False, frame=scores()[["doc_id"]])
+    assert run(monkeypatch, config) == 1
+    assert "periods.confirmed is not true" in capsys.readouterr().err
+    assert not (tmp_path / "reports").exists()
+
+
+def test_script_writes_every_output(tmp_path, monkeypatch, capsys):
+    config = make_project(tmp_path, confirmed=True)
+    assert run(monkeypatch, config) == 0
+    reports = tmp_path / "reports"
+    effects = pd.read_csv(reports / "h2_effects.csv")
+    assert len(effects) == len(MEASURES) * 3
+    assert (reports / "h2_leave_one_out.csv").is_file()
+    summary = (reports / "h2_summary.md").read_text(encoding="utf-8")
+    assert "seed 7" in summary and "quake mp_c" in summary
+    assert (reports / "figures" / "h2.png").is_file()
+    assert "wrote" in capsys.readouterr().out

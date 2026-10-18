@@ -1,0 +1,305 @@
+"""H2: LM uncertainty in shock against stable statements.
+
+Which statements are shocks comes from config (periods.shock), set by the user and
+never chosen here (AGENTS.md section 5). Every other LM-scored statement is stable.
+For each measure (uncertainty_prop, and modal_confidence the same way), three
+comparisons: all shock statements against stable, and each shock alone against
+stable.
+
+Each comparison gives both groups' means and SDs and Cohen's d, (mean shock - mean
+stable) / pooled SD, with the pooled SD from both groups' squared deviations over
+n_shock + n_stable - 2. The interval is a percentile bootstrap: each draw resamples
+each group with replacement, within the group, from a generator seeded with the
+configured seed, so every comparison is reproducible on its own. A draw whose pooled
+SD is 0 has no d; such draws are counted, not used. Leave-one-out recomputes d without
+each statement in turn and names any whose removal reverses its sign.
+"""
+
+import math
+from collections.abc import Iterable, Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+MEASURES = ("uncertainty_prop", "modal_confidence")
+ALL_SHOCKS = "all_shocks"
+
+# Figure colours: the validated default palette's first two categorical slots.
+SURFACE, INK, MUTED, GRID = "#fcfcfb", "#52514e", "#898781", "#e1e0d9"
+STABLE_COLOUR, SHOCK_COLOUR = "#2a78d6", "#eb6834"
+
+
+def shock_problems(
+    periods: Mapping[str, Any],
+    registry: Iterable[Mapping[str, str | None]],
+    scored: Iterable[str],
+) -> list[str]:
+    """Every reason the configured shock lists cannot be used yet. Empty when usable.
+
+    Each list must be non-empty, each doc_id in one list only, in the registry with a
+    release date, and LM-scored; and the user must have set confirmed to true.
+    """
+    problems = []
+    if periods.get("confirmed") is not True:
+        problems.append(
+            "periods.confirmed is not true: the user confirms each listed statement's "
+            "release date against the registry first"
+        )
+    rows = {row["doc_id"]: row for row in registry}
+    scored, seen = set(scored), {}
+    for name, doc_ids in (periods.get("shock") or {}).items():
+        if not doc_ids:
+            problems.append(f"periods.shock.{name} is empty: the user lists its doc_ids")
+        for doc_id in doc_ids or []:
+            if doc_id in seen:
+                problems.append(f"{doc_id} is in both {seen[doc_id]} and {name}")
+            seen[doc_id] = name
+            if doc_id not in rows:
+                problems.append(f"{doc_id} ({name}) is not in the registry")
+                continue
+            if not (rows[doc_id].get("release_date") or "").strip():
+                problems.append(f"{doc_id} ({name}) has no release_date in the registry")
+            if doc_id not in scored:
+                problems.append(f"{doc_id} ({name}) has no LM scores")
+    if not periods.get("shock"):
+        problems.append("periods.shock lists no shock")
+    return problems
+
+
+def _squares(values: np.ndarray) -> np.ndarray:
+    """Sum of squared deviations from the mean, along the last axis."""
+    return ((values - values.mean(axis=-1, keepdims=True)) ** 2).sum(axis=-1)
+
+
+def cohens_d(shock: Sequence[float], stable: Sequence[float]) -> float:
+    """(mean shock - mean stable) / pooled SD; NaN when undefined."""
+    a, b = np.asarray(shock, dtype=float), np.asarray(stable, dtype=float)
+    if len(a) < 1 or len(b) < 1 or len(a) + len(b) < 3:
+        return math.nan
+    pooled = (_squares(a) + _squares(b)) / (len(a) + len(b) - 2)
+    if pooled == 0:
+        return math.nan
+    return float((a.mean() - b.mean()) / math.sqrt(pooled))
+
+
+def bootstrap_interval(
+    shock: Sequence[float], stable: Sequence[float], draws: int, seed: int, level: float
+) -> tuple[float, float, int]:
+    """Percentile interval of d over draws resampling each group within itself.
+
+    Returns the lower and upper bound and the number of draws without a d (pooled SD
+    0). The bounds are NaN when d itself is undefined.
+    """
+    a, b = np.asarray(shock, dtype=float), np.asarray(stable, dtype=float)
+    if math.isnan(cohens_d(a, b)):
+        return math.nan, math.nan, 0
+    rng = np.random.default_rng(seed)
+    resampled_a = a[rng.integers(0, len(a), size=(draws, len(a)))]
+    resampled_b = b[rng.integers(0, len(b), size=(draws, len(b)))]
+    pooled = (_squares(resampled_a) + _squares(resampled_b)) / (len(a) + len(b) - 2)
+    defined = pooled > 0
+    d = (resampled_a.mean(axis=1) - resampled_b.mean(axis=1))[defined] / np.sqrt(pooled[defined])
+    tail = (1 - level) / 2 * 100
+    low, high = np.percentile(d, [tail, 100 - tail])
+    return float(low), float(high), int((~defined).sum())
+
+
+def _flips(full: float, dropped: float) -> bool:
+    return (
+        math.isfinite(full)
+        and math.isfinite(dropped)
+        and full != 0
+        and dropped != 0
+        and math.copysign(1, full) != math.copysign(1, dropped)
+    )
+
+
+def comparisons(
+    scores: pd.DataFrame, shocks: Mapping[str, Sequence[str]], bootstrap: Mapping[str, Any]
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Every measure and comparison, and every leave-one-out d.
+
+    scores has one row per LM-scored statement with doc_id and each of MEASURES.
+    bootstrap holds bootstrap_seed, bootstrap_draws and interval.
+    """
+    every_shock = {doc_id for doc_ids in shocks.values() for doc_id in doc_ids}
+    stable = scores[~scores["doc_id"].isin(every_shock)]
+    groups = {ALL_SHOCKS: sorted(every_shock), **{k: list(v) for k, v in shocks.items()}}
+    effects, details = [], []
+    for measure in MEASURES:
+        for comparison, doc_ids in groups.items():
+            shock = scores[scores["doc_id"].isin(doc_ids)]
+            a = shock[measure].astype(float).dropna()
+            b = stable[measure].astype(float).dropna()
+            d = cohens_d(a, b)
+            low, high, undefined = bootstrap_interval(
+                a,
+                b,
+                bootstrap["bootstrap_draws"],
+                bootstrap["bootstrap_seed"],
+                bootstrap["interval"],
+            )
+            loo = []
+            for group, frame, series in (("shock", shock, a), ("stable", stable, b)):
+                for index in series.index:
+                    rest = series.drop(index=index)
+                    pair = (rest, b) if group == "shock" else (a, rest)
+                    dropped = cohens_d(*pair)
+                    loo.append(
+                        {
+                            "measure": measure,
+                            "comparison": comparison,
+                            "dropped": frame.at[index, "doc_id"],
+                            "dropped_from": group,
+                            "cohens_d": dropped,
+                            "sign_flip": _flips(d, dropped),
+                        }
+                    )
+            details += loo
+            values = [row["cohens_d"] for row in loo if math.isfinite(row["cohens_d"])]
+            note = []
+            if len(a) < 2:
+                note.append("one shock statement: its group has no spread of its own")
+            if undefined:
+                note.append(f"{undefined} bootstrap draws had pooled SD 0 and no d")
+            effects.append(
+                {
+                    "measure": measure,
+                    "comparison": comparison,
+                    "n_shock": len(a),
+                    "n_stable": len(b),
+                    "mean_shock": float(a.mean()) if len(a) else math.nan,
+                    "mean_stable": float(b.mean()) if len(b) else math.nan,
+                    "sd_shock": float(a.std(ddof=1)) if len(a) > 1 else math.nan,
+                    "sd_stable": float(b.std(ddof=1)) if len(b) > 1 else math.nan,
+                    "cohens_d": d,
+                    "ci_low": low,
+                    "ci_high": high,
+                    "ci_level": bootstrap["interval"],
+                    "bootstrap_draws": bootstrap["bootstrap_draws"],
+                    "bootstrap_seed": bootstrap["bootstrap_seed"],
+                    "undefined_draws": undefined,
+                    "loo_d_min": min(values, default=math.nan),
+                    "loo_d_max": max(values, default=math.nan),
+                    "loo_sign_flipped_by": ";".join(r["dropped"] for r in loo if r["sign_flip"]),
+                    "shock_doc_ids": ";".join(shock["doc_id"]),
+                    "note": "; ".join(note),
+                }
+            )
+    return pd.DataFrame(effects), pd.DataFrame(details)
+
+
+def _cell(value: float, digits: int = 3) -> str:
+    return f"{value:.{digits}f}" if math.isfinite(value) else "n/a"
+
+
+def summary_markdown(effects: pd.DataFrame, context: Sequence[str], figure: str) -> str:
+    """A short Markdown summary of comparisons() output."""
+    lines = ["# H2: uncertainty in shock and stable statements", ""]
+    lines += [f"- {line}" for line in context]
+    lines += [
+        "- Cohen's d is (mean shock - mean stable) / pooled SD. The interval is a "
+        "percentile bootstrap, resampling each group within itself.",
+        "- *Flipped by* names each statement whose removal reverses the sign of d.",
+        f"- Figure: `{figure}`.",
+    ]
+    for measure in MEASURES:
+        lines += [
+            "",
+            f"## {measure}",
+            "",
+            "| comparison | n shock | n stable | mean shock | mean stable | d "
+            "| interval | leave-one-out d | flipped by | note |",
+            "|---|---|---|---|---|---|---|---|---|---|",
+        ]
+        for row in effects[effects["measure"] == measure].itertuples():
+            digits = 5 if measure == "uncertainty_prop" else 3
+            lines.append(
+                f"| {row.comparison} | {row.n_shock} | {row.n_stable} "
+                f"| {_cell(row.mean_shock, digits)} | {_cell(row.mean_stable, digits)} "
+                f"| {_cell(row.cohens_d, 2)} | {_cell(row.ci_low, 2)} to {_cell(row.ci_high, 2)} "
+                f"| {_cell(row.loo_d_min, 2)} to {_cell(row.loo_d_max, 2)} "
+                f"| {row.loo_sign_flipped_by or 'none'} | {row.note} |"
+            )
+    return "\n".join(lines) + "\n"
+
+
+def plot_uncertainty(
+    years: Sequence[str],
+    scores: pd.DataFrame,
+    shocks: Mapping[str, Sequence[str]],
+    path: Path,
+) -> None:
+    """Uncertainty words as a percent of prose words over fiscal years, shocks marked.
+
+    years is every fiscal year in the corpus, so a statement without scores is a gap.
+    Shock statements are drawn larger in the second palette colour and labelled with
+    their shock's name; the legend gives stable and shock.
+    """
+    shock_of = {doc_id: name for name, doc_ids in shocks.items() for doc_id in doc_ids}
+    by_year = scores.set_index("fy_bs")
+    x = list(range(len(years)))
+    y = [100 * by_year["uncertainty_prop"].get(fy, math.nan) for fy in years]
+    plt.rcParams.update({"font.family": "sans-serif", "font.size": 9})
+    figure, axis = plt.subplots(figsize=(8, 3.8), facecolor=SURFACE)
+    axis.set_facecolor(SURFACE)
+    axis.grid(axis="y", color=GRID, linewidth=0.75)
+    axis.set_axisbelow(True)
+    for side in ("top", "right"):
+        axis.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        axis.spines[side].set_color(MUTED)
+    axis.tick_params(colors=MUTED, labelcolor=INK)
+    axis.plot(
+        x,
+        y,
+        color=STABLE_COLOUR,
+        linewidth=2,
+        marker="o",
+        markersize=6,
+        markeredgecolor=SURFACE,
+        markeredgewidth=1.5,
+        label="stable statement",
+    )
+    marked = False
+    for i, fy in enumerate(years):
+        doc_id = by_year["doc_id"].get(fy) if fy in by_year.index else None
+        if doc_id in shock_of and math.isfinite(y[i]):
+            axis.plot(
+                i,
+                y[i],
+                linestyle="none",
+                marker="o",
+                markersize=10,
+                color=SHOCK_COLOUR,
+                markeredgecolor=SURFACE,
+                markeredgewidth=2,
+                label=None if marked else "shock statement",
+            )
+            axis.annotate(
+                shock_of[doc_id],
+                (i, y[i]),
+                xytext=(0, 9),
+                textcoords="offset points",
+                ha="center",
+                color=INK,
+            )
+            marked = True
+    axis.set_title(
+        "LM uncertainty words, percent of prose words, by statement", loc="left", color=INK
+    )
+    axis.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 1), ncol=2, labelcolor=INK)
+    axis.set_xticks(x, years, rotation=45, ha="right")
+    axis.set_xlabel("Fiscal year (Bikram Sambat)", color=INK)
+    axis.margins(y=0.15)
+    figure.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(path, dpi=200, facecolor=SURFACE)
+    plt.close(figure)

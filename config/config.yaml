@@ -144,6 +144,28 @@ stance:
   oos_report: reports/stance_oos.csv
   oos_summary: reports/stance_oos.md
 
+periods:
+  # Shock statements for H2: lists of doc_ids, chosen by the user and never by Claude
+  # (AGENTS.md section 5). Every other LM-scored statement is stable. The user confirms
+  # each listed statement's release date against the registry and then sets confirmed
+  # to true; scripts/11_h2.py refuses until then.
+  shock:
+    earthquake_2015: []
+    covid_2020_21: []
+  confirmed: false
+
+h2:
+  # H2: LM uncertainty (and modal confidence) in shock against stable statements, as
+  # Cohen's d with a percentile bootstrap interval, resampling within each group.
+  # Fixed before any H2 result.
+  bootstrap_seed: 20261018
+  bootstrap_draws: 10000
+  interval: 0.95
+  effects: reports/h2_effects.csv
+  leave_one_out: reports/h2_leave_one_out.csv
+  summary: reports/h2_summary.md
+  figure: reports/figures/h2_uncertainty.png
+
 h1:
   # H1: stance and the policy rate level (primary); the next rate change and mean
   # stance by rate decision (exploratory, never a test of H1). Reads stance.scores.
