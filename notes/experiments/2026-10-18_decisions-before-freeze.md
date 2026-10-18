@@ -1,0 +1,354 @@
+# Decisions before the freeze
+
+- **Date:** 2026-10-18, after commit `17f7180` (10:35:44 +0545), recorded at about 14:19 +0545.
+- **Question:** Which open decisions does the user settle before any further lexicon derivation, audit or scoring, and which open item does each close?
+- **Config hash:** `c3e0161a7f41` (was `62bc617f2d18`). New keys, which no code reads yet:
+  - `stance.hold_words`, `stance.tie_rule`, `stance.negators`, `stance.negation_window`, `stance.rate_terms`, `stance.versions`;
+  - `scoring_scope`, `scoring_scope_sensitivity`;
+  - `lm.positive_years_only`, `lm.exclude_may_month`, `h2.modal_confidence`;
+  - `sensitivity.variants`.
+
+  Comments only on `sensitivity.allow_held_out_variants` (still false) and on `mt`.
+
+## Command
+
+None. No code was changed. The config was loaded once to check that the new keys parse (the negator "no" stays a string) and to compute its hash, and the test suite was run against it: 356 passed. No test reads a new key.
+
+## What existed when these decisions were made
+
+Recorded so that a reader can tell what could have influenced them.
+
+- **Computed and seen:**
+  - R1 counts on whole-document lexicon_dev prose (`reports/r1_counts.csv`: 62 passed, 18 withheld);
+  - LM scores on whole-document prose (uncertainty 0.31% to 0.66% of words) and the LM validity diagnostics;
+  - FinBERT scores;
+  - headings and back-matter shares (`reports/headings.csv`);
+  - the Nepali Devanagari audit.
+- **Not computed:** no stance score (no term has a role), no R6 audit, no H1, H2, agreement or sensitivity result, no held-out scoring.
+- **Not entered:** every registry policy fact, the rates included.
+
+## How entries refer to open items
+
+- "Open item N" is the list in `2026-10-17_open-before-step-3.3.md`.
+- "Summary item N" is section 6 of `notes/2026-10-18_project-summary.md`.
+- Where the user's instruction gave no reason, the entry says so and names only the problem the decision addresses, taken from the logs.
+
+## Result: the decisions
+
+### 1. Condition nouns are excluded
+
+- **Decision:** condition nouns (inflation, growth, price and similar) are not lexicon terms. R3 and R4 stay about instruments and direction words.
+- **Reason (the user's):** stance means NRB's policy orientation. In NRB's long review sections these words describe past conditions.
+- **Closes:** open item 2 (summary item 3).
+- **Affected:** the candidates that open item 2 lists. Whether any other candidate counts as "similar" is settled at the roles step and logged there.
+
+### 2. Hold words
+
+- **Decision:** the hold words are unchanged, maintained, kept, retained, remain, remains and remained. An instrument whose nearest word in the R4 window is a hold word scores nothing.
+- **Reason:** not stated. Problem addressed (open item 10): "The CRR was kept unchanged though other rates were raised" scores the CRR hawkish, because "raised" is within 12 tokens.
+- **Closes:** open item 10 (summary item 4).
+- **Config:** `stance.hold_words`.
+
+### 3. Tie rule
+
+- **Decision:** when an up word and a down word are equally near an instrument, the word before the instrument wins. The audit counts ties.
+- **Reason:** not stated. Problem addressed (open item 11): under S5, "The NRB raised the CRR and cut the SLR" scores only the SLR, because the CRR is 2 tokens from both direction words and cancels.
+- **Closes:** open item 11 (summary item 5).
+- **Config:** `stance.tie_rule: preceding`.
+
+### 4. Negation
+
+- **Decision:** the negators are those of Loughran and McDonald (2011): no, not, none, neither, never and nobody. One within three tokens before a direction word or one-way term voids the hit. This replaces the Shah et al. (2023) panel C list (weren't, were not, wasn't, was not, did not, didn't, do not, don't, will not, won't).
+- **Reason:** not stated beyond the source. Problem addressed (open item 5): panel C has no "not" on its own, so "has not been raised" is not voided.
+- **Closes:** open item 5 (summary item 9, first point).
+- **Config:** `stance.negators`, `stance.negation_window: 3` (the same window as S7's `negation_tokens`).
+
+### 5. Direction words without a source
+
+- **Decision:** each direction word without a source (such as extend and withdraw) gets a source and page from the three NRB framework documents, or is dropped. The three are *NRB in Fifty Years* Part III (2005), Thapa (2015), and Dhakal and Timsina (2020), WP 49.
+- **Reason:** not stated. Problem addressed (open item 6): these words serve the refinancing facility with no cited source, which R2 requires.
+- **Closes:** open item 6 (summary item 9, second point).
+- **Still to do:** list every direction word without a source at the roles step, and log a source and page, or the drop, for each.
+
+### 6. Rate-setting terms are flagged rate_term
+
+- **Decision:** rate-setting terms are flagged `rate_term`. Every stance result is reported twice, with all terms and excluding rate terms. Both versions are declared now, before any stance result exists.
+- **Which terms (the user's answer when asked):** policy rate and bank rate. No candidate has a repo rate form. One added later with a source gets the flag.
+- **Reason (the user's answer when asked):** hits on rate-setting terms move with the policy rate that H1 tests stance against, so a result driven by them would be partly circular.
+- **Closes:** no earlier item; it is a new decision. Open item 1 (summary item 8), the policy rate's weak source, stays open.
+- **Config:** `stance.rate_terms`, `stance.versions: [all_terms, excluding_rate_terms]`.
+- **Logged as open (the user's answer when asked):** the forms of the one-way terms "repo" and "reverse repo" also match inside "repo rate" and "reverse repo rate", so a sentence about either rate would score as a liquidity operation.
+
+### 7. Scoring scope is the body
+
+- **Decision:** the primary scope is the body: prose segments in numbered paragraphs, with no headings, contents or back matter.
+  - Whole-document scoring is the step 4.2 sensitivity check. It replaces the plan to score stance and outlook sections.
+  - The scope applies to stance, LM and FinBERT.
+  - R1 is rerun on body-only development prose.
+- **Reason:** not stated. Problem addressed (open item 3; `2026-10-18_section-detection.md`): up to 58% of a statement's prose segments lie outside the body (mp_2078_79, 408 of 699). They are mostly appendix table rows, the share varies widely between statements, and they sit in the denominator of every intensity and LM proportion.
+- **Closes:** summary item 13 (sections for step 4.2). For the primary results it supersedes the acceptance of open item 3 (summary item 23) as a stated limitation before R1.
+- **Config:** `scoring_scope: body`, `scoring_scope_sensitivity: whole_document`.
+
+### 8. LM fixes
+
+- **Decision:**
+  - count a word only when its dictionary year is positive;
+  - do not count "may" when it is the month;
+  - modal confidence is descriptive and is not tested in H2.
+- **Reason:** not stated. Problems addressed (open item 8, from `2026-10-17_lm-scores.md`):
+  - 110 of the 145 MAY hits are the month, about half of all weak-modal hits and 14% of uncertainty hits;
+  - words LM marks as dropped (`-2020`) count under the non-zero rule, and EFFECTIVE alone is 12.1% of Positive hits;
+  - WILL is 98.9% of strong-modal hits, so modal confidence mostly counts announcements.
+- **Closes:** open item 8 (summary item 10). It replaces the non-zero rule the user set on 2026-10-17.
+- **Config:** `lm.positive_years_only`, `lm.exclude_may_month`, `h2.modal_confidence: descriptive`.
+
+### 9. FinBERT against LM agreement after the LM fixes
+
+- **Decision:** the FinBERT-against-LM comparison runs only after the decision 8 fixes are in and LM is rescored.
+- **Reason:** not stated. Problem addressed (`2026-10-18_agreement.md`): run now, it would give a result from LM scores that decision 8 changes.
+- **Closes:** summary item 11.
+
+### 10. Translation check dropped
+
+- **Decision:** the translation check is dropped from the thesis. The Preeti font is a stated limitation, and `13_mt_check.py` leaves `make all`.
+- **Reason:** not stated beyond the font. Problem addressed (`2026-10-18_mt-check.md`): all 15 Nepali PDFs use the legacy Preeti font and extract with a Devanagari share of 0.0000, so the check cannot run without a font conversion.
+- **Closes:** summary items 15 and 16 (`sentencepiece` no longer matters).
+- **Not changed in this step:** the Makefile, `13_mt_check.py` and the `mt` config, apart from a comment.
+
+### 11. Sensitivity
+
+- **Decision:** held-out variants are allowed only after `09_stance_oos.py` has run and been logged. The withheld add-back variant is dropped.
+- **Reason:** not stated. Context (`2026-10-18_sensitivity.md`): rescoring held-out documents with variant lexicons is an exception to AGENTS.md section 6, and the add-back variant needed a role and polarity for each of the 18 withheld terms.
+- **Closes:**
+  - summary item 14;
+  - the two items the sensitivity script added to the open-items log (roles for withheld terms, held-out variants);
+  - the withheld-term part of summary item 6.
+- **Config:** `sensitivity.variants: [window, drop_one]`. `allow_held_out_variants` stays false. The user sets it to true once 09's run is logged.
+
+### 12. Design choices 17 to 22 confirmed
+
+- **Decision:** confirmed as written in the summary:
+  - **17, step 4.1:** each measure is fitted on the policy rate, not the reverse; leave-one-out runs over all documents; Spearman is computed on each fit's own documents.
+  - **18, H1:** "next rate change" is the following year's `rate_change_bp`; hike, cut and hold group each statement by its own decision; both Spearman and Pearson are reported; all documents are used, with no held-out-only version.
+  - **19, agreement:** rank gaps are aligned to the sign of the observed Spearman's rho.
+  - **20, sensitivity:** the window variant also moves the anchor distance; "largest change" is measured on the two intensities only.
+  - **21, FinBERT:** the length-weighted mean is weighted by words, not word pieces.
+  - **22, `make all`:** numeric script order.
+- **Reason:** not stated.
+- **Closes:** summary items 17 to 22.
+
+### 13. Missing PDFs
+
+- **Decision:** mp_2066_67 and mp_2068_69 are unavailable. The pre-2019 held-out set is mp_2074_75 alone, with no redraw.
+- **Reason (the user's):** every other pre-2019 statement already fed R1. In the split's terms, every other statement before FY 2076/77 that has a PDF is in lexicon_dev (mp_2066_67 is in lexicon_dev but has no PDF).
+- **Closes:** open item 4 (already accepted before R1), and summary item 2 in part.
+- **Still open:** the validator requires a PDF for both statements, so `make all` still stops at step 1.1 even with every fact entered. How the validator treats an unavailable statement needs a decision and a code change.
+
+### 14. The three drops with no recorded reason
+
+- **Decision:** none yet. The instruction held a placeholder. Asked, the user chose to leave the reasons missing for now.
+- **Closes:** nothing. Open item 7 (summary item 9, third point) stays open for credit ceilings (`7b5742a`), and for open market operations and the interest rate corridor (`8788a2a`).
+
+### 15. Order of registry entry
+
+- **Decision:** the registry's rate columns (`policy_rate`, `rate_type`, `rate_change_bp`, `rate_direction`, `rate_source`) are entered after the freeze.
+- **Reason:** not stated. Effect: no rate value exists in the repository while terms are chosen and audited. Release dates, governors and the other columns are not rate columns.
+- **Closes:** the order of entry in summary item 1. The facts themselves are still to be entered.
+
+### 16. Shock statements
+
+- **Decision:** none yet. The instruction held a placeholder. Asked, the user chose to leave the lists empty for now.
+- **Config:** `periods.shock` stays empty and `periods.confirmed` stays false. Every `release_date` in the registry is blank, so nothing can be confirmed by release date yet.
+- **Closes:** nothing. Summary item 12 stays open.
+
+## Decision
+
+- **Recorded:** 16 items. Fourteen are decided; items 14 and 16 were left open by the user.
+- **Config:** the keys above, with their values. No code reads them.
+- **Not changed:** code, the lexicon file, `candidates.yaml`, the Makefile, the registry.
+- **Not committed:** this log. `notes/` is git-ignored and the user said not to commit it. Only the config is committed.
+
+## Left for the implementation steps
+
+Points the decisions leave open. Each is to be settled with the user in the spec amendment or before the code that uses it.
+
+- **Hold words:** whether a hold word is consumed like a direction word. Open item 10 also said a hold role needs a source; none is given.
+- **Negation scope:** S7 now also voids a hit whose negator comes before a two_way term. Decision 4 names only direction words and one-way terms.
+- **Contractions:** the Loughran and McDonald list has none, while panel C had didn't, won't and others. Whether "n't" counts as "not" depends on tokenization.
+- **The body:** exactly which segments it holds, including heading segments and the "COVID-19" mis-numbering in three places.
+- **"May":** how the month is told apart from the modal.
+- **Two homes for one setting:** `stance.negation_window` and the lexicon file's S7 `negation_tokens` both exist. Only one may be read once the keys are wired.
+- **The validator:** how it treats the two unavailable statements (decision 13).
+
+## Caveats
+
+- **R1 was seen before the scope changed.** R1 has run and its counts were seen on whole-document prose. The rerun on body-only prose (decision 7) is the user's decision, made before any stance score. R1's threshold of 2 is unchanged. Changes in which terms pass are to be logged term by term.
+- **The body boundary was developed on all 15 statements.** It comes from section detection, whose rules were developed by reading the layout of every statement, lexicon_test included (layout only; `2026-10-18_section-detection.md`).
+- **Decision 5 is narrower than R2.** R2 also admits Apel and Blix Grimaldi (2012) and Shah et al. (2023) as sources for directional words. Decision 5 names only the three NRB framework documents.
+- **Loughran and McDonald (2011)** is not yet in the repository's source lists; its full reference and page are to be added when the negators are wired.
+- **One pre-2076/77 held-out statement.** Held-out evidence from before FY 2076/77 rests on mp_2074_75 alone.
+- **No timestamp in git for this text.** The config commit timestamps the keys, not this log, which stays local.
+
+## Amendment, 2026-10-18 (14:20 +0545)
+
+The entries above are left as written. On the user's instruction, three points are now closed.
+
+- **Config hash:** `b57a0aaeb439` (was `c3e0161a7f41`). `periods.shock` is set; `periods.confirmed` is still false.
+- **Commits:** the keys from the entries above are in `2541082`. The shock lists are committed separately, after it.
+- **Command:** `.venv/bin/python scripts/11_h2.py`, run only to check that it still refuses. It exits 1 with four problems: `periods.confirmed` is not true, and mp_2072_73, mp_2077_78 and mp_2078_79 have no release_date in the registry. It wrote nothing. The test suite passes against the amended config (356 passed).
+
+### A1. Open item 7, the three drops: closed
+
+Decision 14 left these reasons missing. The user has now given them.
+
+- **Timing:** the reasons were written on 2026-10-18 from the rules. The drops were made on 2026-10-17 before R1: `7b5742a` at 15:57:44 and `8788a2a` at 15:58:57 (+0545), while R1 was applied at 16:25:55 in `6c56df8`. No count or result could have driven them.
+- **Credit ceilings (`7b5742a`):** fails R2 for the study period. *NRB in Fifty Years* lists ceilings among the direct controls replaced by indirect instruments in the 1990s, and neither Thapa (2015) nor WP 49 lists them as an instrument in use.
+- **Open market operations (`8788a2a`):** fails R3 and R5. It covers both injection and absorption, and has no direction of its own and no setting that can be raised. Its operations (repo, reverse repo, outright purchase, outright sale) are listed separately.
+- **Interest rate corridor (`8788a2a`):** fails R3. It is the framework, not an instrument, and widening or narrowing it does not map one way to tightening. Its rates are listed separately.
+- **Closes:** open item 7 (summary item 9, third point), and decision 14 above. Open item 7's remark that amended R3 would admit credit ceilings is answered by the R2 reason.
+- **Caveats:**
+  - The *NRB in Fifty Years* point carries no chapter or page here. `candidates.yaml` cites Khatiwada, Monetary Policy, p. 280, for ceilings as an instrument ("credit limits / ceilings"); where the book describes their replacement is not recorded. The page is needed for the methods chapter.
+  - R2's text asks for "a monetary policy action, instrument or condition, with a cited source". The credit-ceilings reason reads that as an instrument in use during the study period, which R2 does not state in those words.
+
+### A2. Shock statements (decision 16): set
+
+- **Lists (the user's):** `earthquake_2015: [mp_2072_73]`, `covid_2020_21: [mp_2077_78, mp_2078_79]`, now in `periods.shock`.
+- **Timing:** the lists are fixed now, before the LM rescoring in step 8.5. Per-document LM scores under the old rule, on whole-document prose, were computed and logged on 2026-10-17. No H2 statistic has been computed.
+- **Confirmation:** `periods.confirmed` stays false. The user switches it to true only after entering and checking the release dates in the registry, so `11_h2.py` still refuses.
+- **Closes:** summary item 12 and decision 16, apart from the release-date confirmation.
+
+### A3. The repo substring problem: decided
+
+- **Problem:** the forms of the repo and reverse repo terms match inside "repo rate" and "reverse repo rate", so "the repo rate was raised" would score as a liquidity injection, which is dovish. The R6 audit cannot catch this, because those sentences are monetary, only given the wrong role.
+- **Decision:** in step 8.6, add "repo rate" and "reverse repo rate" as blocked collocations for the repo and reverse repo terms. A repo rate form added later with a source gets `rate_term: true`.
+- **Scope:** an instruction for step 8.6 only. The lexicon and `candidates.yaml` are not edited now.
+- **Closes:** the repo point logged as open under decision 6.
+- **For step 8.6 (not decided here):** whether the blocked forms also need their plurals ("repo rates", "reverse repo rates"). Forms are matched as listed. The engine already applies blocked forms before overlaps are resolved (S4).
+
+### Open items that remain after this amendment
+
+**User decisions and facts:**
+
+1. **Registry facts** (summary item 1): release dates, governors and the other facts for all 17 statements. The rate columns come after the freeze (decision 15).
+2. **Shock confirmation** (A2): enter and check the release dates, then set `periods.confirmed: true`.
+3. **Unavailable statements in the validator** (summary item 2, decision 13): how it treats mp_2066_67 and mp_2068_69, so that `make all` can pass step 1.1.
+4. **Policy rate's weak source** (open item 1, summary item 8): find a source, or state the weakness in the methods chapter.
+5. **The *NRB in Fifty Years* page** for the credit-ceilings reason (A1).
+6. **Held-out variants** (decision 11): set `allow_held_out_variants: true` once 09's run is logged.
+7. **The spec amendment's open points**, listed under "Left for the implementation steps".
+
+**Work, before the freeze:**
+
+8. Amend the scoring spec for decisions 2 to 4, and wire the new config keys.
+9. Body scope for stance, LM and FinBERT (decision 7), and the R1 rerun on body-only development prose.
+10. LM fixes and rescoring, step 8.5 (decision 8).
+11. Roles and polarity for the R1 survivors (summary item 6), with the rate_term flags (decision 6).
+12. Sources and pages, or drops, for unsourced direction words (decision 5).
+13. Blocked collocations for repo and reverse repo, step 8.6 (A3).
+14. Audit and R6, then freeze and tag the lexicon (summary item 7).
+
+**Work, after the freeze:** enter the rates, then run 09 once, then H1, H2, the agreement (the FinBERT-against-LM half only after step 8.5, decision 9), sensitivity, and the step 4.2 whole-document check. Take `13_mt_check.py` out of `make all` (decision 10).
+
+**Limitations to state** (summary items 24 to 30, plus the Preeti font from decision 10). Summary item 23 now applies only to the whole-document sensitivity check.
+
+**Housekeeping** (summary items 31 to 33): no tracked-folder test, a fresh environment untested, and the cutover to main.
+
+## Second amendment, 2026-10-18 (14:30 +0545)
+
+The user's instruction calls this amendment A3. The first amendment already has a point headed A3 (the repo substring problem), so this one is called the second amendment, with points B1 to B4. The original entries and the first amendment are left as written.
+
+- **Config hash:** `f7c8dafb56f9` (was `b57a0aaeb439`). "cannot" is added to `stance.negators`, and the comments on `stance.hold_words` and `stance.negators` are updated. The LM and H2 keys from `2541082` are kept.
+- **Lexicon files:** `candidates.yaml` gains the source `loughran_mcdonald_2011` (B2). `hawkish_dovish.yaml` is unchanged (B2, negation).
+- **Tracking:** `notes/experiments/` is no longer git-ignored (`.gitignore` now has `notes/*` and `!notes/experiments/`). Every experiment log, this one included, is committed with this amendment. The rest of `notes/` (the project summary, meetings) stays ignored. This supersedes the "Not committed" line under "Decision" and the caveat "No timestamp in git for this text".
+- **Command:**
+  - a contraction count over the extracted English text of all 15 statements (`data/interim/*.en.txt`), with a scratchpad script that prints forms and counts only;
+  - the "cannot" count split by prose and debris segments, from the segment files.
+
+  No context was printed or read. The test suite passes (356).
+
+### B1. Reasons for the entries marked "not stated" (the user's)
+
+- **2, hold words:** in the archived build most CRR mentions carried no stance ("kept unchanged"), and the engine scores "kept unchanged though other rates were raised" as hawkish.
+- **3, tie rule:** NRB states instrument changes mostly in active order ("raised the CRR"), so the preceding word is the likelier one. Cancelling drops a real hit ("raised the CRR and cut the SLR").
+- **5, direction-word sources:** R2 requires a cited source for every term.
+- **7, scope:** headings, front matter and back matter are up to 58% of a statement's prose segments (mp_2078_79), and the share varies by year, which moves every intensity and LM proportion. Outlook headings exist only from 2077/78, so a stance-and-outlook cut cannot apply to all years.
+- **8, LM:**
+  - "May" the month is about half the weak-modal hits and 14% of the uncertainty hits;
+  - a negative year marks a word LM removed;
+  - WILL is 98.9% of strong modals, so modal confidence mostly counts announcements.
+- **9, agreement timing:** before the LM fixes it would compare FinBERT against an LM measure about to change.
+- **10, translation check:** all 15 Nepali PDFs use the legacy Preeti font (Devanagari share 0.0000). Converting adds an unvalidated step to an optional check.
+- **11, sensitivity:** the held-out result must be fixed before any variant rescores held-out statements. The add-back variant would need roles for 18 withheld terms.
+- **12, design choices 17 to 22:** none depends on a result, and none has been computed.
+- **15, order:** no policy rate is in view while terms are judged, matching the scripts' own rule.
+
+The archived-build observation in reason 2 is the user's. It concerns the old pipeline (tag `archive/mt-primary`) and is not recorded in this branch's logs.
+
+### B2. Corrections
+
+- **Decision 5:** a direction word may take its source and page from any R2 source: the three NRB framework documents, Apel and Blix Grimaldi (2012), or Shah et al. (2023). This replaces "from the three NRB framework documents" and closes the caveat "Decision 5 is narrower than R2".
+- **Credit ceilings (A1):** restated as a scope judgement made before R1, not an R2 failure.
+  - Thapa (2015) and WP 49, which describe the framework in the study period, do not list credit ceilings among NRB's instruments.
+  - *NRB in Fifty Years* places them among the earlier direct controls. The page is open for the user to add.
+
+  This replaces A1's "fails R2 for the study period" and closes A1's second caveat, on R2's wording.
+- **Negation:** a negator within the window before an instrument, its direction word, or a one-way term voids the hit. S7's instrument clause is kept and decision 4's clauses are added. S7's current text already covers these three positions (the hit's term, or for a two_way hit its direction word), so only its negator list and the window's home change. The window stays 3 tokens, within one segment.
+  - **The window's home:** config only (`stance.negation_window`). S7's `negation_tokens` stays in `hawkish_dovish.yaml` until the wiring step, and is removed there together with the engine change and its test (the user's choice when asked). Removed now with no code change, it would fail `tests/test_stance.py:219` (the committed lexicon loads with negation 3), and 07b, 09, 10, 12, 13, 14 and 15 would raise a KeyError on loading the lexicon (`src/nrbnlp/stance.py:118` reads it).
+  - **Contractions,** counted without reading context:
+    - n't forms (letters followed by n't, with a straight or curly apostrophe): 0.
+    - "cannot": 10 in 5 statements, all in prose segments. mp_2067_68 has 4, mp_2069_70 1, mp_2071_72 2, mp_2072_73 2 and mp_2080_81 1.
+  - **"cannot" (the user's decision, from the counts only, without reading context):** added to `stance.negators`. It is the written one-word form of "can not", and "not" is on the Loughran and McDonald list, so this extends their list by form, not by meaning.
+- **Hold words:** a hold word is never consumed, so one hold word can block every instrument in its window. It needs no R2 source, because it can only prevent a hit, never add one.
+- **Reference added:** Loughran, T. and McDonald, B. (2011). When is a liability not a liability? Textual analysis, dictionaries, and 10-Ks. *Journal of Finance*, 66(1), 35-65. It is in `candidates.yaml` under `sources` as `loughran_mcdonald_2011`, with no page recorded. This closes the caveat that it was not in the repository's source lists.
+- **Config:** the LM and H2 keys added in `2541082` are kept.
+
+Caveat: the contraction count covers the whole corpus, as instructed, so it includes lexicon_test statements (mp_2080_81). It counts a word form, not a stance hit, and no context was read.
+
+### B3. Settled by the step 8.4 and 8.5 specifications
+
+On the user's instruction, the body definition (step 8.4) and the "may" rule (step 8.5) are settled by those specifications and leave the open-items list. Neither specification is in `notes/experiments/` as of this amendment.
+
+### B4. Status of "Left for the implementation steps"
+
+| point | status |
+|---|---|
+| Hold words: consumed, and a source | closed (B2) |
+| Negation scope | closed (B2) |
+| Contractions | closed (B2): no n't forms; "cannot" added |
+| The body | settled by the step 8.4 specification (B3) |
+| "May" | settled by the step 8.5 specification (B3) |
+| Two homes for the window | decided (B2); the lexicon key goes in the wiring step |
+| The validator | open |
+
+### Open items that remain after the second amendment
+
+**User decisions and facts:**
+
+1. **Registry facts** (summary item 1): the rate columns come after the freeze (decision 15).
+2. **Shock confirmation** (A2): enter and check the release dates, then set `periods.confirmed: true`.
+3. **Unavailable statements in the validator** (decision 13): how it treats mp_2066_67 and mp_2068_69.
+4. **Policy rate's weak source** (open item 1, summary item 8): a source, or the weakness stated in the methods chapter.
+5. **Pages to add:** *NRB in Fifty Years* for credit ceilings (B2), and Loughran and McDonald (2011) for the negation list.
+6. **Held-out variants** (decision 11): set `allow_held_out_variants: true` once 09's run is logged.
+
+**Work, before the freeze:**
+
+7. Amend the scoring spec for decisions 2 to 4 (hold words, tie rule, negator list and source) and wire the new config keys into the engine. Remove S7's `negation_tokens` from the lexicon file in the same change, with its test.
+8. Body scope for stance, LM and FinBERT (step 8.4), and the R1 rerun on body-only development prose.
+9. LM fixes and rescoring (step 8.5).
+10. Roles and polarity for the R1 survivors, with the rate_term flags (decision 6). Decision 4 replaces the Shah panel C negators, which are still candidates in `candidates.yaml`; the roles step records what becomes of them.
+11. A source and page from any R2 source, or a drop, for each unsourced direction word (decision 5, B2).
+12. Blocked collocations for repo and reverse repo (step 8.6, A3).
+13. Audit and R6, then freeze and tag the lexicon.
+
+**Work, after the freeze:**
+
+- Enter the rates, then run 09 once.
+- H1, and H2 once the shock lists are confirmed.
+- The agreement, with FinBERT against LM only after step 8.5.
+- Sensitivity, after 09 is logged, and the step 4.2 whole-document check.
+- Take `13_mt_check.py` out of `make all` (decision 10).
+
+**Limitations to state:** summary items 24 to 30, and the Preeti font (decision 10). Summary item 23 applies only to the whole-document check.
+
+**Housekeeping:** summary items 31 to 33.

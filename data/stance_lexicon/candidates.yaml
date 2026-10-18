@@ -98,6 +98,16 @@ sources:
       guide, classifies key words: "accommodative" and "maximum employment"
       dovish, "sustained growth" hawkish, "price stability" under both. Its
       neutral words (mixed, moderate, reaffirmed) are not candidates.
+  loughran_mcdonald_2011:
+    cite: >-
+      Loughran, T. and McDonald, B. (2011). When is a liability not a liability?
+      Textual analysis, dictionaries, and 10-Ks. Journal of Finance, 66(1), 35-65.
+    supplies: >-
+      The negators no, not, none, neither, never and nobody, within three words before
+      a word. stance.negators and stance.negation_window in config/config.yaml take
+      them over from Shah et al.'s panel C (decision 4 in
+      notes/experiments/2026-10-18_decisions-before-freeze.md); "cannot" is the user's
+      addition there, as the one-word form of "can not". The page is not recorded.
 
 terms:
   - term: "accommodative"

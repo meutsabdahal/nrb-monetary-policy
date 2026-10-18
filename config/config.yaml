@@ -162,17 +162,21 @@ stance:
   # reads these keys yet: until the scoring spec (S5, S7) and the engine are amended,
   # the lexicon file's spec and its negation_tokens still apply.
   # Decision 2: an instrument whose nearest word within the R4 window is one of these
-  # scores nothing.
+  # scores nothing. A hold word is never consumed, so one can block every instrument
+  # in its window. It needs no R2 source, because it can only prevent a hit.
   hold_words: [
     "unchanged", "maintained", "kept", "retained", "remain", "remains", "remained",
   ]
   # Decision 3: when an up word and a down word are equally near an instrument, the
   # one before the instrument wins. The audit counts ties.
   tie_rule: preceding
-  # Decision 4: Loughran and McDonald (2011). One of these within negation_window
-  # tokens before a direction word or one-way term voids the hit. Replaces the Shah et
-  # al. (2023) panel C list.
-  negators: ["no", "not", "none", "neither", "never", "nobody"]
+  # Decision 4, as corrected in the log's second amendment: Loughran and McDonald
+  # (2011), plus "cannot", the one-word form of "can not" (the user's addition). One of
+  # these within negation_window tokens before an instrument, its direction word or a
+  # one-way term, in the same segment, voids the hit. Replaces the Shah et al. (2023)
+  # panel C list. The window's only home is here: S7's negation_tokens leaves the
+  # lexicon file in the wiring step, together with the engine change.
+  negators: ["no", "not", "none", "neither", "never", "nobody", "cannot"]
   negation_window: 3
   # Decision 6: terms flagged rate_term in the lexicon. A repo rate form gets the flag
   # if one is added with a source. Every stance result is reported in both versions.
