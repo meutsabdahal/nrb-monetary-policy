@@ -12,13 +12,21 @@ stays in the output, flagged, and is never scored.
 Input follows the extraction output: a form feed ends each page, and a blank line is
 a hard break (extraction sets every table cell off with blank lines), so lines are
 joined only within a run of non-blank lines. Runs continue across page breaks.
+
+Sections, when heading rules are given, come from the statements' own headings: a
+short line standing alone right before a numbered paragraph that continues the
+paragraph numbering, after any table of contents page. Each segment is labelled with
+the last heading before it, up to the end of the page that holds the last numbered
+paragraph; front matter before the first heading and back matter after that page
+(appendices, statistical tables) have no section. Labels never change a segment's
+text, boundaries or prose flag.
 """
 
 import re
 import string
 from bisect import bisect_right
 from collections import Counter
-from collections.abc import Collection, Iterable, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from nrbnlp.extraction import PAGE_BREAK
@@ -38,6 +46,16 @@ _LIST_MARKER = re.compile(r"[a-z]\.|[ivx]{2,4}\.")
 _WORD = re.compile(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*")
 _EDGE_PUNCTUATION = string.punctuation + "“”‘’…"
 
+# The table of contents heading line, and its dot leaders and page numbers.
+_CONTENTS = re.compile(r"(?:table of )?contents", re.I)
+_LEADER = re.compile(r"(?:\.\s?){3,}|…+")
+_PAGE_NUMBER = re.compile(r"\s+\d+(?:-\d+)?$")
+_CLOSERS = "\"”’')]"
+# A heading line ending in one of these goes on to the next line.
+_SMALL_WORDS = frozenset(
+    "a an and as at by for from in into of on or the to with".split()
+)  # fmt: skip
+
 
 @dataclass(frozen=True)
 class Segment:
@@ -49,12 +67,41 @@ class Segment:
     suspected_splice: bool
     header_footer: bool = False
     rotated: bool = False
+    section_id: int | None = None
+    section: str | None = None
+
+
+@dataclass(frozen=True)
+class HeadingRules:
+    """Fixed parameters of heading detection, from config."""
+
+    max_words: int
+    max_lines: int
+    max_paragraph_gap: int
+
+
+@dataclass(frozen=True)
+class Heading:
+    section_id: int
+    text: str
+    page: int
+    paragraph: int  # the number of the paragraph the heading stands before
+    in_contents: bool | None  # None when the document has no table of contents
+    positions: tuple[tuple[int, int], ...]  # (page, line index) of each of its lines
+
+
+@dataclass(frozen=True)
+class Outline:
+    headings: tuple[Heading, ...]
+    body_end_page: int | None  # the page holding the last numbered paragraph, if any
 
 
 @dataclass
 class _Run:
     para_id: int | None
     lines: list[tuple[int, str]] = field(default_factory=list)
+    # (section_id, heading) in force at each line, or None before the first heading.
+    sections: list[tuple[int, str] | None] = field(default_factory=list)
     header_footer: bool = False
     # Running headers and footers lifted out of this run, each with the index of the
     # line it came before.
@@ -103,16 +150,131 @@ def running_lines(pages: Sequence[Sequence[str]], depth: int, min_pages: int) ->
     return {form for form, count in counts.items() if count >= max(min_pages, 1)}
 
 
-def _paragraph_runs(text: str, depth: int, min_pages: int) -> list[_Run]:
+def _key(text: str) -> str:
+    return " ".join(text.lower().split())
+
+
+def _contents_entries(lines: Iterable[str]) -> set[str]:
+    """Entries of a table of contents page, ignoring case, without leaders or numbers."""
+    entries, pending = set(), ""
+    for line in lines:
+        line = _PAGE_NUMBER.sub("", _LEADER.sub(" ", line)).strip(" .…")
+        if not line or line.lower() == "page number":
+            continue
+        line = f"{pending} {line}".strip()
+        if line.split()[-1].lower() in _SMALL_WORDS:
+            pending = line
+            continue
+        pending = ""
+        entries.add(_key(line))
+    return entries
+
+
+def _heading_like(line: str, max_words: int) -> bool:
+    """A short line that starts with a capital and does not end a sentence or clause."""
+    text = line.rstrip(",").strip()
+    return (
+        0 < len(text.split()) <= max_words
+        and text[0].isupper()
+        and re.search(r"[^\W\d_]{2}", text) is not None
+        and ":" not in text
+        and _LEADER.search(text) is None
+        and text.rstrip(_CLOSERS)[-1:] not in (".", ";", "!", "?")
+    )
+
+
+def outline(
+    text: str, rules: HeadingRules, header_footer_lines: int = 0, min_running_pages: int = 1
+) -> Outline:
+    """The document's section headings, in order, and where its body ends.
+
+    A heading is up to rules.max_lines heading-like lines (rules.max_words words or
+    fewer, starting with a capital, without a colon or dot leaders, not ending in . ;
+    ! or ?) standing right before a numbered paragraph. That paragraph must continue
+    the numbering, at most rules.max_paragraph_gap past the last accepted number, so a
+    number that only looks like one (a wrapped "COVID-" leaving "19." at a line start)
+    or a table restarting at "1." is never taken for the next paragraph. Running
+    headers and footers and blank lines are skipped, and so is everything up to the end
+    of the table of contents page. Consecutive heading lines are one heading when
+    together they are a contents entry, or when the first ends in a small word ("of").
+    The body ends with the page that holds the last paragraph accepted this way.
+    """
+    pages = _page_lines(text)
+    running = running_lines(pages, header_footer_lines, min_running_pages)
+    body = []
+    for page, lines in enumerate(pages, start=1):
+        edges = _edge_indices(lines, header_footer_lines)
+        for index, line in enumerate(lines):
+            if line and not (
+                index in edges and not _PARA_NUMBER.match(line) and _normalize(line) in running
+            ):
+                body.append((page, index, line))
+    entries = None
+    at = next((i for i, (_, _, line) in enumerate(body) if _CONTENTS.fullmatch(line)), None)
+    if at is not None:
+        contents_page = body[at][0]
+        entries = _contents_entries(
+            line for page, _, line in body[at + 1 :] if page == contents_page
+        )
+        body = [item for item in body if item[0] > contents_page]
+
+    headings: list[Heading] = []
+    pending: list[tuple[int, int, str]] = []
+    last, end_page = 0, None
+    for page, index, line in body:
+        number = _PARA_NUMBER.match(line)
+        if number and last < int(number[1]) <= last + rules.max_paragraph_gap:
+            groups: list[list[tuple[int, int, str]]] = []
+            for item in pending[-rules.max_lines :]:
+                if groups:
+                    previous = " ".join(part for _, _, part in groups[-1])
+                    joined = _key(f"{previous} {item[2]}")
+                    if (entries and joined in entries) or previous.split()[
+                        -1
+                    ].lower() in _SMALL_WORDS:
+                        groups[-1].append(item)
+                        continue
+                groups.append([item])
+            for group in groups:
+                heading = " ".join(part for _, _, part in group)
+                headings.append(
+                    Heading(
+                        section_id=len(headings) + 1,
+                        text=heading,
+                        page=group[0][0],
+                        paragraph=int(number[1]),
+                        in_contents=None if entries is None else _key(heading) in entries,
+                        positions=tuple((p, i) for p, i, _ in group),
+                    )
+                )
+            last, end_page, pending = int(number[1]), page, []
+        elif not number and _heading_like(line, rules.max_words):
+            pending.append((page, index, line.rstrip(",").strip()))
+        else:
+            pending = []
+    return Outline(tuple(headings), end_page)
+
+
+def _paragraph_runs(
+    text: str,
+    depth: int,
+    min_pages: int,
+    starts: Mapping[tuple[int, int], tuple[int, str]] | None = None,
+    body_end_page: int | None = None,
+) -> list[_Run]:
     """Group lines into runs to be joined, each with its paragraph id.
 
     A blank line or a numbered paragraph ends a run. The paragraph number is stripped
     from its line and becomes the paragraph id of that run and the runs after it,
     until the next number. A running header or footer becomes a run of its own,
-    recorded inside the run it interrupted, which carries on across it.
+    recorded inside the run it interrupted, which carries on across it. starts maps
+    the (page, line index) of each heading's first line to its section, which is in
+    force from that line on, up to body_end_page.
     """
     pages = _page_lines(text)
     running = running_lines(pages, depth, min_pages)
+    starts = starts or {}
+    section: tuple[int, str] | None = None
     runs: list[_Run] = []
     para_id: int | None = None
     run: _Run | None = None
@@ -126,9 +288,12 @@ def _paragraph_runs(text: str, depth: int, min_pages: int) -> list[_Run]:
     for page, lines in enumerate(pages, start=1):
         edges = _edge_indices(lines, depth)
         for index, line in enumerate(lines):
+            section = starts.get((page, index), section)
+            if body_end_page is not None and page > body_end_page:
+                section = None
             number = _PARA_NUMBER.match(line)
             if index in edges and not number and _normalize(line) in running:
-                header = _Run(para_id, [(page, line)], header_footer=True)
+                header = _Run(para_id, [(page, line)], [section], header_footer=True)
                 if run is None:
                     runs.append(header)
                 else:
@@ -145,6 +310,7 @@ def _paragraph_runs(text: str, depth: int, min_pages: int) -> list[_Run]:
             if run is None:
                 run = _Run(para_id)
             run.lines.append((page, line))
+            run.sections.append(section)
     close()
     return runs
 
@@ -244,8 +410,10 @@ def _run_segments(
     for start, end in sentence_spans(joined, protected):
         emit_lifted(start)
         sentence = " ".join(joined[start:end].split())
-        first = pages[bisect_right(starts, start) - 1]
+        first_line = bisect_right(starts, start) - 1
+        first = pages[first_line]
         last = pages[bisect_right(starts, end - 1) - 1]
+        section = run.sections[first_line]
         rotated = any(page in rotated_pages for page in range(first, last + 1))
         segments.append(
             Segment(
@@ -259,6 +427,8 @@ def _run_segments(
                 suspected_splice=suspected_splice(sentence, status_phrases),
                 header_footer=run.header_footer,
                 rotated=rotated,
+                section_id=section[0] if section else None,
+                section=section[1] if section else None,
             )
         )
     emit_lifted(len(joined))
@@ -274,16 +444,22 @@ def segment_text(
     rotated_pages: Collection[int] = (),
     header_footer_lines: int = 0,
     min_running_pages: int = 1,
+    sections: Outline | None = None,
 ) -> list[Segment]:
     """Repair, split and classify a document's extracted text.
 
     Segments touching any of rotated_pages are debris. Running headers and footers are
     looked for among the first and last header_footer_lines non-blank lines of each
-    page (none when 0) and must recur on min_running_pages pages.
+    page (none when 0) and must recur on min_running_pages pages. With sections, the
+    outline of this text, each segment is labelled with its section; without, none is.
     """
     protected, status_phrases = list(protected), list(status_phrases)
+    starts, end = {}, None
+    if sections is not None:
+        starts = {h.positions[0]: (h.section_id, h.text) for h in sections.headings}
+        end = sections.body_end_page
     segments = []
-    for run in _paragraph_runs(text, header_footer_lines, min_running_pages):
+    for run in _paragraph_runs(text, header_footer_lines, min_running_pages, starts, end):
         segments += _run_segments(
             run, protected, min_prose_words, status_phrases, set(rotated_pages)
         )

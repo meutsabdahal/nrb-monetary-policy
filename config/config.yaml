@@ -60,6 +60,18 @@ segmentation:
   # so a sentence that crosses the page break joins up.
   header_footer_lines: 2
   min_running_pages: 3
+  # Sections from the statements' own headings (nrbnlp.segmentation.outline). They are
+  # labels only: a segment's text, boundaries and prose flag never depend on them.
+  headings:
+    # Longest heading line, in words.
+    max_words: 12
+    # Most heading lines stacked before one paragraph: a part title over a section
+    # title, or a long title wrapped onto a second line.
+    max_lines: 3
+    # The paragraph after a heading must continue the numbering, at most this far past
+    # the last number accepted, so a wrapped "COVID-" leaving "19." at a line start,
+    # or a table restarting at "1.", is not taken for the next paragraph.
+    max_paragraph_gap: 3
   # Table status phrases. One of these, capitalised as a cell would be and following
   # other text in a segment, marks a suspected splice. Counted only, never edited.
   status_phrases:
@@ -71,6 +83,8 @@ segmentation:
   # Output file names inside paths.interim.
   segments_name: "{doc_id}.segments.parquet"
   report_name: "{doc_id}.segmentation.json"
+  # Every heading found, per document, with the segments under it.
+  headings_report: reports/headings.csv
 
 baseline:
   path: data/baselines/segmentation_baseline.csv

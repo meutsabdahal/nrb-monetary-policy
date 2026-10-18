@@ -6,7 +6,9 @@ import pytest
 
 from nrbnlp.config import load_config
 from nrbnlp.segmentation import (
+    HeadingRules,
     alphabetic_words,
+    outline,
     running_lines,
     segment_text,
     split_sentences,
@@ -316,3 +318,126 @@ def test_sentence_running_onto_a_rotated_page_is_debris() -> None:
     text = "The policy rate will\n\fbe raised by the bank this year.\n\f"
     (segment,) = segment_text(text, ABBREVIATIONS, 5, PHRASES, rotated_pages={2})
     assert segment.rotated and not segment.is_prose
+
+
+# Sections from the statements' own headings
+
+RULES = HeadingRules(max_words=12, max_lines=3, max_paragraph_gap=3)
+
+# Page 1 is front matter with the table of contents. Pages 2 and 3 are the body, each
+# under a running header. Page 4 is back matter, whose numbered table rows restart at 1.
+STATEMENT = (
+    "Monetary Policy for 2030/31\n"
+    "Table of Contents\n"
+    "Background ........ 1\n"
+    "Status of Sectoral Credit and Concessional Lending ........ 2\n"
+    "Review of Monetary Policy for Fiscal Year 2029/30 ........ 2\n"
+    "Monetary Policy Stance 3\n"
+    "Appendix 1: Projection of Monetary Survey 5\n\f"
+    "Nepal Rastra Bank\n"
+    "Monetary Policy for 2030/31\n"
+    "Background\n"
+    "1. The bank sets its monetary policy every year.\n"
+    "2. Growth was slow. Inflation stayed high in the\n"
+    "review year.\n"
+    "Status of Sectoral Credit and Concessional\n"
+    "Lending\n"
+    "3. Credit grew fast during the year. Lending to firms hit by COVID-\n"
+    "19. Such lending will be reduced gradually.\n"
+    "Review of Monetary Policy for\n"
+    "Fiscal Year 2029/30\n"
+    "4. The policy of last year was implemented as planned.\n"
+    "Note: Figures Are Provisional\n"
+    "Lastly,\n"
+    "5. The bank thanks all the stakeholders for their support.\n\f"
+    "Nepal Rastra Bank\n"
+    "Monetary Policy Stance\n"
+    "6. The stance of monetary policy will remain cautious this year.\n\f"
+    "Appendix 1\n"
+    "Projection of Monetary Survey\n"
+    "1. Foreign Assets, Net 120.5\n"
+    "Percent\n"
+    "2. Net Domestic Assets 30.1\n"
+)
+
+
+def statement_outline():
+    return outline(STATEMENT, RULES, header_footer_lines=1, min_running_pages=2)
+
+
+def test_headings_are_the_lines_before_numbered_paragraphs() -> None:
+    found = statement_outline()
+    assert [(h.text, h.paragraph, h.page) for h in found.headings] == [
+        ("Monetary Policy for 2030/31", 1, 2),
+        ("Background", 1, 2),
+        ("Status of Sectoral Credit and Concessional Lending", 3, 2),
+        ("Review of Monetary Policy for Fiscal Year 2029/30", 4, 2),
+        ("Lastly", 5, 2),
+        ("Monetary Policy Stance", 6, 3),
+    ]
+    assert [h.section_id for h in found.headings] == [1, 2, 3, 4, 5, 6]
+    assert found.body_end_page == 3
+
+
+def test_headings_are_checked_against_the_contents() -> None:
+    flags = {h.text: h.in_contents for h in statement_outline().headings}
+    assert flags == {
+        "Monetary Policy for 2030/31": False,
+        "Background": True,
+        # Joined across two lines because the contents list them as one entry.
+        "Status of Sectoral Credit and Concessional Lending": True,
+        # Joined because the first line ends in "for"; the year survives the parse.
+        "Review of Monetary Policy for Fiscal Year 2029/30": True,
+        "Lastly": False,
+        "Monetary Policy Stance": True,
+    }
+    without = outline(STATEMENT.split("\f", 1)[1], RULES, 1, 2)
+    assert {h.in_contents for h in without.headings} == {None}
+
+
+def test_lines_that_are_not_headings() -> None:
+    texts = {h.text for h in statement_outline().headings}
+    # A running header, a line with a colon, contents entries, and back matter lines
+    # before a table row that restarts the numbering at 1 are never headings.
+    assert "Nepal Rastra Bank" not in texts
+    assert not any(":" in text for text in texts)
+    assert "Projection of Monetary Survey" not in texts and "Percent" not in texts
+
+
+def test_a_wrapped_number_does_not_continue_the_numbering() -> None:
+    # "COVID-" wrapping onto "19." is not paragraph 19, so paragraph 4 still counts.
+    assert 4 in [h.paragraph for h in statement_outline().headings]
+
+
+def test_heading_lines_are_limited_in_words_and_number() -> None:
+    long = "A Heading With Far Too Many Words In It To Count As A Heading Here"
+    found = outline(f"{long}\n1. The bank sets its policy every year.\n", RULES)
+    assert found.headings == ()
+    stacked = "One\nTwo\nThree\nFour\n1. The bank sets its policy every year.\n"
+    assert [h.text for h in outline(stacked, RULES).headings] == ["Two", "Three", "Four"]
+
+
+def test_sections_label_segments_and_change_nothing_else() -> None:
+    plain = segment_text(STATEMENT, ABBREVIATIONS, 5, PHRASES, header_footer_lines=1,
+                         min_running_pages=2)  # fmt: skip
+    labelled = segment_text(STATEMENT, ABBREVIATIONS, 5, PHRASES, header_footer_lines=1,
+                            min_running_pages=2, sections=statement_outline())  # fmt: skip
+    assert [(s.text, s.para_id, s.is_prose) for s in plain] == [
+        (s.text, s.para_id, s.is_prose) for s in labelled
+    ]
+    assert all(s.section_id is None for s in plain)
+    section = {s.text: s.section for s in labelled}
+    assert section["The bank sets its monetary policy every year."] == "Background"
+    assert section["Credit grew fast during the year."] == (
+        "Status of Sectoral Credit and Concessional Lending"
+    )
+    assert section["Status of Sectoral Credit and Concessional Lending"] == (
+        "Status of Sectoral Credit and Concessional Lending"
+    )
+    assert section["The stance of monetary policy will remain cautious this year."] == (
+        "Monetary Policy Stance"
+    )
+    # Front matter before the first heading and back matter after the body have none.
+    outside = {s.page_start for s in labelled if s.section_id is None and not s.header_footer}
+    assert outside == {1, 4}
+    assert all(s.section_id is None for s in labelled if s.page_start in (1, 4))
