@@ -348,3 +348,18 @@ def guard_held_out(doc_ids: Iterable[str], splits: Mapping[str, Any], lexicon: L
     held_out = sorted(set(doc_ids) & set(splits["lexicon_test"]))
     if held_out and not lexicon.frozen:
         raise FreezeError(f"lexicon not frozen; refusing lexicon_test documents: {held_out}")
+
+
+def guard_replacement(
+    saved: Iterable[tuple[str, str]], splits: Mapping[str, Any], lexicon: Lexicon
+) -> None:
+    """Raise FreezeError if saved held-out scores were made with a different lexicon (G3).
+
+    saved holds the (doc_id, lexicon_sha256) pairs of the scores already on disk.
+    """
+    held_out = set(splits["lexicon_test"])
+    other = sorted(doc for doc, digest in saved if doc in held_out and digest != lexicon.digest)
+    if other:
+        raise FreezeError(
+            f"held-out scores made with a different lexicon would be replaced: {other}"
+        )

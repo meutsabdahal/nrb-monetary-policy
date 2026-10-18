@@ -10,6 +10,7 @@ from nrbnlp.stance import (
     FreezeError,
     document_scores,
     guard_held_out,
+    guard_replacement,
     lexicon_from_values,
     load_lexicon,
     segment_hits,
@@ -244,3 +245,11 @@ def test_held_out_documents_need_a_frozen_lexicon() -> None:
     with pytest.raises(FreezeError, match="mp_test"):
         guard_held_out(["mp_dev", "mp_test"], splits, LEXICON)
     guard_held_out(["mp_test"], splits, make_lexicon(frozen=True))
+
+
+def test_held_out_scores_from_another_lexicon_are_never_replaced() -> None:
+    splits = {"lexicon_dev": ["mp_dev"], "lexicon_test": ["mp_test"]}
+    lexicon = make_lexicon(frozen=True)  # digest "toy"
+    guard_replacement([("mp_test", "toy"), ("mp_dev", "other")], splits, lexicon)
+    with pytest.raises(FreezeError, match="mp_test"):
+        guard_replacement([("mp_test", "other")], splits, lexicon)

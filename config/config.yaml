@@ -122,6 +122,13 @@ stance:
   # summary, for the R6 audit.
   occurrences: reports/stance_occurrences.csv
   term_summary: reports/stance_term_summary.csv
+  # Stance scores of every segmented document, each with the lexicon's sha256. Held-out
+  # scores made with a different lexicon are never replaced (G3).
+  scores: data/processed/stance_scores.csv
+  # Each measure against policy_rate: the lexicon_dev fit and lexicon_test residuals,
+  # all documents together and leave-one-out, by rate_type. Every p-value is diagnostic.
+  oos_report: reports/stance_oos.csv
+  oos_summary: reports/stance_oos.md
 
 splits:
   # Fixed before the draw on 2026-10-16 and never changed afterwards.
