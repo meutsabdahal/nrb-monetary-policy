@@ -122,6 +122,8 @@ entry:
 # score, with decisions 2, 3, 4 and 6 of
 # notes/experiments/2026-10-18_decisions-before-freeze.md: hold words (S11), the tie
 # rule (S5), negators from config (S7) and rate terms (S12). S3, S9, G1 and G3 follow.
+# Amended again on 2026-10-18, before the R6 audit has run: S11 gives hold words blocked
+# collocations, the remedy of the third amendment of that log; S9 and G1 follow.
 scoring:
   - id: S1
     name: input
@@ -216,9 +218,9 @@ scoring:
       figures excluding rate terms the same names ending in _excluding_rate_terms.
       Once per document, since they do not depend on the terms: doc_id,
       prose_segments, and the lexicon digest, the sha256 of this file together with
-      the scoring settings it reads from config (stance.hold_words, tie_rule,
-      negators, negation_window and rate_terms), so that a change to either changes
-      the digest (G3). Net stance is a secondary figure only; the intensities are the
+      the scoring settings it reads from config (stance.hold_words,
+      hold_word_blocked, tie_rule, negators, negation_window and rate_terms), so that
+      a change to either changes the digest (G3). Net stance is a secondary figure only; the intensities are the
       measures. Per hit, for the audit: doc_id, seg_id, term, matched form, role,
       polarity, the direction word, its distance and whether it was a tie (S5) for a
       two_way hit, and whether the hit was voided.
@@ -241,7 +243,13 @@ scoring:
       occurrence scores nothing and pairs with nothing, and the direction word stays
       available to other occurrences. A hold word is never consumed, so one hold word
       can hold every occurrence within its window. It needs no R2 source, because it
-      can only prevent a hit, never add one.
+      can only prevent a hit, never add one. A hold word may carry blocked
+      collocations, stance.hold_word_blocked in config (each hold word mapped to
+      multiword forms that contain it; empty until the R6 audit adds one). An
+      occurrence of the hold word inside a match of one of its blocked collocations
+      does not hold, as S4's blocked forms do for entries ("kept rising" leaves an
+      instrument free to pair). Blocked collocations are the only remedy for a hold
+      word in the R6 audit (third amendment of the decision log).
 
   - id: S12
     name: rate terms
@@ -276,7 +284,9 @@ safeguards:
       near, the one before the instrument wins and the hit is flagged as a tie; "the
       policy rate has not been raised" scores nothing; a negator before the instrument
       voids its hit; a rate_term hit counts in the all-terms figures only, and without
-      it a shared direction word goes to the other instrument.
+      it a shared direction word goes to the other instrument. Amended again on
+      2026-10-18: a hold word inside one of its blocked collocations does not hold
+      ("inflation kept rising" with "kept rising" blocked).
 
   - id: G2
     name: development documents only
