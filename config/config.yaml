@@ -144,6 +144,18 @@ stance:
   oos_report: reports/stance_oos.csv
   oos_summary: reports/stance_oos.md
 
+sensitivity:
+  # Sensitivity of the H1 primary result (step 5.1). Variants are built in memory from
+  # the frozen lexicon, which is never edited, and are reported only.
+  windows: [8, 12, 16]
+  top_drops: 5
+  # The variants score lexicon_test documents with lexicons other than the frozen one,
+  # an exception to AGENTS.md section 6 ("scored once, with the frozen lexicon") that
+  # only the user can allow, by setting this to true.
+  allow_held_out_variants: false
+  table: reports/sensitivity.csv
+  summary: reports/sensitivity.md
+
 mt:
   # IndicTrans2 on the Nepali originals: an optional robustness check only, never an
   # input to main results (AGENTS.md section 4). Distilled model, inference on CPU.
