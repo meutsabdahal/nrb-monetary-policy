@@ -275,10 +275,12 @@ periods:
   # Shock statements for H2: lists of doc_ids, chosen by the user and never by Claude
   # (AGENTS.md section 5). Every other LM-scored statement is stable. The user confirms
   # each listed statement's release date against the registry and then sets confirmed
-  # to true; scripts/11_h2.py refuses until then.
+  # to true; scripts/11_h2.py refuses until then. The lists were fixed on 2026-10-18,
+  # before the LM rescoring in step 8.5 (amendment A2 in
+  # notes/experiments/2026-10-18_decisions-before-freeze.md).
   shock:
-    earthquake_2015: []
-    covid_2020_21: []
+    earthquake_2015: [mp_2072_73]
+    covid_2020_21: [mp_2077_78, mp_2078_79]
   confirmed: false
 
 h2:
