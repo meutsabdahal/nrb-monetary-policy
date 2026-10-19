@@ -391,3 +391,20 @@ def test_purity_refuses_a_worksheet_the_lexicon_no_longer_gives(tmp_path, monkey
     assert run(monkeypatch, "07c_r6_purity", config) == 1
     assert "no longer matches the audit" in capsys.readouterr().err
     assert not (tmp_path / "r6_purity.csv").exists()
+
+
+def test_purity_compares_with_r6s_threshold_as_a_share(tmp_path, monkeypatch, capsys):
+    # R6's min_purity is 0.9, not an integer: a purity of 0 is below it.
+    config = audit_project(tmp_path)
+    assert run(monkeypatch, "07b_audit", config) == 0
+    worksheet = judge(tmp_path / "r6.csv")
+    worksheet.loc[worksheet["term"] == "cash reserve ratio", "monetary"] = "n"
+    worksheet.to_csv(tmp_path / "r6.csv", index=False)
+    assert run(monkeypatch, "07c_r6_purity", config) == 0
+    out = capsys.readouterr().out
+    assert "R6 min_purity 0.9;" in out
+    purity = pd.read_csv(tmp_path / "r6_purity.csv").set_index(["kind", "name"])
+    crr = purity.loc[("term", "cash reserve ratio")]
+    assert (crr["purity"], crr["min_purity"], crr["status"]) == (0.0, 0.9, "below")
+    assert purity.loc[("direction_word", "up"), "status"] == "below"
+    assert "below min_purity: cash reserve ratio, up" in out

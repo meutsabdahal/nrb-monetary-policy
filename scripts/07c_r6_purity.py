@@ -26,7 +26,7 @@ import yaml
 from nrbnlp.config import load_config
 from nrbnlp.lexicon_derivation import WORKSHEET_COLUMNS, r6_audit, r6_purity, row_keys
 from nrbnlp.scope import scope_of, scoped
-from nrbnlp.stance import clause_parameter, load_lexicon
+from nrbnlp.stance import load_lexicon
 
 
 def main() -> int:
@@ -40,7 +40,8 @@ def main() -> int:
     lexicon_path = config.path(settings["lexicon"])
     lexicon = load_lexicon(lexicon_path, settings)
     rules = yaml.safe_load(lexicon_path.read_text(encoding="utf-8"))["rules"]
-    min_purity = float(clause_parameter(rules, "R6", "min_purity"))
+    # R6's threshold is a share, read as it is: clause_parameter casts to an integer.
+    min_purity = float(next(r["min_purity"] for r in rules if r["id"] == "R6"))
     scope = scope_of(config.values)
     names = {key: scoped(r6[key], scope) for key in ("worksheet", "purity")}
     path = config.path(names["worksheet"])
