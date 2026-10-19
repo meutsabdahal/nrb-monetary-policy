@@ -22,6 +22,8 @@
 #                audit decides under R6 whether routine operations carry stance
 #   dropped      removed by the user before step 3.3; kept with the date
 # `r2` records an R2 result where one has been reached, with the reason.
+# `excluded` marks a candidate kept as a record but never a lexicon term, with the
+# decision that excludes it (step 8.6, 2026-10-19). R1 still counts it.
 
 sources:
   nrb_fifty_years_2005:
@@ -134,6 +136,7 @@ terms:
       - {ref: dhakal_timsina_2020, where: "p. 5", role: "conventional instrument", printed: "CRR"}
   - term: "cost"
     forms: ["cost", "costs"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun, extended list (p. 11)"}
   - term: "credit ceilings"
@@ -147,6 +150,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
   - term: "cyclical position"
     forms: ["cyclical position", "cyclical positions"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
   - term: "decelerate"
@@ -168,10 +172,12 @@ terms:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, dovish"}
   - term: "deficit"
     forms: ["deficit", "deficits"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
   - term: "demand"
     forms: ["demand", "demands"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
   - term: "deposit collection"
@@ -182,22 +188,27 @@ terms:
       - {ref: dhakal_timsina_2020, where: "p. 5", role: "used to mop up excess liquidity", printed: "deposit collection auction"}
   - term: "development"
     forms: ["development", "developments"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
   - term: "did not"
     forms: ["did not"]
+    excluded: "decision 4 (2026-10-18): negators come only from config (stance.negators, Loughran and McDonald 2011 plus cannot); the Shah et al. (2023) panel C list is replaced"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
   - term: "didn't"
     forms: ["didn't"]
+    excluded: "decision 4 (2026-10-18): negators come only from config (stance.negators, Loughran and McDonald 2011 plus cannot); the Shah et al. (2023) panel C list is replaced"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
   - term: "do not"
     forms: ["do not"]
+    excluded: "decision 4 (2026-10-18): negators come only from config (stance.negators, Loughran and McDonald 2011 plus cannot); the Shah et al. (2023) panel C list is replaced"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
   - term: "don't"
     forms: ["don't"]
+    excluded: "decision 4 (2026-10-18): negators come only from config (stance.negators, Loughran and McDonald 2011 plus cannot); the Shah et al. (2023) panel C list is replaced"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
   - term: "downward"
@@ -219,6 +230,7 @@ terms:
       - {ref: shah_et_al_2023, where: "section 3.3, p. 6667", role: "dovish: a sentence that indicates future monetary policy easing"}
   - term: "economic activity"
     forms: ["economic activity", "economic activities"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
   - term: "employment"
@@ -229,6 +241,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
   - term: "exchange rate"
     forms: ["exchange rate", "exchange rates"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
   - term: "expand"
@@ -254,6 +267,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
   - term: "growth"
     forms: ["growth", "growths"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
@@ -277,19 +291,23 @@ terms:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, hawkish"}
   - term: "inflation"
     forms: ["inflation", "inflations"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
   - term: "inflation expectation"
     forms: ["inflation expectation", "inflation expectations"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
   - term: "inflationary pressure"
     forms: ["inflationary pressure", "inflationary pressures"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "p. 8, note 11", role: "compound found by the noun inflation*, given as an example; no direction stated"}
   - term: "interest rate"
     forms: ["interest rate", "interest rates"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
   - term: "interest rate corridor"
@@ -318,6 +336,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 10, p. 6676", role: "key phrase, dovish"}
   - term: "monetary policy"
     forms: ["monetary policy", "monetary policies"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
   - term: "non-accelerating"
@@ -332,6 +351,7 @@ terms:
       - {ref: dhakal_timsina_2020, where: "p. 5", role: "used to mop up excess liquidity", printed: "NRB bonds"}
   - term: "oil price"
     forms: ["oil price", "oil prices"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
   - term: "open market operations"
@@ -371,15 +391,18 @@ terms:
       - {ref: thapa_2015, where: "slide 18", role: "topic for discussion: 'The policy rate/corridor/floor/ceiling approach'"}
   - term: "price"
     forms: ["price", "prices"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel A1"}
   - term: "price stability"
     forms: ["price stability", "price stabilities"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: shah_et_al_2023, where: "Table 10, p. 6676", role: "key phrase, listed under both dovish and hawkish"}
   - term: "productivity"
     forms: ["productivity", "productivities"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "noun, panel B1"}
   - term: "raise"
@@ -392,6 +415,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
   - term: "recovery"
     forms: ["recovery", "recoveries"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun, extended list (p. 11)"}
   - term: "reduce"
@@ -465,6 +489,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
   - term: "sustained growth"
     forms: ["sustained growth", "sustained growths"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: shah_et_al_2023, where: "Table 10, p. 6676", role: "key phrase, hawkish"}
   - term: "tighten"
@@ -488,14 +513,17 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
   - term: "wage"
     forms: ["wage", "wages"]
+    excluded: "decision 1 (2026-10-18): condition nouns are not lexicon terms; stance means NRB's policy orientation, and in NRB's long review sections these words describe past conditions"
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "noun"}
   - term: "was not"
     forms: ["was not"]
+    excluded: "decision 4 (2026-10-18): negators come only from config (stance.negators, Loughran and McDonald 2011 plus cannot); the Shah et al. (2023) panel C list is replaced"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
   - term: "wasn't"
     forms: ["wasn't"]
+    excluded: "decision 4 (2026-10-18): negators come only from config (stance.negators, Loughran and McDonald 2011 plus cannot); the Shah et al. (2023) panel C list is replaced"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
   - term: "weak"
@@ -504,17 +532,21 @@ terms:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, dovish", printed: "weak*"}
   - term: "were not"
     forms: ["were not"]
+    excluded: "decision 4 (2026-10-18): negators come only from config (stance.negators, Loughran and McDonald 2011 plus cannot); the Shah et al. (2023) panel C list is replaced"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
   - term: "weren't"
     forms: ["weren't"]
+    excluded: "decision 4 (2026-10-18): negators come only from config (stance.negators, Loughran and McDonald 2011 plus cannot); the Shah et al. (2023) panel C list is replaced"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
   - term: "will not"
     forms: ["will not"]
+    excluded: "decision 4 (2026-10-18): negators come only from config (stance.negators, Loughran and McDonald 2011 plus cannot); the Shah et al. (2023) panel C list is replaced"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
   - term: "won't"
     forms: ["won't"]
+    excluded: "decision 4 (2026-10-18): negators come only from config (stance.negators, Loughran and McDonald 2011 plus cannot); the Shah et al. (2023) panel C list is replaced"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}

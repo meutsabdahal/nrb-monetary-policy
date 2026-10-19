@@ -129,7 +129,7 @@ LEXICON = """rules:
     min_occurrences: 2
 frozen: {frozen}
 
-{block}terms: []
+{block}terms: {terms}
 """
 BLOCK = """# Candidates withheld by R1: fewer occurrences than min_occurrences in the
 # pooled lexicon_dev prose. Written by scripts/07_derive_lexicon.py; never deleted.
@@ -139,7 +139,9 @@ withheld_by_r1:
 """
 
 
-def derivation_project(root: Path, frozen: bool, count: int) -> Path:
+def derivation_project(
+    root: Path, frozen: bool, count: int, scope: str = "body", terms: str = "[]"
+) -> Path:
     for folder in ("config", "interim"):
         (root / folder).mkdir()
     rows = []
@@ -150,21 +152,26 @@ def derivation_project(root: Path, frozen: bool, count: int) -> Path:
             row.update(pdf_status="unavailable", pdf_status_reason="no PDF")
         rows.append(row)
     write_registry(rows, root / "registry.csv")
+    # Segment 1 is front matter, outside the body: only the document scope counts it.
     pd.DataFrame(
         {
             "doc_id": "mp_dev",
-            "seg_id": [1, 2],
-            "para_id": pd.array([1, 1], dtype="Int64"),
-            "text": ["The CRR was raised again this year.", "The CRR stays at its level."],
+            "seg_id": [1, 2, 3],
+            "para_id": pd.array([None, 1, 1], dtype="Int64"),
+            "text": ["The CRR in the front matter of the year.",
+                     "The CRR was raised again this year.", "The CRR stays at its level."],
             "is_prose": True,
+            "section_id": pd.array([None, 1, 1], dtype="Int64"),
+            "section": pd.array([None, "Review", "Review"], dtype="string"),
         }
-    ).to_parquet(root / "interim" / "mp_dev.segments.parquet", index=False)
+    ).to_parquet(root / "interim" / "mp_dev.segments.parquet", index=False)  # fmt: skip
     candidates = {"terms": [{"term": "cash reserve ratio", "forms": ["CRR"]},
                             {"term": "pause", "forms": ["pause"]}]}  # fmt: skip
     (root / "candidates.yaml").write_text(yaml.safe_dump(candidates), encoding="utf-8")
-    text = LEXICON.format(frozen=str(frozen).lower(), block=BLOCK.format(count=count))
+    text = LEXICON.format(frozen=str(frozen).lower(), block=BLOCK.format(count=count), terms=terms)
     (root / "lexicon.yaml").write_text(text, encoding="utf-8")
     values = {
+        "scoring_scope": scope,
         "paths": {"interim": "interim"},
         "segmentation": {"segments_name": "{doc_id}.segments.parquet"},
         "registry": {"path": "registry.csv"},
@@ -190,6 +197,45 @@ def test_derivation_never_rewrites_a_frozen_lexicon(tmp_path, monkeypatch, capsy
     out, err = capsys.readouterr()
     assert ("reproduces its withheld_by_r1 block" in out) == (code == 0)
     assert ("not written" in err) == (code == 1)
+
+
+def test_r1_counts_the_body_and_only_the_primary_scope_writes_the_lexicon(
+    tmp_path, monkeypatch, capsys
+):
+    config = derivation_project(tmp_path, frozen=False, count=5)
+    assert run(monkeypatch, "07_derive_lexicon", config) == 0
+    body = pd.read_csv(tmp_path / "r1.csv").set_index("term")
+    assert body.at["cash reserve ratio", "occurrences"] == 2  # not the front matter's
+    written = (tmp_path / "lexicon.yaml").read_bytes()
+    assert b"count: 0" in written
+    (tmp_path / "doc").mkdir()
+    config = derivation_project(tmp_path / "doc", frozen=False, count=5, scope="document")
+    before = (tmp_path / "doc" / "lexicon.yaml").read_bytes()
+    assert run(monkeypatch, "07_derive_lexicon", config) == 0
+    document = pd.read_csv(tmp_path / "doc" / "r1_document.csv").set_index("term")
+    assert document.at["cash reserve ratio", "occurrences"] == 3
+    assert (tmp_path / "doc" / "lexicon.yaml").read_bytes() == before
+    assert "document is not primary" in capsys.readouterr().out
+
+
+ENTRY = '[{term: "cash reserve ratio", forms: ["CRR"], role: two_way, polarity: direct}]'
+WITHHELD_ENTRY = '[{term: "pause", forms: ["pause"], role: direction, polarity: down}]'
+
+
+def test_r1_never_changes_an_entry(tmp_path, monkeypatch):
+    config = derivation_project(tmp_path, frozen=False, count=5, terms=ENTRY)
+    assert run(monkeypatch, "07_derive_lexicon", config) == 0
+    text = (tmp_path / "lexicon.yaml").read_text(encoding="utf-8")
+    assert text.endswith(f"terms: {ENTRY}\n") and '{term: "pause", count: 0}' in text
+
+
+def test_r1_refuses_to_withhold_a_term_with_an_entry(tmp_path, monkeypatch, capsys):
+    # "pause" occurs 0 times, but has an entry: the user decides, nothing is written.
+    config = derivation_project(tmp_path, frozen=False, count=5, terms=WITHHELD_ENTRY)
+    before = (tmp_path / "lexicon.yaml").read_bytes()
+    assert run(monkeypatch, "07_derive_lexicon", config) == 1
+    assert "withholds terms that have entries" in capsys.readouterr().err
+    assert (tmp_path / "lexicon.yaml").read_bytes() == before
 
 
 def test_derivation_still_writes_an_unfrozen_lexicon(tmp_path, monkeypatch, capsys):

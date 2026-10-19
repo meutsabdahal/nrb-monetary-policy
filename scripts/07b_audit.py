@@ -43,7 +43,10 @@ def main() -> int:
 
     doc_ids = list(config.values["splits"]["lexicon_dev"])
     unavailable = unavailable_dev(config, doc_ids)
-    prose, missing = read_dev_prose(config, [d for d in doc_ids if d not in unavailable])
+    # Every prose segment, not yet the body: step 8.7 moves the audit to the body.
+    prose, missing = read_dev_prose(
+        config, [d for d in doc_ids if d not in unavailable], "document"
+    )
     rows = []
     for segment in prose.itertuples(index=False):
         location = {key: getattr(segment, key) for key in LOCATION}

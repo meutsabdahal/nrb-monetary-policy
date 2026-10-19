@@ -1,89 +1,89 @@
 term,occurrences,documents,status
 accommodative,2,2,passed
 anchor,5,3,passed
-bank rate,47,7,passed
-cash reserve ratio,61,7,passed
-cost,11,6,passed
-credit ceilings,18,4,dropped
+bank rate,35,7,passed
+cash reserve ratio,32,7,passed
+cost,10,6,excluded
+credit ceilings,17,4,dropped
 cut,1,1,withheld_by_r1
-cyclical position,0,0,withheld_by_r1
+cyclical position,0,0,excluded
 decelerate,6,2,passed
 decline,43,7,passed
 decrease,18,5,passed
 decreasing,3,2,passed
-deficit,58,6,passed
-demand,70,7,passed
-deposit collection,18,4,passed
-development,311,7,passed
-did not,3,2,passed
-didn't,0,0,withheld_by_r1
-do not,6,4,passed
-don't,0,0,withheld_by_r1
+deficit,57,6,excluded
+demand,56,7,excluded
+deposit collection,10,4,passed
+development,197,7,excluded
+did not,3,2,excluded
+didn't,0,0,excluded
+do not,3,3,excluded
+don't,0,0,excluded
 downward,1,1,withheld_by_r1
 drop,5,2,passed
 ease,4,4,passed
 easing,4,2,passed
-economic activity,14,6,passed
-employment,46,7,failed_r2
-exchange rate,23,6,passed
-expand,65,7,passed
+economic activity,14,6,excluded
+employment,29,6,failed_r2
+exchange rate,21,6,excluded
+expand,47,7,passed
 fall,7,3,passed
 fast,0,0,withheld_by_r1
 fell,0,0,withheld_by_r1
 fund rate,2,2,dropped
-growth,322,7,passed
-high,132,7,passed
-improve,38,6,passed
-increase,390,7,passed
-increasing,55,7,passed
-inflation,156,7,passed
-inflation expectation,0,0,withheld_by_r1
-inflationary pressure,12,5,passed
-interest rate,120,7,passed
-interest rate corridor,12,3,dropped
+growth,294,7,excluded
+high,111,7,passed
+improve,34,6,passed
+increase,316,7,passed
+increasing,45,7,passed
+inflation,143,7,excluded
+inflation expectation,0,0,excluded
+inflationary pressure,12,5,excluded
+interest rate,87,7,excluded
+interest rate corridor,9,3,dropped
 job market,1,1,failed_r2
 loosening,0,0,withheld_by_r1
-low,99,7,passed
+low,85,7,passed
 maximum employment,0,0,failed_r2
-monetary policy,285,7,passed
+monetary policy,205,7,excluded
 non-accelerating,0,0,withheld_by_r1
-nrb bonds,8,3,passed
-oil price,2,2,passed
-open market operations,91,7,dropped
-outright purchase,11,5,passed
-outright sale,32,7,passed
+nrb bonds,6,2,passed
+oil price,2,2,excluded
+open market operations,56,7,dropped
+outright purchase,6,4,passed
+outright sale,14,7,passed
 pause,0,0,withheld_by_r1
 pausing,0,0,withheld_by_r1
-policy rate,15,7,passed
-price,182,7,passed
-price stability,9,6,passed
-productivity,3,3,passed
+policy rate,8,5,passed
+price,123,7,excluded
+price stability,9,6,excluded
+productivity,3,3,excluded
 raise,12,4,passed
 rapid,3,2,passed
-recovery,16,4,passed
-reduce,57,7,passed
-refinance rate,34,7,passed
-refinancing facility,4,3,passed
-repo,47,7,passed
-reverse repo,43,7,passed
+recovery,14,4,excluded
+reduce,45,7,passed
+refinance rate,23,7,passed
+refinancing facility,1,1,withheld_by_r1
+repo,26,6,passed
+reverse repo,20,7,passed
 rise,40,5,passed
 rising,4,4,passed
 slow,7,5,passed
 stable,3,2,passed
-standing liquidity facility,77,7,passed
-statutory liquidity requirement,25,7,passed
-strong,7,4,passed
+standing liquidity facility,32,7,passed
+statutory liquidity requirement,13,7,passed
+strong,5,4,passed
 subdue,1,1,withheld_by_r1
-sustained growth,0,0,withheld_by_r1
+sustained growth,0,0,excluded
 tighten,4,2,passed
 tightening,4,2,passed
 unemployment,1,1,failed_r2
 upward,6,3,passed
-wage,9,2,passed
-was not,2,2,passed
-wasn't,0,0,withheld_by_r1
+wage,9,2,excluded
+was not,2,2,excluded
+wasn't,0,0,excluded
 weak,14,5,passed
-were not,1,1,withheld_by_r1
-weren't,0,0,withheld_by_r1
-will not,6,5,passed
-won't,0,0,withheld_by_r1
+were not,1,1,excluded
+weren't,0,0,excluded
+will not,5,4,excluded
+won't,0,0,excluded

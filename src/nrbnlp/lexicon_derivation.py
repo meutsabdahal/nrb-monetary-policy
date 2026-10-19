@@ -6,11 +6,13 @@ document, a document outside lexicon_dev or a registry rate column raises before
 anything is read. Rate data is never read here.
 
 R1 counts each candidate's forms in the pooled prose segments of the lexicon_dev
-documents: runs of tokens, ignoring case, with overlaps between candidates resolved as
-in scoring clause S3 (longest first, then earliest), so "repo" inside "reverse repo"
-counts only for "reverse repo". A candidate with fewer occurrences than R1's
-min_occurrences is withheld with its count, never deleted. A candidate already dropped
-or failed under R2 keeps its count but is not withheld again.
+documents that are in scope (nrbnlp.scope: the body, the primary scope since decision
+7, or every prose segment): runs of tokens, ignoring case, with overlaps between
+candidates resolved as in scoring clause S3 (longest first, then earliest), so "repo"
+inside "reverse repo" counts only for "reverse repo". A candidate with fewer
+occurrences than R1's min_occurrences is withheld with its count, never deleted. A
+candidate already dropped, failed under R2 or excluded keeps its count but is not
+withheld again.
 
 The audit lists every occurrence of every lexicon term on the lexicon_dev prose, with
 whether it fired, for the R6 sense-purity judgement. A two_way occurrence that a hold
@@ -32,11 +34,13 @@ import yaml
 from nrbnlp.config import Config
 from nrbnlp.lm_scoring import word_spans, words
 from nrbnlp.registry import STATUS_COLUMNS, read_unavailable
+from nrbnlp.scope import SCOPES, in_scope
 from nrbnlp.splits import guard_lexicon_inputs
 from nrbnlp.stance import Lexicon, resolve_matches, segment_hits, segment_holds
 
-# The only columns read from segment files: no registry column, so no rate column.
-SEGMENT_COLUMNS = ("doc_id", "seg_id", "para_id", "text", "is_prose")
+# The only columns read from segment files: no registry column, so no rate column. The
+# section columns let nrbnlp.scope.in_scope tell the body.
+SEGMENT_COLUMNS = ("doc_id", "seg_id", "para_id", "text", "is_prose", "section_id", "section")
 # Roles whose occurrences the audit lists: every entry role (negators come from config).
 AUDITED_ROLES = ("two_way", "one_way", "direction")
 
@@ -71,6 +75,8 @@ def load_candidates(path: Path) -> list[Candidate]:
             out = "dropped"
         elif str(raw.get("r2", "")).startswith("fail"):
             out = "failed_r2"
+        elif raw.get("excluded"):
+            out = "excluded"
         candidates.append(Candidate(raw["term"], forms, out))
     return candidates
 
@@ -84,11 +90,16 @@ def unavailable_dev(config: Config, doc_ids: Sequence[str]) -> dict[str, str]:
     return read_unavailable(config.path(config.values["registry"]["path"]), doc_ids)
 
 
-def read_dev_prose(config: Config, doc_ids: Sequence[str]) -> tuple[pd.DataFrame, list[str]]:
-    """Prose segments of lexicon_dev documents, and the documents with no segment file.
+def read_dev_prose(
+    config: Config, doc_ids: Sequence[str], scope: str
+) -> tuple[pd.DataFrame, list[str]]:
+    """Prose segments in scope of lexicon_dev documents, and those with no segment file.
 
-    Calls the leakage guard before reading anything.
+    scope is body or document (nrbnlp.scope). Calls the leakage guard before reading
+    anything.
     """
+    if scope not in SCOPES:
+        raise ValueError(f"scope {scope!r} is not one of {', '.join(SCOPES)}")
     guard_lexicon_inputs(doc_ids, config.values["splits"], SEGMENT_COLUMNS)
     interim = config.path(config.values["paths"]["interim"])
     name = config.values["segmentation"]["segments_name"]
@@ -99,7 +110,7 @@ def read_dev_prose(config: Config, doc_ids: Sequence[str]) -> tuple[pd.DataFrame
             missing.append(doc_id)
             continue
         frame = pd.read_parquet(path, columns=list(SEGMENT_COLUMNS))
-        frames.append(frame[frame["is_prose"]])
+        frames.append(frame[in_scope(frame, scope)])
     if not frames:
         return pd.DataFrame(columns=list(SEGMENT_COLUMNS)), missing
     return pd.concat(frames, ignore_index=True), missing

@@ -36,14 +36,20 @@ def make_config(root: Path) -> Config:
     return Config(values=values, root=root)
 
 
-def write_segments(config: Config, doc_id: str, rows: list[tuple[str, bool]]) -> None:
+def write_segments(
+    config: Config, doc_id: str, rows: list[tuple[str, bool]], body: list[bool] | None = None
+) -> None:
+    """Segments of one document; body marks those inside a numbered body paragraph."""
+    body = body or [True] * len(rows)
     frame = pd.DataFrame(
         {
             "doc_id": doc_id,
             "seg_id": range(1, len(rows) + 1),
-            "para_id": pd.array([1] * len(rows), dtype="Int64"),
+            "para_id": pd.array([1 if b else None for b in body], dtype="Int64"),
             "text": [text for text, _ in rows],
             "is_prose": [prose for _, prose in rows],
+            "section_id": pd.array([1 if b else None for b in body], dtype="Int64"),
+            "section": pd.array(["Review" if b else None for b in body], dtype="string"),
             "policy_rate": 5.0,  # a column that must never be read
         }
     )
@@ -68,16 +74,28 @@ def test_guard_refuses_before_anything_is_read(
 
     monkeypatch.setattr(lexicon_derivation.pd, "read_parquet", no_reading)
     with pytest.raises(LeakageError):
-        read_dev_prose(config, ["mp_dev", doc_id])
+        read_dev_prose(config, ["mp_dev", doc_id], "body")
 
 
 def test_reads_only_dev_prose_and_segment_columns(tmp_path: Path) -> None:
     config = make_config(tmp_path)
     write_segments(config, "mp_dev", [("The CRR was raised.", True), ("Table 3", False)])
-    prose, missing = read_dev_prose(config, ["mp_dev", "mp_gone"])
+    prose, missing = read_dev_prose(config, ["mp_dev", "mp_gone"], "document")
     assert prose["text"].tolist() == ["The CRR was raised."]
     assert list(prose.columns) == list(SEGMENT_COLUMNS)
     assert missing == ["mp_gone"]
+
+
+def test_reads_the_body_or_every_prose_segment(tmp_path: Path) -> None:
+    config = make_config(tmp_path)
+    rows = [("Monetary Policy for the year 2030 is here.", True), ("The CRR was raised.", True)]
+    write_segments(config, "mp_dev", rows, body=[False, True])
+    body, _ = read_dev_prose(config, ["mp_dev"], "body")
+    assert body["text"].tolist() == ["The CRR was raised."]
+    document, _ = read_dev_prose(config, ["mp_dev"], "document")
+    assert len(document) == 2
+    with pytest.raises(ValueError, match="not one of body, document"):
+        read_dev_prose(config, ["mp_dev"], "outlook")
 
 
 # Candidates and R1
@@ -100,14 +118,16 @@ def test_a_form_belongs_to_one_candidate(tmp_path: Path) -> None:
         load_candidates(write_candidates(tmp_path / "c.yaml", terms))
 
 
-def test_dropped_and_r2_failures_are_marked_out(tmp_path: Path) -> None:
+def test_dropped_r2_failures_and_exclusions_are_marked_out(tmp_path: Path) -> None:
     terms = [
         {"term": "repo", "forms": ["repo"]},
         {"term": "fund rate", "forms": ["fund rate"], "class": "dropped by the user"},
         {"term": "employment", "forms": ["employment"], "r2": "fail: no mandate"},
+        {"term": "inflation", "forms": ["inflation"], "excluded": "decision 1"},
     ]
     candidates = load_candidates(write_candidates(tmp_path / "c.yaml", terms))
-    assert [c.out for c in candidates] == [None, "dropped", "failed_r2"]
+    assert [c.out for c in candidates] == [None, "dropped", "failed_r2", "excluded"]
+    assert r1_status(candidates[3], 50, 2) == "excluded"  # counted, never passed
 
 
 CANDIDATES = [

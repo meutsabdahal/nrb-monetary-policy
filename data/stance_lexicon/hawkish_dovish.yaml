@@ -309,22 +309,14 @@ frozen: false
 # pooled lexicon_dev prose. Written by scripts/07_derive_lexicon.py; never deleted.
 withheld_by_r1:
   - {term: "cut", count: 1}
-  - {term: "cyclical position", count: 0}
-  - {term: "didn't", count: 0}
-  - {term: "don't", count: 0}
   - {term: "downward", count: 1}
   - {term: "fast", count: 0}
   - {term: "fell", count: 0}
-  - {term: "inflation expectation", count: 0}
   - {term: "loosening", count: 0}
   - {term: "non-accelerating", count: 0}
   - {term: "pause", count: 0}
   - {term: "pausing", count: 0}
+  - {term: "refinancing facility", count: 1}
   - {term: "subdue", count: 1}
-  - {term: "sustained growth", count: 0}
-  - {term: "wasn't", count: 0}
-  - {term: "were not", count: 1}
-  - {term: "weren't", count: 0}
-  - {term: "won't", count: 0}
 
 terms: []

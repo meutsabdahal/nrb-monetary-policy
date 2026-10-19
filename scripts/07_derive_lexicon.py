@@ -1,13 +1,16 @@
-"""Apply R1 to every stance candidate on the pooled lexicon_dev prose.
+"""Apply R1 to every stance candidate on the pooled lexicon_dev prose in scope.
 
 Calls the leakage guard before reading anything: only lexicon_dev documents, their
 segment columns and their registry status columns are read, never a lexicon_test
 document or rate data. lexicon_dev statements marked unavailable are skipped and named
-once. Counts each
-candidate's forms (R1), writes every count to stance.r1_report, and writes the
-candidates that fail into the lexicon file's withheld_by_r1 block with their counts.
-A frozen lexicon is never rewritten: R1 is only checked against its withheld block,
-and the script fails if the block would change.
+once. Counts each candidate's forms (R1) in the prose segments of the configured
+scoring_scope (decision 7: the body is primary) and writes every count to
+stance.r1_report, named for the scope when it is not the primary one.
+
+Only a primary-scope run writes the lexicon file, and only its withheld_by_r1 block:
+the candidates that fail, with their counts. The terms list, and so every entry the
+user has approved, is never written. A frozen lexicon is never rewritten: R1 is only
+checked against its withheld block, and the script fails if the block would change.
 """
 
 import argparse
@@ -28,6 +31,7 @@ from nrbnlp.lexicon_derivation import (
     with_withheld,
 )
 from nrbnlp.registry import unavailable_line
+from nrbnlp.scope import PRIMARY_SCOPE, scope_of, scoped
 from nrbnlp.stance import clause_parameter
 
 
@@ -43,9 +47,10 @@ def main() -> int:
     minimum = clause_parameter(yaml.safe_load(lexicon_text)["rules"], "R1", "min_occurrences")
     candidates = load_candidates(config.path(settings["candidates"]))
 
+    scope = scope_of(config.values)
     doc_ids = list(config.values["splits"]["lexicon_dev"])
     unavailable = unavailable_dev(config, doc_ids)
-    prose, missing = read_dev_prose(config, [d for d in doc_ids if d not in unavailable])
+    prose, missing = read_dev_prose(config, [d for d in doc_ids if d not in unavailable], scope)
     counts = r1_counts(zip(prose["doc_id"], prose["text"], strict=True), candidates)
 
     rows = []
@@ -61,13 +66,30 @@ def main() -> int:
             }
         )
     table = pd.DataFrame(rows)
-    out = config.path(settings["r1_report"])
+    report = scoped(settings["r1_report"], scope)
+    out = config.path(report)
     out.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(out, index=False, lineterminator="\n")
 
     withheld = [(r["term"], r["occurrences"]) for r in rows if r["status"] == "withheld_by_r1"]
     updated = with_withheld(lexicon_text, withheld)
-    if yaml.safe_load(lexicon_text).get("frozen") is True:
+    # The terms list is outside the withheld block, so no entry, approved or draft, can
+    # change; and a term with an entry is never withheld behind the user's back.
+    entries = yaml.safe_load(lexicon_text).get("terms") or []
+    if yaml.safe_load(updated).get("terms") != entries:
+        print(f"R1 would change the terms of {settings['lexicon']}; not written", file=sys.stderr)
+        return 1
+    failing = sorted({e["term"] for e in entries} & {term for term, _ in withheld})
+    if failing:
+        print(
+            f"R1 now withholds terms that have entries in {settings['lexicon']}: "
+            f"{', '.join(failing)}; not written, the user decides",
+            file=sys.stderr,
+        )
+        return 1
+    if scope != PRIMARY_SCOPE:
+        print(f"scoring_scope {scope} is not primary: {settings['lexicon']} is not written")
+    elif yaml.safe_load(lexicon_text).get("frozen") is True:
         # A frozen lexicon is never rewritten (G3): R1 is only checked against it.
         if updated != lexicon_text:
             print(
@@ -81,7 +103,7 @@ def main() -> int:
         lexicon_path.write_text(updated, encoding="utf-8")
 
     read = sorted(set(prose["doc_id"]))
-    print(f"config {config.digest()}")
+    print(f"config {config.digest()}; scoring_scope {scope}")
     print(f"R1 min_occurrences {minimum}")
     print(f"lexicon_dev documents read: {len(read)} ({', '.join(read)})")
     if unavailable:
@@ -91,7 +113,8 @@ def main() -> int:
     print(f"prose segments: {len(prose)}")
     print(table.to_string(index=False))
     print(", ".join(f"{status} {n}" for status, n in sorted(Counter(table["status"]).items())))
-    print(f"wrote {settings['r1_report']}; withheld_by_r1 in {settings['lexicon']}")
+    written = f"; withheld_by_r1 in {settings['lexicon']}" if scope == PRIMARY_SCOPE else ""
+    print(f"wrote {report}{written}")
     return 0
 
 

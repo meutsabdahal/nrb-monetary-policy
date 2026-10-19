@@ -34,7 +34,7 @@ This is the single list of limitations the thesis states. Started on 2026-10-18 
 13. **One heading is scored as body text.** In mp_2067_68 the heading "Monetary Policy Stance" is glued onto the last sentence of paragraph 60 (segment 289), so its three words are in a body segment. (`2026-10-18_body-scope.md`.)
     - **Checked mechanically on 2026-10-19** (`2026-10-19_lm-fixes.md`):
       - No LM list holds MONETARY, POLICY or STANCE, under the positive-year rule or the non-zero one. The heading adds no LM hit, only three words to the 12,772 words of mp_2067_68's body.
-      - "Monetary Policy" matches the form "monetary policy" of the candidate "monetary policy", which passed R1 and has no role yet. If it gets a role, the heading adds one occurrence to mp_2067_68's body.
+      - "Monetary Policy" matches the form "monetary policy" of the candidate "monetary policy", which passed R1 and had no role. Since 2026-10-19 that candidate is excluded as a condition noun (decision 1; `2026-10-19_r1-body-and-exclusions.md`), so the heading adds no stance hit.
       - "Stance" matches no form, and no other form overlaps the three words. The forms checked are those of the 88 candidates, the R1-withheld terms, and the hold words, negators and rate terms in config; the lexicon has no terms yet. "policy rate" would need "rate" after "Policy".
 
 ## LM uncertainty
