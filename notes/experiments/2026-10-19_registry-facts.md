@@ -85,3 +85,19 @@ The sourced values are entered. The 5 open cells are left blank and raised with 
 - **2023/24 and 2024/25** say only "policy rate" in the body. That it is the repo rate comes from each statement's own Table 7, which is an image, read from a rendered page.
 - **The 2025/26 English cover** is dated August 2025 (the translation). The delivery date on p. 2, 11 July 2025, is entered.
 - **The rate in force before mp_2069_70** (7.0) comes from the statement's Table 14 and the bulletin, since the text sets 8 percent without naming the previous rate.
+
+## Addendum, 2026-10-19 (afternoon): mp_2066_67
+
+mp_2066_67 became available after its English PDF was found on NRB's site (`2026-10-19_registry-status-and-two-statements.md`). Its facts were sourced the same way, shown to the user, and confirmed by the user as written.
+
+| doc_id | release_date | governor | policy_rate | rate_type | change_bp | direction | rate_status | statement wording (pdf page) | NRB bulletin |
+|---|---|---|---|---|---|---|---|---|---|
+| mp_2066_67 | 2009-07-24 | Deependra Bahadur Kshetry | 6.5 | bank_rate | 0 | hold | fixed | the bank rate, "an ex ante indicator of the monetary policy", "kept unchanged at 6.5 percent for 2009/10" (p. 22); 6.5 since the circular of 3 October 2008 (p. 33); Table 14 lists it under "Policy Rates" (p. 63) | 6.5 at mid-July and mid-October 2009 (January 2011 issue, p. 48) |
+
+- **Checks:**
+  - The local PDF has the same sha256 as NRB's file.
+  - The phrases cited on pp. 2, 22 and 33 were found on those pages.
+  - NRB's governor list (https://www.nrb.org.np/about/, checked live) gives Kshetry January 15 to July 26, 2009.
+  - The bulletin's bank rate, read with its columns aligned, is 6.5 from mid-October 2008 to mid-July 2010.
+- **Governor overlap:** NRB's list also gives Bijaya Nath Bhattarai a term to January 30, 2010, which overlaps Kshetry's. The governor named on the cover is used, and the row's notes say so (the user's instruction).
+- **Validator** (`scripts/01b_validate_registry.py`, config `5e80cc3a207a`): OK, no problem, 17 rows.
