@@ -100,7 +100,7 @@ are never replaced.
 | `06b_lm_may_check.py` | Seeded sample of "may" tokens from lexicon_dev, stratified by the month rule's verdict, to be judged; once judged, the rule's weighted precision and recall; `make may-check` only | `reports/lm_may_check.csv` |
 | `06c_lm_word_shares.py` | Share of each statement's uncertainty hits that are the configured words (risk words, REVISED), both scopes | `reports/lm_word_shares.csv` |
 | `07_derive_lexicon.py` | R1 counts on lexicon_dev prose in `scoring_scope` (the body); writes only the withheld block, never an entry or a frozen lexicon | `reports/r1_counts.csv` |
-| `07b_audit.py` | Every lexicon term occurrence on lexicon_dev, for R6 | `reports/stance_occurrences.csv` |
+| `07b_audit.py` | R6 worksheet of scored hits and held occurrences on lexicon_dev prose in `scoring_scope`, with empty judgement columns, and a per-term summary | `reports/r6_worksheet.csv`, `reports/r6_summary.csv` |
 | `08_score_finbert.py` | FinBERT probabilities per sentence and per statement | `data/processed/finbert_*.csv` |
 | `09_stance_oos.py` | Stance scores of every statement (the one scoring of held-out statements); fits against the policy rate | `data/processed/stance_scores.csv`, `reports/stance_oos.*` |
 | `10_h1.py` | H1: primary and exploratory associations, leave-one-out, figure | `reports/h1_*` |

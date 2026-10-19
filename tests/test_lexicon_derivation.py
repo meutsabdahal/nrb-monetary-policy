@@ -1,5 +1,6 @@
 """Tests for lexicon derivation: the leakage guard, R1 counts and the audit rows."""
 
+from collections import Counter
 from pathlib import Path
 
 import pandas as pd
@@ -12,11 +13,12 @@ from nrbnlp.lexicon_derivation import (
     SEGMENT_COLUMNS,
     Candidate,
     load_candidates,
-    occurrence_rows,
     r1_counts,
     r1_status,
+    r6_sample,
+    r6_segment,
+    r6_summary,
     read_dev_prose,
-    term_summary,
     with_withheld,
 )
 from nrbnlp.registry import RATE_COLUMNS
@@ -198,82 +200,102 @@ def test_a_comment_on_the_terms_stays_with_them() -> None:
     assert with_withheld(once, [("repo", 1)]) == once
 
 
-# The audit
+# The R6 audit (eighth amendment of the decision log)
 
 
-def test_occurrence_rows_mark_fired_and_unfired_occurrences() -> None:
-    lexicon = make_lexicon()
+def audit(text: str, lexicon=None):
+    rows, counts = r6_segment(text, lexicon or make_lexicon())
+    return rows, counts
+
+
+def test_rows_are_scored_hits_with_the_direction_word_taken() -> None:
     text = "The CRR was Raised; the SLR stayed put."
-    rows = {(r["term"], r["form"]): r for r in occurrence_rows(text, lexicon)}
-    crr = rows["cash reserve ratio", "CRR"]
-    assert (crr["fired"], crr["stance"], crr["direction_word"], crr["distance"]) == (
-        True,
-        "hawkish",
-        "raised",
-        2,
-    )
-    raised = rows["up", "raised"]
-    assert (raised["fired"], raised["paired_with"], raised["span"]) == (
-        True,
-        "cash reserve ratio",
-        "Raised",
-    )
-    assert rows["statutory liquidity requirement", "SLR"]["fired"] is False
-    assert crr["sentence"] == text
+    rows, counts = audit(text)
+    assert [(r["term"], r["row_type"], r["span"], r["stance"], r["direction_word"],
+             r["direction_term"], r["tie"]) for r in rows] == [
+        ("cash reserve ratio", "hit", "CRR", "hawkish", "raised", "up", False)
+    ]  # fmt: skip
+    assert rows[0]["sentence"] == text
+    assert rows[0]["monetary"] is None and rows[0]["hold_correct"] is None
+    assert counts["cash reserve ratio", "hits"] == 1
+    assert counts["up", "paired_hits"] == 1
+    # The SLR has no direction word and no hold word: counted, not a row (H3).
+    assert counts["statutory liquidity requirement", "unscored"] == 1
 
 
-def test_occurrence_rows_show_anchor_and_blocked() -> None:
-    lexicon = make_lexicon()
-    rows = occurrence_rows("Easing of rules may reduce risk.", lexicon)
-    by_term = {r["term"]: r for r in rows}
-    assert (by_term["easing"]["fired"], by_term["easing"]["anchor_present"]) == (False, False)
-    assert (by_term["down"]["fired"], by_term["down"]["blocked"]) == (False, True)
+def test_held_occurrences_are_rows_with_their_hold_word() -> None:
+    rows, counts = audit("The CRR was kept unchanged though other rates were raised.")
+    # "kept" (2 tokens away) is nearer than "unchanged" (3).
+    assert [(r["row_type"], r["held_by"], r["direction_word"], r["direction_term"], r["stance"])
+            for r in rows] == [("held", "kept", "raised", "up", None)]  # fmt: skip
+    assert counts["cash reserve ratio", "held"] == 1
+    assert counts["cash reserve ratio", "unscored"] == 0
+    assert counts["up", "unpaired"] == 1  # "raised" stays free
 
 
-def test_audit_lists_held_occurrences_with_their_hold_word() -> None:
-    lexicon = make_lexicon()
-    text = "The CRR was kept unchanged though other rates were raised."
-    rows = [{**row, "doc_id": "d"} for row in occurrence_rows(text, lexicon)]
-    crr = next(row for row in rows if row["term"] == "cash reserve ratio")
-    # "kept" (2 tokens away) is nearer than "unchanged" (3); both judgements are empty.
-    assert (crr["fired"], crr["held_by"], crr["hold_correct"], crr["monetary"]) == (
-        False,
-        "kept",
-        None,
-        None,
-    )
-    assert all(row["held_by"] is None for row in rows if row is not crr)
-    columns = list(crr)
-    assert columns.index("held_by") == columns.index("monetary") + 1
-    assert columns.index("hold_correct") == columns.index("held_by") + 1
-    summary = term_summary(rows, lexicon).set_index("term")
-    assert summary.at["cash reserve ratio", "held"] == 1
-    assert summary.at["statutory liquidity requirement", "held"] == 0
+def test_voided_hits_are_counted_not_listed() -> None:
+    rows, counts = audit("The CRR was not raised this year.")
+    assert rows == []
+    assert counts["cash reserve ratio", "negation_voided"] == 1
+    assert counts["up", "negation_voided"] == 1
+    assert counts["cash reserve ratio", "hits"] == 0
 
 
-def test_audit_flags_and_counts_ties() -> None:
+def test_one_way_rows_blocked_forms_and_overlaps() -> None:
+    rows, counts = audit("Reverse repo auctions mopped up liquidity; rules may reduce risk.")
+    assert [(r["term"], r["role"], r["span"], r["direction_word"]) for r in rows] == [
+        ("reverse repo", "one_way", "Reverse repo", None)
+    ]
+    # "repo" inside "reverse repo" is the longer form's (S3): no repo occurrence.
+    assert counts["repo", "occurrences"] == 0
+    # "reduce" inside the blocked "reduce risk" is never considered.
+    assert counts["down", "occurrences"] == 0 and counts["down", "in_blocked"] == 1
+
+
+def test_ties_are_flagged_and_counted() -> None:
     # "raised" and "cut" are both 1 token from the CRR: the word before wins (S5).
-    lexicon = make_lexicon()
-    rows = [{**row, "doc_id": "d"} for row in occurrence_rows("They raised CRR cut.", lexicon)]
-    crr = [row for row in rows if row["term"] == "cash reserve ratio"]
-    assert [(row["fired"], row["stance"], row["tie"]) for row in crr] == [(True, "hawkish", True)]
-    summary = term_summary(rows, lexicon).set_index("term")
-    assert summary.at["cash reserve ratio", "ties"] == 1
-    assert summary.at["statutory liquidity requirement", "ties"] == 0
+    rows, counts = audit("They raised CRR cut.")
+    assert [(r["stance"], r["tie"]) for r in rows] == [("hawkish", True)]
+    assert counts["cash reserve ratio", "ties"] == 1
 
 
-def test_term_summary_counts_hits_documents_and_never_fired() -> None:
+def hit_rows(term: str, role: str, n: int) -> list[dict]:
+    return [{"term": term, "role": role, "row_type": "hit", "token": i} for i in range(n)]
+
+
+def test_sample_keeps_every_instrument_row_and_trims_one_way_terms() -> None:
     lexicon = make_lexicon()
-    rows = [
-        {"doc_id": doc_id, **row}
-        for doc_id, text in [("mp_a", "The CRR was raised."), ("mp_b", "The CRR was cut.")]
-        for row in occurrence_rows(text, lexicon)
-    ]
-    summary = term_summary(rows, lexicon).set_index("term")
-    assert summary.loc["cash reserve ratio", ["occurrences", "hits", "documents"]].tolist() == [
-        2,
-        2,
-        2,
-    ]
-    assert bool(summary.loc["repo", "never_fired"]) is True
+    rows = (hit_rows("cash reserve ratio", "two_way", 6) + hit_rows("repo", "one_way", 7)
+            + hit_rows("tightening", "one_way", 2)
+            + [{"term": "cash reserve ratio", "role": "two_way", "row_type": "held"}])  # fmt: skip
+    sampled = r6_sample(rows, lexicon, size=3, seed=5)
+    crr = [r for r in sampled if r["term"] == "cash reserve ratio" and r["row_type"] == "hit"]
+    assert len(crr) == 6 and sum(r["sampled"] for r in crr) == 3
+    repo = [r for r in sampled if r["term"] == "repo"]
+    assert len(repo) == 3 and all(r["sampled"] for r in repo)
+    assert [r["sampled"] for r in sampled if r["term"] == "tightening"] == [True, True]
+    assert [r["sampled"] for r in sampled if r["row_type"] == "held"] == [None]
+    # Seeded per term: the same draw again, and repo's draw does not move the CRR's.
+    assert r6_sample(rows, lexicon, size=3, seed=5) == sampled
+    alone = r6_sample(hit_rows("cash reserve ratio", "two_way", 6), lexicon, size=3, seed=5)
+    assert [r["sampled"] for r in alone] == [r["sampled"] for r in crr]
+
+
+def test_summary_counts_per_term_and_never_fires() -> None:
+    lexicon = make_lexicon()
+    rows, counts, documents = [], Counter(), {}
+    for doc_id, text in [("mp_a", "The CRR was raised."), ("mp_b", "The CRR was cut.")]:
+        found, c = r6_segment(text, lexicon)
+        rows += [{"doc_id": doc_id, **r} for r in found]
+        counts.update(c)
+        for (term, name), n in c.items():
+            if name == "occurrences" and n:
+                documents.setdefault(term, set()).add(doc_id)
+    summary = r6_summary(counts, documents, r6_sample(rows, lexicon, 40, 1), lexicon)
+    summary = summary.set_index("term")
+    columns = ["occurrences", "documents", "hits", "rows", "sample_size"]
+    assert summary.loc["cash reserve ratio", columns].tolist() == [2, 2, 2, 2, 2]
+    # A direction word's sample is every instrument hit it took part in.
+    assert summary.loc["up", ["rows", "paired_hits", "sample_size"]].tolist() == [0, 1, 1]
+    assert bool(summary.loc["repo", "never_fires"]) and not summary.loc["up", "never_fires"]
     assert len(summary) == len(TERMS)

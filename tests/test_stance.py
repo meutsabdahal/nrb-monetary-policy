@@ -428,3 +428,14 @@ def test_held_out_scores_from_another_lexicon_are_never_replaced() -> None:
     guard_replacement([("mp_test", "toy"), ("mp_dev", "other")], splits, lexicon)
     with pytest.raises(FreezeError, match="mp_test"):
         guard_replacement([("mp_test", "other")], splits, lexicon)
+
+
+def test_segment_occurrences_are_the_engines_resolved_matches() -> None:
+    found = stance.segment_occurrences(
+        "Reverse repo auctions continued, and the CRR was raised to reduce risk.", LEXICON
+    )
+    assert [(o.term, o.role, o.form, o.start) for o in found] == [
+        ("reverse repo", "one_way", "reverse repo", 0),
+        ("cash reserve ratio", "two_way", "CRR", 6),
+        ("up", "direction", "raised", 8),
+    ]  # "repo" is inside the longer form, and "reduce" inside the blocked "reduce risk"

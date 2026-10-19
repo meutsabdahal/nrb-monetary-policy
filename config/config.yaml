@@ -184,12 +184,18 @@ stance:
   lexicon: data/stance_lexicon/hawkish_dovish.yaml
   # Candidate terms with their sources and forms: the input to R1.
   candidates: data/stance_lexicon/candidates.yaml
-  # R1 count of every candidate on the pooled lexicon_dev prose.
+  # R1 count of every candidate on the pooled lexicon_dev prose in scoring_scope.
   r1_report: reports/r1_counts.csv
-  # Every occurrence of a lexicon term on the lexicon_dev prose, and a per-term
-  # summary, for the R6 audit.
-  occurrences: reports/stance_occurrences.csv
-  term_summary: reports/stance_term_summary.csv
+  # The R6 audit on the lexicon_dev prose in scoring_scope (scripts/07b_audit.py; eighth
+  # amendment of the decision log): a worksheet of scored hits and held occurrences,
+  # with empty monetary and hold_correct columns for the user, and a per-term summary.
+  # A term with more than sample_size rows is judged on a seeded random sample of that
+  # size; the seed was set before the worksheet was first written.
+  r6:
+    worksheet: reports/r6_worksheet.csv
+    summary: reports/r6_summary.csv
+    sample_size: 40
+    seed: 2026101903
   # Stance scores of every segmented document, each with the lexicon's sha256. Held-out
   # scores made with a different lexicon are never replaced (G3).
   scores: data/processed/stance_scores.csv

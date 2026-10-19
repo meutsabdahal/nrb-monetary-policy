@@ -14,13 +14,15 @@ occurrences than R1's min_occurrences is withheld with its count, never deleted.
 candidate already dropped, failed under R2 or excluded keeps its count but is not
 withheld again.
 
-The audit lists every occurrence of every lexicon term on the lexicon_dev prose, with
-whether it fired, for the R6 sense-purity judgement. A two_way occurrence that a hold
-word kept from pairing (S11) names that hold word in held_by. The monetary and
-hold_correct columns are left empty for the user's judgements: R6 purity, and whether
-the hold word says that the instrument itself is unchanged.
+The R6 audit (eighth amendment of the decision log) lists the scored hits on the
+lexicon_dev prose in scope, and each two_way occurrence a hold word kept from pairing
+(S11) with that hold word in held_by. The monetary and hold_correct columns are left
+empty for the user's judgements: the monetary sense with the direction right, and
+whether the hold word says that the instrument itself is unchanged. Direction words,
+unpaired words, blocked forms and voided hits are counted, not listed.
 """
 
+import random
 import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
@@ -36,13 +38,28 @@ from nrbnlp.lm_scoring import word_spans, words
 from nrbnlp.registry import STATUS_COLUMNS, read_unavailable
 from nrbnlp.scope import SCOPES, in_scope
 from nrbnlp.splits import guard_lexicon_inputs
-from nrbnlp.stance import Lexicon, resolve_matches, segment_hits, segment_holds
+from nrbnlp.stance import (
+    Lexicon,
+    resolve_matches,
+    segment_hits,
+    segment_holds,
+    segment_occurrences,
+)
 
 # The only columns read from segment files: no registry column, so no rate column. The
 # section columns let nrbnlp.scope.in_scope tell the body.
 SEGMENT_COLUMNS = ("doc_id", "seg_id", "para_id", "text", "is_prose", "section_id", "section")
-# Roles whose occurrences the audit lists: every entry role (negators come from config).
-AUDITED_ROLES = ("two_way", "one_way", "direction")
+# The R6 worksheet's columns and the summary's counts (eighth amendment, H5). unscored
+# applies to two_way terms, paired_hits and unpaired to direction words.
+WORKSHEET_COLUMNS = (
+    "term", "role", "row_type", "doc_id", "seg_id", "span", "stance", "direction_word",
+    "direction_term", "held_by", "negator", "tie", "sampled", "sentence", "monetary",
+    "hold_correct",
+)  # fmt: skip
+SUMMARY_COUNTS = (
+    "occurrences", "hits", "ties", "held", "negation_voided", "in_blocked", "unscored",
+    "paired_hits", "unpaired",
+)  # fmt: skip
 
 _WITHHELD_BLOCK = re.compile(
     r"^# Candidates withheld by R1.*?^withheld_by_r1:[^\n]*\n(?:  [^\n]*\n)*\n?", re.M | re.S
@@ -160,89 +177,157 @@ def with_withheld(lexicon_text: str, withheld: Sequence[tuple[str, int]]) -> str
     return text[: position.start()] + block + text[position.start() :]
 
 
-def occurrence_rows(text: str, lexicon: Lexicon) -> list[dict[str, Any]]:
-    """Every occurrence of every audited lexicon term in one segment, fired or not.
+def r6_segment(text: str, lexicon: Lexicon) -> tuple[list[dict[str, Any]], Counter]:
+    """One segment's R6 worksheet rows, and its counts keyed (term, count name).
 
-    Occurrences of a term are its own forms' matches, longest first; whether one fired
-    comes from the engine's hits for the segment, and whether a hold word kept it from
-    pairing from the engine's holds.
+    Rows (eighth amendment, H1) are the scored hits, not voided: a one_way term's
+    occurrence that scores, or a two_way instrument's hit with the direction word it
+    took; and each two_way occurrence a hold word kept from pairing (S11). Direction
+    words get no rows. The counts are those of SUMMARY_COUNTS, from the occurrences the
+    engine resolved, plus in_blocked: occurrences of a term's forms inside one of its
+    blocked collocations, which the engine never considers.
     """
     tokens, spans = words(text), word_spans(text)
     hits = segment_hits(text, lexicon)
-    holds = {(hold.term, hold.start): hold for hold in segment_holds(text, lexicon)}
-    fired = {(hit.term, hit.start): hit for hit in hits}
-    paired = {hit.direction_start: hit for hit in hits if hit.direction_start is not None}
-    rows = []
+    holds = segment_holds(text, lexicon)
+    occurrences = segment_occurrences(text, lexicon)
+    direction_at = {o.start: o.term for o in occurrences if o.role == "direction"}
+    direction_term = {
+        form.lower(): e.term for e in lexicon.entries if e.role == "direction" for form in e.forms
+    }
+    counts: Counter = Counter()
+    for occurrence in occurrences:
+        counts[occurrence.term, "occurrences"] += 1
     for entry in lexicon.entries:
-        if entry.role not in AUDITED_ROLES:
+        if not entry.blocked:
             continue
         blocked = resolve_matches(tokens, {"blocked": entry.blocked})
-        anchors = resolve_matches(tokens, {"anchor": entry.anchors})
-        for _, form, start, last in resolve_matches(tokens, {entry.term: entry.forms}):
-            if entry.role == "direction":
-                hit = paired.get(start)
-                hit = hit if hit is not None and hit.direction == form else None
-            else:
-                hit = fired.get((entry.term, start))
-            held = holds.get((entry.term, start)) if entry.role == "two_way" else None
-            near_anchor = any(
-                max(a_start - last, start - a_last, 0) <= lexicon.window
-                for _, _, a_start, a_last in anchors
-            )
-            rows.append(
-                {
-                    "term": entry.term,
-                    "role": entry.role,
-                    "polarity": entry.polarity,
-                    "form": form,
-                    "span": text[spans[start][0] : spans[last][1]],
-                    "token": start,
-                    "fired": hit is not None,
-                    "stance": hit.stance if hit else None,
-                    "voided": hit.voided if hit else None,
-                    "direction_word": hit.direction if hit and entry.role == "two_way" else None,
-                    "distance": hit.distance if hit else None,
-                    "tie": hit.tie if hit and entry.role == "two_way" else None,
-                    "paired_with": hit.term if hit and entry.role == "direction" else None,
-                    "anchor_present": near_anchor if entry.anchors else None,
-                    "blocked": any(b <= start and last <= e for _, _, b, e in blocked),
-                    # Left empty for the user: R6 purity (monetary sense, yes or no) and,
-                    # for a held occurrence, whether the hold word says the instrument
-                    # itself is unchanged.
-                    "monetary": None,
-                    "held_by": held.hold_word if held else None,
-                    "hold_correct": None,
-                    "sentence": text,
-                }
-            )
-    return sorted(rows, key=lambda row: row["token"])
+        for _, _, start, last in resolve_matches(tokens, {entry.term: entry.forms}):
+            if any(b_start <= start and last <= b_last for _, _, b_start, b_last in blocked):
+                counts[entry.term, "in_blocked"] += 1
+
+    def span(start: int, form: str) -> str:
+        return text[spans[start][0] : spans[start + len(words(form)) - 1][1]]
+
+    rows, paired = [], set()
+    for hit in hits:
+        paired_term = direction_at.get(hit.direction_start) if hit.role == "two_way" else None
+        if hit.direction_start is not None:
+            paired.add(hit.direction_start)
+        if hit.voided:
+            counts[hit.term, "negation_voided"] += 1
+            if paired_term:
+                counts[paired_term, "negation_voided"] += 1
+            continue
+        counts[hit.term, "hits"] += 1
+        counts[hit.term, "ties"] += hit.tie
+        if paired_term:
+            counts[paired_term, "paired_hits"] += 1
+        rows.append(
+            {
+                "term": hit.term,
+                "role": hit.role,
+                "row_type": "hit",
+                "token": hit.start,
+                "span": span(hit.start, hit.form),
+                "stance": hit.stance,
+                "direction_word": hit.direction,
+                "direction_term": paired_term,
+                "held_by": None,
+                "tie": hit.tie if hit.role == "two_way" else None,
+            }
+        )
+    for hold in holds:
+        counts[hold.term, "held"] += 1
+        rows.append(
+            {
+                "term": hold.term,
+                "role": "two_way",
+                "row_type": "held",
+                "token": hold.start,
+                "span": span(hold.start, hold.form),
+                "stance": None,
+                # The direction word it would have taken.
+                "direction_word": hold.direction,
+                "direction_term": direction_term.get(hold.direction.lower()),
+                "held_by": hold.hold_word,
+                "tie": None,
+            }
+        )
+    for occurrence in occurrences:
+        if occurrence.role == "direction" and occurrence.start not in paired:
+            counts[occurrence.term, "unpaired"] += 1
+    for entry in lexicon.entries:
+        if entry.role == "two_way":
+            scored = sum(counts[entry.term, k] for k in ("hits", "negation_voided", "held"))
+            counts[entry.term, "unscored"] += counts[entry.term, "occurrences"] - scored
+    for row in rows:
+        # A voided hit is no row, so no row has a negator within the window (S7).
+        row.update(negator=None, sentence=text, monetary=None, hold_correct=None)
+    return sorted(rows, key=lambda row: row["token"]), counts
 
 
-def term_summary(rows: Sequence[Mapping[str, Any]], lexicon: Lexicon) -> pd.DataFrame:
-    """Per audited term: occurrences, hits, voided hits, ties, held, documents, never fired.
+def r6_sample(
+    rows: Sequence[dict[str, Any]], lexicon: Lexicon, size: int, seed: int
+) -> list[dict[str, Any]]:
+    """The worksheet rows with sampled set (eighth amendment, H4), in the rows' order.
 
-    rows are occurrence_rows output with the caller's doc_id added to each.
+    A term with more than size hit rows has size of them drawn for its purity, from a
+    generator seeded with seed and the term, so one term's draw never depends on
+    another's. All instrument rows stay (direction words use every instrument hit); a
+    one_way term keeps only its sampled rows. Held rows are always kept and are not
+    part of any term's sample (sampled is None).
+    """
+    chosen: set[int] = set()
+    drop: set[int] = set()
+    for entry in lexicon.entries:
+        mine = [i for i, row in enumerate(rows) if row["term"] == entry.term
+                and row["row_type"] == "hit"]  # fmt: skip
+        if len(mine) <= size:
+            chosen.update(mine)
+            continue
+        picked = set(random.Random(f"{seed}:{entry.term}").sample(mine, size))
+        chosen.update(picked)
+        if entry.role == "one_way":
+            drop.update(set(mine) - picked)
+    return [
+        {**row, "sampled": (i in chosen) if row["row_type"] == "hit" else None}
+        for i, row in enumerate(rows)
+        if i not in drop
+    ]
+
+
+def r6_summary(
+    counts: Mapping[tuple[str, str], int],
+    documents: Mapping[str, set[str]],
+    rows: Sequence[Mapping[str, Any]],
+    lexicon: Lexicon,
+) -> pd.DataFrame:
+    """Per term: the counts of r6_segment summed over documents, rows and sample size.
+
+    documents maps a term to the documents it occurs in. rows are r6_sample output. A
+    direction word's purity uses every instrument hit it took part in, so its sample
+    size is its paired_hits. No per-document score or total is computed.
     """
     table = []
     for entry in lexicon.entries:
-        if entry.role not in AUDITED_ROLES:
-            continue
-        mine = [row for row in rows if row["term"] == entry.term and row["role"] == entry.role]
-        live = [row for row in mine if row["fired"] and not row["voided"]]
-        table.append(
-            {
-                "term": entry.term,
-                "role": entry.role,
-                "polarity": entry.polarity,
-                "occurrences": len(mine),
-                "hits": len(live),
-                "voided": sum(bool(row["fired"] and row["voided"]) for row in mine),
-                # Pairs decided by the tie rule (S5): decision 3's audit count.
-                "ties": sum(bool(row["fired"] and row["tie"]) for row in mine),
-                # Occurrences a hold word kept from pairing (S11).
-                "held": sum(row["held_by"] is not None for row in mine),
-                "documents": len({row["doc_id"] for row in live}),
-                "never_fired": not any(row["fired"] for row in mine),
-            }
-        )
+        term = entry.term
+        mine = [row for row in rows if row["term"] == term]
+        row = {
+            "term": term,
+            "role": entry.role,
+            "polarity": entry.polarity,
+            "occurrences": counts.get((term, "occurrences"), 0),
+            "documents": len(documents.get(term, ())),
+            "hits": counts.get((term, "hits"), 0),
+            "rows": len(mine),
+            "sample_size": sum(bool(r["sampled"]) for r in mine),
+            **{name: counts.get((term, name), 0) for name in SUMMARY_COUNTS[2:]},
+        }
+        if entry.role == "direction":
+            row["sample_size"] = row["paired_hits"]
+            row["never_fires"] = row["paired_hits"] == 0
+        else:
+            row["never_fires"] = row["hits"] == 0
+        table.append(row)
     return pd.DataFrame(table)

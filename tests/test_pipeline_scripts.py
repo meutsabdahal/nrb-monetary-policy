@@ -247,3 +247,87 @@ def test_derivation_still_writes_an_unfrozen_lexicon(tmp_path, monkeypatch, caps
     assert "no segments" not in out
     text = (tmp_path / "lexicon.yaml").read_text(encoding="utf-8")
     assert '{term: "pause", count: 0}' in text and "count: 5" not in text
+
+
+def audit_project(root: Path) -> Path:
+    """A lexicon_dev statement with body and front-matter segments, a held-out one."""
+    from test_stance import SETTINGS, TERMS
+
+    for folder in ("config", "interim"):
+        (root / folder).mkdir()
+    rows = []
+    for doc_id in ("mp_dev", "mp_test"):
+        row = dict.fromkeys(COLUMNS, "")
+        row.update(doc_id=doc_id, pdf_status="available")
+        rows.append(row)
+    write_registry(rows, root / "registry.csv")
+    texts = [
+        (None, "The CRR was raised in the front matter of the year."),
+        (1, "The CRR was raised by one percentage point this year."),
+        (1, "The SLR was kept unchanged though other rates were raised."),
+        (1, "Repo auctions injected liquidity, but the bank rate stayed."),
+    ]
+    for doc_id in ("mp_dev", "mp_test"):
+        pd.DataFrame(
+            {
+                "doc_id": doc_id,
+                "seg_id": range(1, len(texts) + 1),
+                "para_id": pd.array([p for p, _ in texts], dtype="Int64"),
+                "text": [t for _, t in texts],
+                "is_prose": True,
+                "section_id": pd.array([p for p, _ in texts], dtype="Int64"),
+                "section": pd.array(["Review" if p else None for p, _ in texts], dtype="string"),
+            }
+        ).to_parquet(root / "interim" / f"{doc_id}.segments.parquet", index=False)
+    values = {"rules": [{"id": "R4", "window_tokens": 12}], "frozen": False, "terms": TERMS}
+    (root / "lexicon.yaml").write_text(yaml.safe_dump(values), encoding="utf-8")
+    config = {
+        "scoring_scope": "body",
+        "paths": {"interim": "interim"},
+        "segmentation": {"segments_name": "{doc_id}.segments.parquet"},
+        "registry": {"path": "registry.csv"},
+        "splits": {"lexicon_dev": ["mp_dev"], "lexicon_test": ["mp_test"]},
+        "stance": {
+            "lexicon": "lexicon.yaml",
+            **SETTINGS,
+            "r6": {
+                "worksheet": "r6.csv",
+                "summary": "r6_summary.csv",
+                "sample_size": 40,
+                "seed": 3,
+            },
+        },  # fmt: skip
+    }
+    path = root / "config" / "config.yaml"
+    path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    return path
+
+
+def test_audit_writes_the_r6_worksheet_and_summary_on_the_body(tmp_path, monkeypatch, capsys):
+    from nrbnlp.lexicon_derivation import WORKSHEET_COLUMNS
+
+    config = audit_project(tmp_path)
+    assert run(monkeypatch, "07b_audit", config) == 0
+    worksheet = pd.read_csv(tmp_path / "r6.csv", keep_default_na=False)
+    assert list(worksheet.columns) == list(WORKSHEET_COLUMNS)
+    # Body only, and never the lexicon_test statement: the front matter's CRR is not read.
+    assert set(worksheet["doc_id"]) == {"mp_dev"}
+    found = zip(worksheet["seg_id"], worksheet["term"], worksheet["row_type"], strict=True)
+    assert sorted(found) == [
+        (2, "cash reserve ratio", "hit"),
+        (3, "statutory liquidity requirement", "held"),
+        (4, "repo", "hit"),
+    ]
+    assert set(worksheet["monetary"]) == {""} and set(worksheet["hold_correct"]) == {""}
+    summary = pd.read_csv(tmp_path / "r6_summary.csv").set_index("term")
+    assert summary.at["policy rate", "unscored"] == 0
+    assert summary.at["cash reserve ratio", "occurrences"] == 1
+    assert bool(summary.at["tightening", "never_fires"])
+    # Counts per term only: no per-document score or total.
+    assert list(summary.reset_index().columns) == [
+        "term", "role", "polarity", "occurrences", "documents", "hits", "rows", "sample_size",
+        "ties", "held", "negation_voided", "in_blocked", "unscored", "paired_hits", "unpaired",
+        "never_fires",
+    ]  # fmt: skip
+    out = capsys.readouterr().out
+    assert "held, by hold word: kept 1" in out and "never fire:" in out

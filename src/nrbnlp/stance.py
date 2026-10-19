@@ -109,6 +109,17 @@ class Hold:
 
 
 @dataclass(frozen=True)
+class Occurrence:
+    """An entry's form as the engine resolved it in a segment (S3, S4), for the audit."""
+
+    term: str
+    role: str
+    form: str
+    start: int  # token index of the first token
+    last: int  # token index of the last token, inclusive
+
+
+@dataclass(frozen=True)
 class _Match:
     entry: Entry
     form: str
@@ -392,7 +403,17 @@ def segment_holds(text: str, lexicon: Lexicon) -> list[Hold]:
     return _segment(text, lexicon)[1]
 
 
-def _segment(text: str, lexicon: Lexicon) -> tuple[list[Hit], list[Hold]]:
+def segment_occurrences(text: str, lexicon: Lexicon) -> list[Occurrence]:
+    """Every occurrence the engine considered in one segment, in token order.
+
+    The first pass's two_way and direction occurrences and the second pass's one_way
+    occurrences, after blocked forms, anchors and overlaps (S3, S4), whether or not they
+    scored. Scoring does not use this; the audit counts from it.
+    """
+    return _segment(text, lexicon)[2]
+
+
+def _segment(text: str, lexicon: Lexicon) -> tuple[list[Hit], list[Hold], list[Occurrence]]:
     tokens = words(text)
     by_role = {role: [e for e in lexicon.entries if e.role == role] for role in POLARITIES}
     negators = _occurrences(tokens, lexicon.negators)
@@ -443,7 +464,11 @@ def _segment(text: str, lexicon: Lexicon) -> tuple[list[Hit], list[Hold]]:
                 voided=_negated(match.start, negators, lexicon.negation),
             )
         )
-    return sorted(hits, key=lambda h: h.start), sorted(held, key=lambda h: h.start)
+    occurrences = sorted(
+        (Occurrence(m.entry.term, m.entry.role, m.form, m.start, m.last) for m in first + second),
+        key=lambda o: o.start,
+    )
+    return sorted(hits, key=lambda h: h.start), sorted(held, key=lambda h: h.start), occurrences
 
 
 def document_scores(segments: Iterable[tuple[str, bool]], lexicon: Lexicon) -> dict[str, Any]:

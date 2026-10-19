@@ -489,3 +489,61 @@ The user's decisions on the draft roles of `2026-10-19_draft-roles.md`, recorded
 
 - **What it says:** both are withheld by R1, with 1 body occurrence each in lexicon_dev prose, so "the policy rate was cut" scores nothing.
 - **Where:** stated in `notes/limitations.md`. R1 is not changed.
+
+## Eighth amendment, 2026-10-19 (09:35 +0545)
+
+How the R6 worksheet's rows are defined and judged, recorded on the user's instruction (points A to D) before `07b_audit.py` runs on the approved roles. No audit row has been produced. The entries and amendments above are left as written.
+
+### H1. Rows (A)
+
+- **Where:** body-only lexicon_dev prose. `07b_audit.py` moves to the body scope in step 8.7, as R1 did in step 8.6, and calls `guard_lexicon_inputs` before reading anything.
+- **Rows are scored hits only:**
+  - one-way terms: each occurrence that scores;
+  - two-way instruments: each instrument hit, showing the direction word it took;
+  - held occurrences: one row each, as C1 specifies, with `held_by` and `hold_correct`.
+- **No rows of their own:**
+  - Direction words get none. A direction word's purity is computed from the instrument hits it took part in.
+  - Unpaired direction words and forms inside blocked collocations are counted in the summary.
+  - A hit voided by a negator does not score, so it is counted in the summary (negation-voided). The worksheet's negator column is therefore empty in every row.
+
+### H2. The judgement (B)
+
+- **`monetary` is y when both hold:**
+  - the term is used in its monetary policy sense;
+  - the hit's direction is right: the instrument was set, moved or held at the level in the direction scored.
+- **Otherwise it is n.**
+- **Purity:**
+  - A term's purity is the share of y among its judged rows.
+  - A direction word's purity is the share of y among every instrument hit it took part in.
+  - The threshold is R6's 0.9.
+- **Held rows (Claude's reading, for the user to confirm):**
+  - No direction was scored, so `monetary` judges the sense only.
+  - `hold_correct` judges the hold (C1: correct when the hold word says the instrument itself is unchanged).
+  - Held rows do not count in the instrument's purity. They count in their hold word's, per C1.
+
+### H3. Coverage (C)
+
+The summary counts, per instrument, the occurrences that did not score: no direction word in the window, and not held. This is a coverage figure, with no rows.
+
+### H4. Sampling (D)
+
+- **The sample:** where a term has more than 40 rows, a seeded random sample of 40 is judged for that term's purity (`stance.r6.sample_size`, `stance.r6.seed`). The worksheet marks the sampled rows (`sampled`).
+- **Instrument rows:** all of them stay in the worksheet. Direction-word purity uses every instrument hit, sampled or not.
+- **One-way rows:** a one-way term with more than 40 rows keeps only its sampled rows, since no other purity uses them.
+- **Held rows:** always all in the worksheet, judged per hold word. They are not part of the instrument's sample.
+- **R6 text:** the `how` of R6 in the lexicon file says "Judgement on every development occurrence". For a term with more than 40 rows, this decision judges a sample instead. The file's text is left as it is, for the user to decide.
+
+### H5. Outputs
+
+- **`reports/r6_worksheet.csv`:** one row per scored hit or held occurrence, with these columns:
+  - term, role, row_type (hit or held), doc_id, seg_id;
+  - span (the matched form as printed), stance (the direction scored), direction_word (the word taken, or for a held row the word it would have taken) and direction_term;
+  - held_by, negator, tie, sampled, sentence;
+  - monetary and hold_correct, both empty for the user.
+- **`reports/r6_summary.csv`, per term:**
+  - occurrences, documents (with an occurrence), hits (scored), rows, sample_size;
+  - ties, held (hold-blocked), negation_voided, in_blocked (occurrences inside blocked collocations);
+  - unscored (instruments: no direction word, not held), and for direction words paired_hits and unpaired;
+  - never_fires (no scored hit; for a direction word, no instrument hit).
+- **No per-document score or total is computed or shown.**
+- **Config:** these replace `stance.occurrences` and `stance.term_summary`, the file names in C1, which never held a row.
