@@ -125,14 +125,19 @@ lm:
   # may_month.preceded_by comes right before it ("mid-May 2020"), when a number is
   # within may_month.digit_window tokens before or after it in the same segment
   # ("15 May"), or, with capitalised_not_first, when it is capitalised and not the
-  # first word of its segment ("in May the Bank"). A token is a word or a run of
-  # digits. preceded_by and digit_window were fixed in the step 8.5 instruction, before
-  # the rule was run; capitalised_not_first was added on 2026-10-19 before any "may"
-  # was judged, from capitalisation counts only (notes/experiments/2026-10-19_lm-fixes.md).
+  # first word of its segment ("in May the Bank"). With digits_for_lower_case false,
+  # the number condition applies to a capitalised "may" only, so a lower-case "may" is
+  # the month only after preceded_by. A token is a word or a run of digits.
+  # preceded_by and digit_window were fixed in the step 8.5 instruction, before the
+  # rule was run; capitalised_not_first was added on 2026-10-19 before any "may" was
+  # judged, from capitalisation counts only; digits_for_lower_case was set to false on
+  # 2026-10-19 from the user's reading of two lexicon_dev cases, before H2 or any
+  # agreement run (notes/experiments/2026-10-19_lm-fixes.md).
   exclude_may_month: true
   may_month:
     preceded_by: ["mid-"]
     digit_window: 2
+    digits_for_lower_case: false
     capitalised_not_first: true
   # The check of the month rule (scripts/06b_lm_may_check.py): "may" tokens in the
   # prose segments (both scopes) of the statements in splits[split], drawn at random

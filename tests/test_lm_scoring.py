@@ -45,9 +45,16 @@ TOY_SEGMENTS = [
 LM_RULES = {
     "positive_years_only": True,
     "exclude_may_month": True,
-    "may_month": {"preceded_by": ["mid-"], "digit_window": 2, "capitalised_not_first": True},
+    "may_month": {
+        "preceded_by": ["mid-"],
+        "digit_window": 2,
+        "digits_for_lower_case": False,
+        "capitalised_not_first": True,
+    },
 }
-RULE = MayMonth(preceded_by=("mid-",), digit_window=2, capitalised_not_first=True)
+RULE = MayMonth(
+    preceded_by=("mid-",), digit_window=2, digits_for_lower_case=False, capitalised_not_first=True
+)
 CAPITAL = "capitalised, not the first word"
 
 
@@ -199,7 +206,7 @@ def month(text: str) -> list[str]:
         ("On 29th May the Bank acted.", [f"number within 2 tokens; {CAPITAL}"]),  # 29, th, May
         ("It was decided on 15 of May.", [f"number within 2 tokens; {CAPITAL}"]),
         ("May 15 was the date.", ["number within 2 tokens"]),  # the first word
-        ("Inflation may reach 7 percent.", ["number within 2 tokens"]),  # the rule errs
+        ("Inflation may reach 7 percent.", [""]),  # lower case: a number does not count
         ("Prices rose in May and June.", [CAPITAL]),
         ("January February March April May June", [CAPITAL]),  # a month-header row
         ("THE BANK MAY ACT.", [CAPITAL]),  # an upper-case first letter is capitalised
@@ -215,15 +222,34 @@ def test_month_rule(text: str, reasons: list[str]) -> None:
 
 
 def test_month_rule_without_the_capital_condition() -> None:
-    rule = MayMonth(preceded_by=("mid-",), digit_window=2, capitalised_not_first=False)
+    rule = MayMonth(
+        preceded_by=("mid-",), digit_window=2, digits_for_lower_case=False,
+        capitalised_not_first=False,
+    )  # fmt: skip
     reasons = month_reasons("Prices rose in May, and mid-May 2020.", rule)
     assert [r for r in reasons if r] == ["after mid-; number within 2 tokens"]
+
+
+def test_numbers_make_a_lower_case_may_a_month_only_when_configured() -> None:
+    text = "Of 25 companies, 1 may not comply, and in 2020 it may fail."
+    assert month(text) == ["", ""]
+    rule = MayMonth(
+        preceded_by=("mid-",), digit_window=2, digits_for_lower_case=True,
+        capitalised_not_first=True,
+    )  # fmt: skip
+    reasons = month_reasons(text, rule)
+    assert [r for w, r in zip(words(text), reasons, strict=True) if w == "MAY"] == [
+        "number within 2 tokens",
+        "number within 2 tokens",
+    ]
 
 
 def test_month_rule_reasons_follow_words() -> None:
     text = "The 2019 rate may rise by mid-May."
     assert len(month_reasons(text, RULE)) == len(words(text))
-    rule = MayMonth(preceded_by=(), digit_window=1, capitalised_not_first=False)
+    rule = MayMonth(
+        preceded_by=(), digit_window=1, digits_for_lower_case=True, capitalised_not_first=False
+    )
     assert month_reasons(text, rule) == [""] * 7
 
 

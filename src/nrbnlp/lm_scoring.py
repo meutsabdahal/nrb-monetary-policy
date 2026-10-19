@@ -10,7 +10,9 @@ Decision 8 of notes/experiments/2026-10-18_decisions-before-freeze.md, read from
   configured prefixes ("mid-May"), when a number is among the configured number of
   tokens before or after it in the same text ("15 May", "May 2020"), or, when
   capitalised_not_first is set, when it is capitalised and not the text's first word
-  ("in May the Bank") (lm.exclude_may_month and lm.may_month). It still counts as a
+  ("in May the Bank") (lm.exclude_may_month and lm.may_month). With
+  digits_for_lower_case false, the number condition applies to a capitalised "may"
+  only, so a lower-case one is the month only after a prefix. It still counts as a
   word.
 
 No stopword is removed: modal verbs such as "may", "could" and "will" are the signal.
@@ -56,12 +58,14 @@ _TOKEN = re.compile(rf"{_LETTERS}|\d+")
 class MayMonth:
     """When "may" is the month.
 
-    After one of preceded_by, with a number within digit_window tokens, or, when
-    capitalised_not_first is true, capitalised and not the first word of its text.
+    After one of preceded_by; with a number within digit_window tokens, when it is
+    capitalised or digits_for_lower_case is true; or, when capitalised_not_first is
+    true, capitalised and not the first word of its text.
     """
 
     preceded_by: tuple[str, ...]
     digit_window: int
+    digits_for_lower_case: bool
     capitalised_not_first: bool
 
 
@@ -73,6 +77,7 @@ def may_month_rule(settings: Mapping[str, Any]) -> MayMonth | None:
     return MayMonth(
         preceded_by=tuple(rule["preceded_by"]),
         digit_window=int(rule["digit_window"]),
+        digits_for_lower_case=bool(rule["digits_for_lower_case"]),
         capitalised_not_first=bool(rule["capitalised_not_first"]),
     )
 
@@ -114,9 +119,10 @@ def month_reasons(text: str, rule: MayMonth) -> list[str]:
     """For each word of text, in words() order, why it is the month "may", or "".
 
     The reason names each condition that holds, joined by "; ": the prefix that
-    precedes it, a number within the window, and capitalised after the first word. A
-    prefix counts only when no letter comes right before it. Capitalised means an
-    upper-case first letter, and the first word is the first of words(text).
+    precedes it, a number within the window (for a lower-case "may" only when
+    digits_for_lower_case is true), and capitalised after the first word. A prefix
+    counts only when no letter comes right before it. Capitalised means an upper-case
+    first letter, and the first word is the first of words(text).
     """
     tokens = list(_TOKEN.finditer(text))
     reasons = []
@@ -132,9 +138,10 @@ def month_reasons(text: str, rule: MayMonth) -> list[str]:
                     found.append(f"after {prefix}")
             window = rule.digit_window
             near = tokens[max(0, i - window) : i] + tokens[i + 1 : i + 1 + window]
-            if any(t[0][0].isdigit() for t in near):
+            capitalised = token[0][0].isupper()
+            if (capitalised or rule.digits_for_lower_case) and any(t[0][0].isdigit() for t in near):
                 found.append(f"number within {rule.digit_window} tokens")
-            if rule.capitalised_not_first and reasons and token[0][0].isupper():
+            if rule.capitalised_not_first and reasons and capitalised:
                 found.append("capitalised, not the first word")
         reasons.append("; ".join(found))
     return reasons

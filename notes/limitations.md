@@ -39,4 +39,6 @@ This is the single list of limitations the thesis states. Started on 2026-10-18 
 
 ## LM month rule
 
-14. **Four held-out "may" are unjudged.** Under the month rule of `dad3a83`, a lower-case "may" with a digit within two tokens is the month and counts in no LM list. Four such words are in lexicon_test statements, all in the body: 2 in mp_2077_78, 1 in mp_2080_81 and 1 in mp_2081_82. They were counted, not read, and stay unjudged until step 8.10 has run and been logged. If any is the modal, LM's uncertainty and weak-modal counts for its statement are short by that word. (`2026-10-19_lm-fixes.md`.)
+14. **Four held-out "may" are unjudged.** Four lower-case "may" with a digit within two tokens are in lexicon_test statements, all in the body: 2 in mp_2077_78, 1 in mp_2080_81 and 1 in mp_2081_82. They were counted, not read, and stay unjudged until step 8.10 has run and been logged. (`2026-10-19_lm-fixes.md`.)
+    - **Under the rule of `dad3a83`** they were months, in no LM list.
+    - **Since 2026-10-19 (08:38)** a lower-case "may" is a month only after "mid-", so they count as modals, in Uncertainty and Weak_Modal. If any is in fact the month, its statement's counts are one word too high.
