@@ -197,3 +197,9 @@ The user's decisions on the flags above are recorded with their reasons in the s
 
 - **A direction word never scores alone.** Its count is how often it occurs, not how often it pairs with an instrument (R4); that is for the R6 audit.
 - **Tests:** 456 passed. Ruff is clean.
+
+## Approval, 2026-10-19 (09:30 +0545)
+
+- **The user's decision:** all 32 entries of the revised table above are approved, in the user's words "Approve all 32 entries". Each entry's `status` is now `approved`, and the comment above `terms` says so. No role, polarity, rate_term, form or blocked collocation changed.
+- **Lexicon digest:** `18f9434ff9f1`. `frozen` stays false: the R6 audit (step 8.7) and the freeze come next.
+- **07 leaves the entries alone:** `07_derive_lexicon.py` reran at 09:30:19 and left every entry untouched; `reports/r1_counts.csv` is unchanged. The script writes only the withheld block, and refuses if the terms would change or if R1 would withhold a term that has an entry.
