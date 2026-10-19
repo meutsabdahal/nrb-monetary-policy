@@ -1,14 +1,23 @@
 """Loughran-McDonald word-list scores of statement prose.
 
-A word is in a category when its row of the Master Dictionary has a non-zero value in
-that category's column. The columns hold the year a word joined the list; a negative
-year marks a word dropped from it, and is non-zero too, so it counts. No stopword is
-removed: modal verbs such as "may", "could" and "will" are the signal.
+Decision 8 of notes/experiments/2026-10-18_decisions-before-freeze.md, read from config:
+
+- A word is in a category when its row of the Master Dictionary holds a positive year
+  in that category's column (lm.positive_years_only). The columns hold the year a word
+  joined the list, and a negative year marks a word LM removed from it. With
+  positive_years_only false, any non-zero value counts, as before decision 8.
+- "may" is the month, and counts in no category, when it follows one of the
+  configured prefixes ("mid-May") or a number is among the configured number of
+  tokens before or after it in the same text ("15 May", "May 2020")
+  (lm.exclude_may_month and lm.may_month). It still counts as a word.
+
+No stopword is removed: modal verbs such as "may", "could" and "will" are the signal.
 
 Words are runs of letters, upper-cased. An apostrophe inside a word is kept ("NRB's"
 is one word) and a hyphen splits ("mid-May" is two), since the dictionary has no
-hyphenated entries. Numbers are not words. A proportion is a category's words over
-all words, whether or not they are in the dictionary.
+hyphenated entries. Numbers are not words. For the month rule a token is a word or a
+run of digits, so "5.5" is two tokens and "15th" is the tokens 15 and th. A proportion
+is a category's words over all words, whether or not they are in the dictionary.
 """
 
 import csv
@@ -16,7 +25,9 @@ import math
 import re
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 CATEGORIES = (
     "Uncertainty",
@@ -28,13 +39,41 @@ CATEGORIES = (
     "Constraining",
 )
 
-_WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
+# The word the month rule applies to, upper-cased as words() returns it, and the key
+# under which category_counts counts the "may" words it takes for the month.
+MAY = "MAY"
+MAY_MONTH = "may_month"
+
+_LETTERS = r"[^\W\d_]+(?:['’][^\W\d_]+)*"
+_WORD = re.compile(_LETTERS)
+# Words and runs of digits, for the month rule. Its letter matches are exactly _WORD's.
+_TOKEN = re.compile(rf"{_LETTERS}|\d+")
+
+
+@dataclass(frozen=True)
+class MayMonth:
+    """When "may" is the month: after one of preceded_by, or a number within digit_window."""
+
+    preceded_by: tuple[str, ...]
+    digit_window: int
+
+
+def may_month_rule(settings: Mapping[str, Any]) -> MayMonth | None:
+    """The month rule from config's lm section, or None when exclude_may_month is false."""
+    if not settings["exclude_may_month"]:
+        return None
+    rule = settings["may_month"]
+    return MayMonth(preceded_by=tuple(rule["preceded_by"]), digit_window=int(rule["digit_window"]))
 
 
 def load_dictionary(
-    path: Path, categories: Sequence[str] = CATEGORIES
+    path: Path, categories: Sequence[str] = CATEGORIES, *, positive_years_only: bool
 ) -> dict[str, frozenset[str]]:
-    """The upper-case words of each category: those with a non-zero value in its column."""
+    """The upper-case words of each category.
+
+    A word is in a category when its value in that column is a positive year, or with
+    positive_years_only false, any non-zero value (a negative year included).
+    """
     # The csv module, not pandas, which would read the word NULL as a missing value.
     with path.open(encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
@@ -44,7 +83,8 @@ def load_dictionary(
         members: dict[str, set[str]] = {category: set() for category in categories}
         for row in reader:
             for category in categories:
-                if int(row[category]) != 0:
+                year = int(row[category])
+                if year > 0 or (year < 0 and not positive_years_only):
                     members[category].add(row["Word"].upper())
     return {category: frozenset(words) for category, words in members.items()}
 
@@ -59,18 +99,69 @@ def word_spans(text: str) -> list[tuple[int, int]]:
     return [match.span() for match in _WORD.finditer(text)]
 
 
-def score(texts: Iterable[str], dictionary: Mapping[str, frozenset[str]]) -> dict[str, float]:
-    """Total words, each category's count and proportion, and modal confidence.
+def month_reasons(text: str, rule: MayMonth) -> list[str]:
+    """For each word of text, in words() order, why it is the month "may", or "".
+
+    The reason names the prefix that precedes it, a number within the window, or both
+    joined by "; ". A prefix counts only when no letter comes right before it.
+    """
+    tokens = list(_TOKEN.finditer(text))
+    reasons = []
+    for i, token in enumerate(tokens):
+        if token[0][0].isdigit():
+            continue
+        found = []
+        if token[0].upper() == MAY:
+            before = text[: token.start()].lower()
+            for prefix in rule.preceded_by:
+                start = len(before) - len(prefix)
+                if before.endswith(prefix.lower()) and not (start and before[start - 1].isalpha()):
+                    found.append(f"after {prefix}")
+            window = rule.digit_window
+            near = tokens[max(0, i - window) : i] + tokens[i + 1 : i + 1 + window]
+            if any(t[0][0].isdigit() for t in near):
+                found.append(f"number within {rule.digit_window} tokens")
+        reasons.append("; ".join(found))
+    return reasons
+
+
+def category_counts(
+    text: str, dictionary: Mapping[str, frozenset[str]], may_month: MayMonth | None
+) -> tuple[int, Counter[str]]:
+    """Words in text and each category's words in it, the month "may" in none.
+
+    The counter also holds MAY_MONTH, the number of "may" words taken for the month.
+    """
+    found = words(text)
+    months = month_reasons(text, may_month) if may_month else [""] * len(found)
+    counts = Counter[str]()
+    for word, month in zip(found, months, strict=True):
+        if month:
+            counts[MAY_MONTH] += 1
+        else:
+            counts.update(category for category, members in dictionary.items() if word in members)
+    return len(found), counts
+
+
+def score(
+    texts: Iterable[str],
+    dictionary: Mapping[str, frozenset[str]],
+    *,
+    may_month: MayMonth | None,
+) -> dict[str, float]:
+    """Total words, each category's count and proportion, modal confidence, and months.
 
     Columns are named after the lower-cased category, as in uncertainty_count and
-    uncertainty_prop. Modal confidence is strong / (strong + weak) modal words. Both
-    are NaN when undefined: proportions without words, modal confidence without modals.
+    uncertainty_prop. Modal confidence is strong / (strong + weak) modal words, a
+    descriptive figure (h2.modal_confidence). Both are NaN when undefined: proportions
+    without words, modal confidence without modals. may_month_count is the number of
+    "may" words taken for the month and counted in no category (0 without the rule).
     """
     total, counts = 0, Counter[str]()
     for text in texts:
-        for word in words(text):
-            total += 1
-            counts.update(category for category, members in dictionary.items() if word in members)
+        n, found = category_counts(text, dictionary, may_month)
+        total += n
+        counts += found
     row: dict[str, float] = {"total_words": total}
     for category in dictionary:
         name = category.lower()
@@ -78,4 +169,5 @@ def score(texts: Iterable[str], dictionary: Mapping[str, frozenset[str]]) -> dic
         row[f"{name}_prop"] = counts[category] / total if total else math.nan
     strong, weak = counts["Strong_Modal"], counts["Weak_Modal"]
     row["modal_confidence"] = strong / (strong + weak) if strong + weak else math.nan
+    row[f"{MAY_MONTH}_count"] = counts[MAY_MONTH]
     return row

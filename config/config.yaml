@@ -114,14 +114,30 @@ scoring_scope: body
 
 lm:
   # Loughran-McDonald Master Dictionary: licensed and git-ignored, download it
-  # separately. A word is in a category when that category's column is non-zero.
+  # separately.
   dictionary: data/lexicons/Loughran-McDonald_MasterDictionary_1993-2025.csv
-  # Decision 8 in notes/experiments/2026-10-18_decisions-before-freeze.md, replacing
-  # the non-zero rule above once wired: a word counts only when its category column
-  # holds a positive year (words LM marks as dropped no longer count), and "may" is
-  # not counted when it is the month. No code reads these keys yet.
+  # Decision 8 in notes/experiments/2026-10-18_decisions-before-freeze.md, wired in
+  # step 8.5 (nrbnlp.lm_scoring). A word is in a category only when that category's
+  # column holds a positive year; a negative year marks a word LM removed. False
+  # restores the non-zero rule of 2026-10-17.
   positive_years_only: true
+  # "may" is the month, and counts in no category (it is still a word), when one of
+  # may_month.preceded_by comes right before it ("mid-May 2020"), or a number is
+  # within may_month.digit_window tokens before or after it in the same segment
+  # ("15 May"). A token is a word or a run of digits. Fixed in the step 8.5
+  # instruction, before the rule was run.
   exclude_may_month: true
+  may_month:
+    preceded_by: ["mid-"]
+    digit_window: 2
+  # The check of the month rule: a seeded random sample of "may" tokens from every
+  # statement's prose segments (both scopes), each with its segment, the rule's verdict
+  # and an empty judgement column for the user (scripts/06b_lm_may_check.py). The seed
+  # was set before the sample was drawn.
+  may_check:
+    path: reports/lm_may_check.csv
+    sample_size: 50
+    seed: 20261019
   # Per-document scores of prose segments.
   path: data/processed/lm_scores.csv
 
@@ -301,14 +317,16 @@ periods:
   confirmed: false
 
 h2:
-  # H2: LM uncertainty (and modal confidence) in shock against stable statements, as
-  # Cohen's d with a percentile bootstrap interval, resampling within each group.
-  # Fixed before any H2 result.
+  # H2: LM uncertainty in shock against stable statements, as Cohen's d with a
+  # percentile bootstrap interval, resampling within each group. Fixed before any H2
+  # result.
   bootstrap_seed: 20261018
   bootstrap_draws: 10000
   interval: 0.95
   # Decision 8 in notes/experiments/2026-10-18_decisions-before-freeze.md: modal
-  # confidence is descriptive only, not tested in H2. No code reads this key yet.
+  # confidence is descriptive only, not tested in H2. descriptive reports each group's
+  # mean and SD with no Cohen's d, interval or leave-one-out; tested treats it as
+  # uncertainty_prop. Read by scripts/11_h2.py (nrbnlp.h2.measure_roles).
   modal_confidence: descriptive
   effects: reports/h2_effects.csv
   leave_one_out: reports/h2_leave_one_out.csv

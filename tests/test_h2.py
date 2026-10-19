@@ -16,6 +16,7 @@ from nrbnlp.h2 import (
     bootstrap_interval,
     cohens_d,
     comparisons,
+    measure_roles,
     plot_uncertainty,
     shock_problems,
     summary_markdown,
@@ -23,6 +24,9 @@ from nrbnlp.h2 import (
 from nrbnlp.registry import COLUMNS, write_registry
 
 BOOTSTRAP = {"bootstrap_seed": 7, "bootstrap_draws": 2000, "interval": 0.95}
+# The configured roles (h2.modal_confidence: descriptive), and both measures tested.
+ROLES = {"uncertainty_prop": "tested", "modal_confidence": "descriptive"}
+BOTH_TESTED = {"uncertainty_prop": "tested", "modal_confidence": "tested"}
 SHOCKS = {"quake": ["mp_c"], "virus": ["mp_f", "mp_g"]}
 UNCERTAINTY = {"mp_a": 0.004, "mp_b": 0.005, "mp_c": 0.009, "mp_d": 0.0045, "mp_e": 0.0035,
                "mp_f": 0.007, "mp_g": 0.006, "mp_h": 0.004}  # fmt: skip
@@ -130,7 +134,7 @@ def test_bootstrap_counts_draws_without_a_d():
 
 
 def test_each_shock_and_all_shocks_against_the_same_stable_group():
-    effects, _ = comparisons(scores(), SHOCKS, BOOTSTRAP)
+    effects, _ = comparisons(scores(), SHOCKS, BOOTSTRAP, ROLES)
     assert set(effects["measure"]) == set(MEASURES)
     rows = pick(effects, measure="uncertainty_prop").set_index("comparison")
     assert list(rows.index) == [ALL_SHOCKS, "quake", "virus"]
@@ -144,7 +148,7 @@ def test_each_shock_and_all_shocks_against_the_same_stable_group():
 
 
 def test_each_comparison_draws_from_its_own_seeded_generator():
-    effects, _ = comparisons(scores(), SHOCKS, BOOTSTRAP)
+    effects, _ = comparisons(scores(), SHOCKS, BOOTSTRAP, ROLES)
     row = pick(effects, measure="uncertainty_prop", comparison="virus").iloc[0]
     stable = [0.004, 0.005, 0.0045, 0.0035, 0.004]
     low, high, _ = bootstrap_interval([0.007, 0.006], stable, 2000, 7, 0.95)
@@ -161,7 +165,7 @@ def test_leave_one_out_drops_every_statement_and_names_sign_flips():
             "modal_confidence": [0.9] * 7,
         }
     )
-    effects, loo = comparisons(frame, {"shock": ["big", "small"]}, BOOTSTRAP)
+    effects, loo = comparisons(frame, {"shock": ["big", "small"]}, BOOTSTRAP, BOTH_TESTED)
     rows = pick(loo, measure="uncertainty_prop", comparison="shock")
     assert sorted(rows["dropped"]) == ["big", "s1", "s2", "s3", "s4", "s5", "small"]
     assert set(pick(rows, dropped="big")["dropped_from"]) == {"shock"}
@@ -173,12 +177,53 @@ def test_leave_one_out_drops_every_statement_and_names_sign_flips():
     assert math.isnan(constant["cohens_d"]) and constant["loo_sign_flipped_by"] == ""
 
 
+# Measure roles (h2.modal_confidence)
+
+
+def test_only_uncertainty_is_always_tested():
+    assert measure_roles({"modal_confidence": "descriptive"}) == ROLES
+    assert measure_roles({"modal_confidence": "tested"}) == BOTH_TESTED
+    for value in (None, "exploratory"):
+        with pytest.raises(ValueError, match="h2.modal_confidence"):
+            measure_roles({"modal_confidence": value})
+
+
+def test_a_descriptive_measure_has_means_and_sds_only():
+    effects, loo = comparisons(scores(), SHOCKS, BOOTSTRAP, ROLES)
+    rows = pick(effects, measure="modal_confidence").set_index("comparison")
+    assert set(rows["role"]) == {"descriptive"}
+    assert list(rows["n_shock"]) == [3, 1, 2]
+    stable = [0.9 - 10 * v for v in (0.004, 0.005, 0.0045, 0.0035, 0.004)]
+    assert rows.at["virus", "mean_stable"] == pytest.approx(sum(stable) / 5)
+    assert rows.at["virus", "sd_shock"] == pytest.approx(pd.Series([0.83, 0.84]).std())
+    for column in ("cohens_d", "ci_low", "ci_high", "loo_d_min", "loo_d_max"):
+        assert rows[column].isna().all(), column
+    assert "not tested" in rows.at["virus", "note"]
+    assert set(loo["measure"]) == {"uncertainty_prop"}
+    tested = pick(effects, measure="uncertainty_prop")
+    assert set(tested["role"]) == {"tested"} and tested["cohens_d"].notna().all()
+
+
+def test_a_tested_modal_confidence_is_compared_as_uncertainty_is():
+    effects, loo = comparisons(scores(), SHOCKS, BOOTSTRAP, BOTH_TESTED)
+    row = pick(effects, measure="modal_confidence", comparison="virus").iloc[0]
+    stable = [0.9 - 10 * v for v in (0.004, 0.005, 0.0045, 0.0035, 0.004)]
+    assert row["cohens_d"] == pytest.approx(cohens_d([0.83, 0.84], stable))
+    assert set(loo["measure"]) == set(MEASURES)
+
+
 def test_summary_names_both_measures_the_interval_and_flips():
-    effects, _ = comparisons(scores(), SHOCKS, BOOTSTRAP)
+    effects, _ = comparisons(scores(), SHOCKS, BOOTSTRAP, ROLES)
     text = summary_markdown(effects, ["context line"], "fig.png")
-    assert "## uncertainty_prop" in text and "## modal_confidence" in text
+    assert "## uncertainty_prop" in text and "## modal_confidence (descriptive, not tested)" in text
     assert "- context line" in text and "percentile bootstrap" in text
     assert "| quake | 1 | 5 |" in text and "flipped by" in text.lower()
+    assert "Tested in H2: uncertainty_prop." in text
+    descriptive = text.split("## modal_confidence")[1]
+    assert "SD shock" in descriptive and "| d |" not in descriptive
+    both = summary_markdown(comparisons(scores(), SHOCKS, BOOTSTRAP, BOTH_TESTED)[0], [], "f.png")
+    assert "## modal_confidence\n" in both
+    assert "Tested in H2: uncertainty_prop, modal_confidence." in both
 
 
 def test_figure_is_written(tmp_path):
@@ -199,7 +244,12 @@ def load_script():
     return module
 
 
-def make_project(root: Path, confirmed: bool, frame: pd.DataFrame | None = None) -> Path:
+def make_project(
+    root: Path,
+    confirmed: bool,
+    frame: pd.DataFrame | None = None,
+    modal_confidence: str = "descriptive",
+) -> Path:
     (root / "config").mkdir()
     values = {
         "scoring_scope": "body",
@@ -208,6 +258,7 @@ def make_project(root: Path, confirmed: bool, frame: pd.DataFrame | None = None)
         "periods": {"shock": SHOCKS, "confirmed": confirmed},
         "h2": {
             **BOOTSTRAP,
+            "modal_confidence": modal_confidence,
             "effects": "reports/h2_effects.csv",
             "leave_one_out": "reports/h2_leave_one_out.csv",
             "summary": "reports/h2_summary.md",
@@ -248,3 +299,17 @@ def test_script_writes_every_output(tmp_path, monkeypatch, capsys):
     assert "seed 7" in summary and "quake mp_c" in summary
     assert (reports / "figures" / "h2.png").is_file()
     assert "wrote" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("role", ["descriptive", "tested"])
+def test_script_reads_the_role_of_modal_confidence_from_config(tmp_path, monkeypatch, role):
+    config = make_project(tmp_path, confirmed=True, modal_confidence=role)
+    assert run(monkeypatch, config) == 0
+    effects = pd.read_csv(tmp_path / "reports" / "h2_effects.csv")
+    modal = pick(effects, measure="modal_confidence")
+    assert set(modal["role"]) == {role}
+    assert modal["cohens_d"].notna().all() == (role == "tested")
+    loo = pd.read_csv(tmp_path / "reports" / "h2_leave_one_out.csv")
+    assert ("modal_confidence" in set(loo["measure"])) == (role == "tested")
+    summary = (tmp_path / "reports" / "h2_summary.md").read_text(encoding="utf-8")
+    assert f"modal_confidence {role}" in summary

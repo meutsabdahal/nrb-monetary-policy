@@ -15,7 +15,9 @@ measures over NRB's annual English monetary policy statements, FY 2066/67 to 208
   secondary figure. The inclusion rules, the scoring spec and the terms are in
   `data/stance_lexicon/hawkish_dovish.yaml`.
 - **Epistemic uncertainty.** The Loughran-McDonald Uncertainty word list gives the share
-  of prose words, with no stopword removal.
+  of prose words, with no stopword removal. A word counts only when its dictionary year
+  is positive, and "may" the month counts in no list (`lm` in config). Modal confidence
+  is reported, as a descriptive figure only.
 
 Neither measure is sentiment or tone. FinBERT (ProsusAI/finbert, inference only) is a
 comparison instrument, never ground truth. IndicTrans2 translation of the Nepali
@@ -55,6 +57,7 @@ tracked file. This is deliberate.
 | Shock statements listed and their release dates confirmed | `periods.shock`, `periods.confirmed` | 11, 15 |
 | Variant lexicons allowed to rescore held-out statements | `sensitivity.allow_held_out_variants` | 14, 15 |
 | Nepali text available as Unicode Devanagari | the Nepali PDFs (now set in the legacy Preeti font) | 13 (`make mt-check`), which is dropped from the thesis |
+| Each sampled "may" judged month or modal | `judgement` column of `reports/lm_may_check.csv` | 06b's precision and recall (`make may-check`) |
 
 The split into lexicon_dev and lexicon_test was drawn once and is never edited.
 Held-out statements are scored once, with the frozen lexicon.
@@ -65,8 +68,9 @@ Held-out statements are scored once, with the frozen lexicon.
 make install   # uv, all dependency groups, CPU-only torch
 make test      # unit tests, all on synthetic data
 make lint      # ruff check and format check
-make all       # every pipeline script in order, except 13; stops at the first failure
+make all       # every pipeline script in order, except 06b and 13; stops at the first failure
 make mt-check  # the translation check (13) on its own; dropped from the thesis
+make may-check # the "may" sample (06b); run again after judging it for precision and recall
 ```
 
 `make all` runs the scripts with `uv run python`. To use an existing environment
@@ -93,12 +97,13 @@ are never replaced.
 | `04_baseline.py` | Checks segment counts against the accepted baseline (accepting a new baseline is a separate, manual step) | (exit status) |
 | `05_comparability.py` | Length, pages, prose and translation note per statement | `reports/comparability.csv` |
 | `06_score_lm.py` | Loughran-McDonald proportions per statement | `data/processed/lm_scores.csv` |
+| `06b_lm_may_check.py` | Seeded sample of "may" tokens with the month rule's verdict, for the user to judge; once judged, the rule's precision and recall; `make may-check` only | `reports/lm_may_check.csv` |
 | `07_derive_lexicon.py` | R1 counts on lexicon_dev; never rewrites a frozen lexicon | `reports/r1_counts.csv` |
 | `07b_audit.py` | Every lexicon term occurrence on lexicon_dev, for R6 | `reports/stance_occurrences.csv` |
 | `08_score_finbert.py` | FinBERT probabilities per sentence and per statement | `data/processed/finbert_*.csv` |
 | `09_stance_oos.py` | Stance scores of every statement (the one scoring of held-out statements); fits against the policy rate | `data/processed/stance_scores.csv`, `reports/stance_oos.*` |
 | `10_h1.py` | H1: primary and exploratory associations, leave-one-out, figure | `reports/h1_*` |
-| `11_h2.py` | H2: Cohen's d with a seeded bootstrap interval, leave-one-out, figure | `reports/h2_*` |
+| `11_h2.py` | H2 on uncertainty: Cohen's d with a seeded bootstrap interval, leave-one-out, figure; modal confidence as group means only (`h2.modal_confidence`) | `reports/h2_*` |
 | `12_agreement.py` | Agreement between FinBERT, net stance and LM uncertainty | `reports/agreement*` |
 | `13_mt_check.py` | Devanagari audit, IndicTrans2 translation and the same measures on it; `make mt-check` only | `reports/mt_*` |
 | `14_sensitivity.py` | H1 primary result under lexicon variants | `reports/sensitivity.*` |

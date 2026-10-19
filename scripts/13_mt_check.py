@@ -24,7 +24,7 @@ import pandas as pd
 from nrbnlp import finbert
 from nrbnlp.config import load_config
 from nrbnlp.extraction import extract_pdf
-from nrbnlp.lm_scoring import load_dictionary, score
+from nrbnlp.lm_scoring import load_dictionary, may_month_rule, score
 from nrbnlp.mt_check import SOURCES, compare, summary_markdown
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.scope import scope_of, scoped, scoped_path
@@ -78,7 +78,10 @@ def instruments(config) -> tuple[dict, list[str]]:
     lm = config.values["lm"]
     lm_path = scoped_path(config, lm["path"])
     if lm_path.is_file() and config.path(lm["dictionary"]).is_file():
-        ready["dictionary"] = load_dictionary(config.path(lm["dictionary"]))
+        ready["dictionary"] = load_dictionary(
+            config.path(lm["dictionary"]), positive_years_only=lm["positive_years_only"]
+        )
+        ready["may_month"] = may_month_rule(lm)
         ready["lm"] = pd.read_csv(lm_path)
     else:
         problems.append(
@@ -210,7 +213,7 @@ def main() -> int:
                 "doc_id": doc_id,
                 "nepali_sentences": len(sentences),
                 **document_scores(((s.text, s.is_prose) for s in segments), ready["lexicon"]),
-                **score(prose, ready["dictionary"]),
+                **score(prose, ready["dictionary"], may_month=ready["may_month"]),
                 **finbert.document_scores(prose, fb_results),
             }
         )

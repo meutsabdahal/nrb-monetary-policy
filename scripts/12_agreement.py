@@ -34,7 +34,7 @@ from nrbnlp.agreement import (
     summary_markdown,
 )
 from nrbnlp.config import load_config
-from nrbnlp.lm_scoring import load_dictionary, words
+from nrbnlp.lm_scoring import category_counts, load_dictionary, may_month_rule
 from nrbnlp.registry import read_unavailable, unavailable_line
 from nrbnlp.scope import SCOPE_COLUMNS, in_scope, scope_of, scoped, scoped_path
 from nrbnlp.stance import VERSIONS, load_lexicon, segment_hits, versioned, without_rate_terms
@@ -59,7 +59,11 @@ def available(config) -> tuple[dict[str, pd.Series], dict[str, str], dict]:
     lm_path = scoped_path(config, lm["path"])
     if lm_path.is_file() and config.path(lm["dictionary"]).is_file():
         values["lm_uncertainty"] = pd.read_csv(lm_path).set_index("doc_id")["uncertainty_prop"]
-        inputs["uncertainty"] = load_dictionary(config.path(lm["dictionary"]))["Uncertainty"]
+        dictionary = load_dictionary(
+            config.path(lm["dictionary"]), positive_years_only=lm["positive_years_only"]
+        )
+        inputs["uncertainty"] = {"Uncertainty": dictionary["Uncertainty"]}
+        inputs["may_month"] = may_month_rule(lm)
     else:
         missing["lm_uncertainty"] = f"no LM scores or dictionary ({lm['path']})"
     stance = config.values["stance"]
@@ -101,10 +105,13 @@ def sentence_table(config, doc_id: str, instruments: tuple[str, str], inputs) ->
             raise ValueError(f"{doc_id}: FinBERT sentences do not match the prose segments")
         table = merged
     if "lm_uncertainty" in instruments:
-        tokens = [words(text) for text in table["text"]]
-        uncertainty = inputs["uncertainty"]
-        table["words"] = [len(t) for t in tokens]
-        table["uncertainty_words"] = [sum(w in uncertainty for w in t) for t in tokens]
+        # Counted as 06 counts them (nrbnlp.lm_scoring), the month "may" left out.
+        counted = [
+            category_counts(text, inputs["uncertainty"], inputs["may_month"])
+            for text in table["text"]
+        ]
+        table["words"] = [n for n, _ in counted]
+        table["uncertainty_words"] = [c["Uncertainty"] for _, c in counted]
     for version in VERSIONS:
         if versioned("net_stance", version) not in instruments:
             continue

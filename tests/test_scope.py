@@ -12,6 +12,7 @@ import yaml
 from nrbnlp import finbert, lm_scoring
 from nrbnlp.registry import COLUMNS, write_registry
 from nrbnlp.scope import headings, in_scope, scope_of, scoped
+from test_lm_scoring import LM_RULES
 
 TITLES = {
     1: "Review of the Monetary and Financial Situation",
@@ -121,7 +122,7 @@ def make_project(root: Path, scope: str = "body") -> Path:
             "segments_name": "{doc_id}.segments.parquet",
             "body_scope_report": "reports/body_scope.csv",
         },
-        "lm": {"dictionary": "lm.csv", "path": "processed/lm_scores.csv"},
+        "lm": {"dictionary": "lm.csv", "path": "processed/lm_scores.csv", **LM_RULES},
         "finbert": {
             "model": "fb",
             "revision": "r1",

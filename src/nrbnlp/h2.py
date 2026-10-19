@@ -2,11 +2,16 @@
 
 Which statements are shocks comes from config (periods.shock), set by the user and
 never chosen here (AGENTS.md section 5). Every other LM-scored statement is stable.
-For each measure (uncertainty_prop, and modal_confidence the same way), three
-comparisons: all shock statements against stable, and each shock alone against
-stable.
+For each measure, three comparisons: all shock statements against stable, and each
+shock alone against stable.
 
-Each comparison gives both groups' means and SDs and Cohen's d, (mean shock - mean
+H2 tests uncertainty_prop only. Modal confidence takes the role set in
+h2.modal_confidence (decision 8 of
+notes/experiments/2026-10-18_decisions-before-freeze.md): descriptive, so its rows give
+both groups' means and SDs and nothing else, or tested, so it is treated as
+uncertainty_prop is.
+
+Each tested comparison gives both groups' means and SDs and Cohen's d, (mean shock - mean
 stable) / pooled SD, with the pooled SD from both groups' squared deviations over
 n_shock + n_stable - 2. The interval is a percentile bootstrap: each draw resamples
 each group with replacement, within the group, from a generator seeded with the
@@ -29,11 +34,28 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 MEASURES = ("uncertainty_prop", "modal_confidence")
+# H2 tests this measure; the role of the other comes from config (measure_roles).
+TESTED = "uncertainty_prop"
+ROLES = ("tested", "descriptive")
 ALL_SHOCKS = "all_shocks"
+EFFECT_COLUMNS = [
+    "measure", "role", "comparison", "n_shock", "n_stable", "mean_shock", "mean_stable",
+    "sd_shock", "sd_stable", "cohens_d", "ci_low", "ci_high", "ci_level", "bootstrap_draws",
+    "bootstrap_seed", "undefined_draws", "loo_d_min", "loo_d_max", "loo_sign_flipped_by",
+    "shock_doc_ids", "note",
+]  # fmt: skip
 
 # Figure colours: the validated default palette's first two categorical slots.
 SURFACE, INK, MUTED, GRID = "#fcfcfb", "#52514e", "#898781", "#e1e0d9"
 STABLE_COLOUR, SHOCK_COLOUR = "#2a78d6", "#eb6834"
+
+
+def measure_roles(settings: Mapping[str, Any]) -> dict[str, str]:
+    """Each measure's role: TESTED is tested, modal_confidence as h2.modal_confidence says."""
+    role = settings.get("modal_confidence")
+    if role not in ROLES:
+        raise ValueError(f"h2.modal_confidence is {role!r}, not one of {', '.join(ROLES)}")
+    return {measure: "tested" if measure == TESTED else role for measure in MEASURES}
 
 
 def shock_problems(
@@ -122,12 +144,17 @@ def _flips(full: float, dropped: float) -> bool:
 
 
 def comparisons(
-    scores: pd.DataFrame, shocks: Mapping[str, Sequence[str]], bootstrap: Mapping[str, Any]
+    scores: pd.DataFrame,
+    shocks: Mapping[str, Sequence[str]],
+    bootstrap: Mapping[str, Any],
+    roles: Mapping[str, str],
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Every measure and comparison, and every leave-one-out d.
+    """Every measure and comparison, and every leave-one-out d of a tested measure.
 
     scores has one row per LM-scored statement with doc_id and each of MEASURES.
-    bootstrap holds bootstrap_seed, bootstrap_draws and interval.
+    bootstrap holds bootstrap_seed, bootstrap_draws and interval. roles is
+    measure_roles(): a descriptive measure's rows have its group means and SDs, and no
+    d, interval or leave-one-out.
     """
     every_shock = {doc_id for doc_ids in shocks.values() for doc_id in doc_ids}
     stable = scores[~scores["doc_id"].isin(every_shock)]
@@ -138,6 +165,26 @@ def comparisons(
             shock = scores[scores["doc_id"].isin(doc_ids)]
             a = shock[measure].astype(float).dropna()
             b = stable[measure].astype(float).dropna()
+            means = {
+                "measure": measure,
+                "role": roles[measure],
+                "comparison": comparison,
+                "n_shock": len(a),
+                "n_stable": len(b),
+                "mean_shock": float(a.mean()) if len(a) else math.nan,
+                "mean_stable": float(b.mean()) if len(b) else math.nan,
+                "sd_shock": float(a.std(ddof=1)) if len(a) > 1 else math.nan,
+                "sd_stable": float(b.std(ddof=1)) if len(b) > 1 else math.nan,
+            }
+            if roles[measure] == "descriptive":
+                effects.append(
+                    {
+                        **means,
+                        "shock_doc_ids": ";".join(shock["doc_id"]),
+                        "note": "descriptive (h2.modal_confidence): means and SDs only, not tested",
+                    }
+                )
+                continue
             d = cohens_d(a, b)
             low, high, undefined = bootstrap_interval(
                 a,
@@ -171,14 +218,7 @@ def comparisons(
                 note.append(f"{undefined} bootstrap draws had pooled SD 0 and no d")
             effects.append(
                 {
-                    "measure": measure,
-                    "comparison": comparison,
-                    "n_shock": len(a),
-                    "n_stable": len(b),
-                    "mean_shock": float(a.mean()) if len(a) else math.nan,
-                    "mean_stable": float(b.mean()) if len(b) else math.nan,
-                    "sd_shock": float(a.std(ddof=1)) if len(a) > 1 else math.nan,
-                    "sd_stable": float(b.std(ddof=1)) if len(b) > 1 else math.nan,
+                    **means,
                     "cohens_d": d,
                     "ci_low": low,
                     "ci_high": high,
@@ -193,7 +233,8 @@ def comparisons(
                     "note": "; ".join(note),
                 }
             )
-    return pd.DataFrame(effects), pd.DataFrame(details)
+    # A descriptive row leaves every effect column empty.
+    return pd.DataFrame(effects, columns=EFFECT_COLUMNS), pd.DataFrame(details)
 
 
 def _cell(value: float, digits: int = 3) -> str:
@@ -204,13 +245,36 @@ def summary_markdown(effects: pd.DataFrame, context: Sequence[str], figure: str)
     """A short Markdown summary of comparisons() output."""
     lines = ["# H2: uncertainty in shock and stable statements", ""]
     lines += [f"- {line}" for line in context]
+    tested = [
+        m for m in MEASURES if (effects.loc[effects["measure"] == m, "role"] == "tested").any()
+    ]
     lines += [
+        f"- Tested in H2: {', '.join(tested)}. A measure marked descriptive is reported "
+        "with each group's mean and SD only.",
         "- Cohen's d is (mean shock - mean stable) / pooled SD. The interval is a "
         "percentile bootstrap, resampling each group within itself.",
         "- *Flipped by* names each statement whose removal reverses the sign of d.",
         f"- Figure: `{figure}`.",
     ]
     for measure in MEASURES:
+        rows = effects[effects["measure"] == measure]
+        digits = 5 if measure == "uncertainty_prop" else 3
+        if (rows["role"] == "descriptive").all():
+            lines += [
+                "",
+                f"## {measure} (descriptive, not tested)",
+                "",
+                "| comparison | n shock | n stable | mean shock | mean stable | SD shock "
+                "| SD stable |",
+                "|---|---|---|---|---|---|---|",
+            ]
+            for row in rows.itertuples():
+                lines.append(
+                    f"| {row.comparison} | {row.n_shock} | {row.n_stable} "
+                    f"| {_cell(row.mean_shock, digits)} | {_cell(row.mean_stable, digits)} "
+                    f"| {_cell(row.sd_shock, digits)} | {_cell(row.sd_stable, digits)} |"
+                )
+            continue
         lines += [
             "",
             f"## {measure}",
@@ -219,8 +283,7 @@ def summary_markdown(effects: pd.DataFrame, context: Sequence[str], figure: str)
             "| interval | leave-one-out d | flipped by | note |",
             "|---|---|---|---|---|---|---|---|---|---|",
         ]
-        for row in effects[effects["measure"] == measure].itertuples():
-            digits = 5 if measure == "uncertainty_prop" else 3
+        for row in rows.itertuples():
             lines.append(
                 f"| {row.comparison} | {row.n_shock} | {row.n_stable} "
                 f"| {_cell(row.mean_shock, digits)} | {_cell(row.mean_stable, digits)} "

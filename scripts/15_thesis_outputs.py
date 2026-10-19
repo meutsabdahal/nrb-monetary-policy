@@ -204,6 +204,7 @@ def main() -> int:
                 load["H2 effects"],
                 [
                     "measure",
+                    "role",
                     "comparison",
                     "n_shock",
                     "n_stable",
@@ -218,7 +219,8 @@ def main() -> int:
                 ],
             ),  # fmt: skip
             t["h2"],
-            "H2: uncertainty in shock and stable statements (Cohen's d, bootstrap interval)",
+            "H2: shock against stable statements; Cohen's d and bootstrap interval for a "
+            "tested measure, means and SDs only for a descriptive one (role column)",
         ),
         (
             load["agreement correlations"],

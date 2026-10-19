@@ -21,6 +21,7 @@ from nrbnlp.agreement import (
     summary_markdown,
 )
 from nrbnlp.registry import COLUMNS, write_registry
+from test_lm_scoring import LM_RULES
 from test_stance import SETTINGS, TERMS
 
 
@@ -153,7 +154,7 @@ def test_summary_never_calls_an_instrument_right():
 
 TEXTS = {
     "mp_a": ["The CRR was raised to curb strong demand.", "Risk may rise if credit grows fast.",
-             "Growth was steady during the year.", "The bank will continue the policy."],
+             "Growth was steady until mid-May 2030.", "The bank will continue the policy."],
     "mp_b": ["The CRR was cut to support growth.", "Inflation could ease in the coming year.",
              "Exports may recover if demand improves.", "The bank will monitor the situation."],
     "mp_c": ["The SLR was raised and tightening continued.", "Prices rose sharply last year.",
@@ -190,7 +191,7 @@ def make_project(root: Path, frozen: bool = True, stance_scores: bool = True) ->
     }
     (root / "lexicon.yaml").write_text(yaml.safe_dump(lexicon_values), encoding="utf-8")
     lexicon = stance.load_lexicon(root / "lexicon.yaml", SETTINGS)
-    words_lists = lm_scoring.load_dictionary(dictionary)
+    words_lists = lm_scoring.load_dictionary(dictionary, positive_years_only=True)
     sentence_rows, finbert_rows, lm_rows, stance_rows = [], [], [], []
     for d, (doc_id, texts) in enumerate(TEXTS.items()):
         pd.DataFrame(
@@ -228,7 +229,8 @@ def make_project(root: Path, frozen: bool = True, stance_scores: bool = True) ->
                 }  # fmt: skip
             )
         finbert_rows.append({"doc_id": doc_id, **finbert.document_scores(texts, results)})
-        lm_rows.append({"doc_id": doc_id, **lm_scoring.score(texts, words_lists)})
+        lm = lm_scoring.score(texts, words_lists, may_month=lm_scoring.may_month_rule(LM_RULES))
+        lm_rows.append({"doc_id": doc_id, **lm})
         stance_rows.append(
             {
                 "doc_id": doc_id,
@@ -258,7 +260,7 @@ def make_project(root: Path, frozen: bool = True, stance_scores: bool = True) ->
             "path": "processed/finbert_scores.csv",
             "sentences": "processed/finbert_sentences.csv",
         },  # fmt: skip
-        "lm": {"path": "processed/lm_scores.csv", "dictionary": "lm.csv"},
+        "lm": {"path": "processed/lm_scores.csv", "dictionary": "lm.csv", **LM_RULES},
         "stance": {"lexicon": "lexicon.yaml", "scores": "processed/stance_scores.csv", **SETTINGS},
         "agreement": {
             "top_documents": 2,
@@ -319,6 +321,24 @@ def test_script_skips_the_stance_comparison_until_stance_scores_exist(
     assert list(correlations["comparison"]) == ["finbert_neutral_vs_lm_uncertainty"]
     summary = (tmp_path / "reports" / "agreement_summary.md").read_text(encoding="utf-8")
     assert "Not run: no stance scores" in summary
+
+
+def test_sentences_count_uncertainty_as_lm_does_without_the_month_may(
+    tmp_path, monkeypatch, capsys
+):
+    # mp_a's "mid-May 2030" is no uncertainty word in its LM score, so a sentence count
+    # that took it for the modal would not reproduce that score. Every document is a
+    # top document here, so every one is recomputed from its sentences.
+    config = make_project(tmp_path)
+    values = yaml.safe_load(config.read_text(encoding="utf-8"))
+    values["agreement"]["top_documents"] = len(TEXTS)
+    config.write_text(yaml.safe_dump(values), encoding="utf-8")
+    lm = pd.read_csv(tmp_path / "processed" / "lm_scores.csv").set_index("doc_id")
+    assert lm.at["mp_a", "may_month_count"] == 1
+    assert run(monkeypatch, config) == 0
+    assert "from its sentences is" not in capsys.readouterr().err
+    documents = pd.read_csv(tmp_path / "reports" / "agreement_documents.csv")
+    assert "mp_a" in set(documents.loc[documents["top"], "doc_id"])
 
 
 def test_script_refuses_scores_its_sentences_cannot_reproduce(tmp_path, monkeypatch, capsys):

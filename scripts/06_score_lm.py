@@ -2,11 +2,12 @@
 
 Per segmented document: total words, the count and proportion of words in each of the
 Uncertainty, Strong_Modal, Weak_Modal, Negative, Positive, Litigious and Constraining
-lists, and modal confidence, strong / (strong + weak). Only the prose segments in the
-configured scoring_scope are scored (nrbnlp.scope: the body, or every prose segment)
-and no stopword is removed. Saves the table to lm.path, named for the scope when it is
-not the primary one. Statements marked unavailable in the registry are skipped and
-named once.
+lists, and modal confidence, strong / (strong + weak), which is descriptive. Only the
+prose segments in the configured scoring_scope are scored (nrbnlp.scope: the body, or
+every prose segment) and no stopword is removed. A word counts in a category only when
+its dictionary year is positive, and the month "may" counts in none (lm settings,
+nrbnlp.lm_scoring). Saves the table to lm.path, named for the scope when it is not the
+primary one. Statements marked unavailable in the registry are skipped and named once.
 """
 
 import argparse
@@ -17,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 from nrbnlp.config import load_config
-from nrbnlp.lm_scoring import load_dictionary, score
+from nrbnlp.lm_scoring import load_dictionary, may_month_rule, score
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.scope import SCOPE_COLUMNS, in_scope, scope_of, scoped, scoped_path
 
@@ -53,7 +54,10 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-    dictionary = load_dictionary(dictionary_path)
+    dictionary = load_dictionary(
+        dictionary_path, positive_years_only=settings["positive_years_only"]
+    )
+    may_month = may_month_rule(settings)
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
     unavailable = unavailable_statements(registry)
 
@@ -74,7 +78,7 @@ def main() -> int:
                 "fy_gregorian": entry["fy_gregorian"],
                 "scoring_scope": scope,
                 "scored_segments": len(prose),
-                **score(prose, dictionary),
+                **score(prose, dictionary, may_month=may_month),
             }
         )
     if not rows:
@@ -89,6 +93,10 @@ def main() -> int:
     digest = hashlib.sha256(dictionary_path.read_bytes()).hexdigest()[:12]
     print(f"config {config.digest()}")
     print(f"dictionary {settings['dictionary']} (sha256 {digest}); scoring_scope {scope}")
+    print(
+        f"positive_years_only {settings['positive_years_only']}; month rule "
+        + (f"{may_month}" if may_month else "off")
+    )
     print("words per list: " + ", ".join(f"{c} {len(w)}" for c, w in dictionary.items()))
     print(table[list(SHOWN)].to_string(index=False, float_format="{:.4f}".format))
     if unavailable:

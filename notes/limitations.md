@@ -27,3 +27,12 @@ This is the single list of limitations the thesis states. Started on 2026-10-18 
 ## Sources
 
 11. **The policy rate has a weak source.** None of the three NRB framework documents names a policy rate as an instrument in use. This stands until a source and page are found. (Open item 1 of `2026-10-17_open-before-step-3.3.md`.)
+
+## Scoring scope
+
+12. **The body ends at a page, not at a paragraph.** A section runs to the end of the page that holds the last numbered paragraph, so prose that follows that paragraph on the same page can be scored as body. How many segments this admits has not been counted. (`2026-10-18_body-scope.md`.)
+13. **One heading is scored as body text.** In mp_2067_68 the heading "Monetary Policy Stance" is glued onto the last sentence of paragraph 60 (segment 289), so its three words are in a body segment. (`2026-10-18_body-scope.md`.)
+    - **Checked mechanically on 2026-10-19** (`2026-10-19_lm-fixes.md`):
+      - No LM list holds MONETARY, POLICY or STANCE, under the positive-year rule or the non-zero one. The heading adds no LM hit, only three words to the 12,772 words of mp_2067_68's body.
+      - "Monetary Policy" matches the form "monetary policy" of the candidate "monetary policy", which passed R1 and has no role yet. If it gets a role, the heading adds one occurrence to mp_2067_68's body.
+      - "Stance" matches no form, and no other form overlaps the three words. The forms checked are those of the 88 candidates, the R1-withheld terms, and the hold words, negators and rate terms in config; the lexicon has no terms yet. "policy rate" would need "rate" after "Policy".

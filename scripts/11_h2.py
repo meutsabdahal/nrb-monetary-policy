@@ -1,10 +1,12 @@
-"""H2: LM uncertainty and modal confidence in shock against stable statements.
+"""H2: LM uncertainty in shock against stable statements.
 
 Shock statements come from config (periods.shock), listed by the user; every other
-LM-scored statement is stable. For uncertainty_prop and modal_confidence: both groups'
-means, Cohen's d with a seeded percentile bootstrap interval, and d without each
-statement in turn, for all shocks together and for each shock alone against stable.
-Plots uncertainty over fiscal years with shock statements marked.
+LM-scored statement is stable. H2 tests uncertainty_prop only: both groups' means,
+Cohen's d with a seeded percentile bootstrap interval, and d without each statement in
+turn, for all shocks together and for each shock alone against stable. Modal
+confidence takes the role in h2.modal_confidence: descriptive gives its group means
+and SDs only (decision 8). Plots uncertainty over fiscal years with shock statements
+marked.
 
 Refuses before reading any LM measure unless every shock list is filled in, each
 listed statement has a release date in the registry and LM scores, and the user has
@@ -22,7 +24,14 @@ from pathlib import Path
 import pandas as pd
 
 from nrbnlp.config import load_config
-from nrbnlp.h2 import MEASURES, comparisons, plot_uncertainty, shock_problems, summary_markdown
+from nrbnlp.h2 import (
+    MEASURES,
+    comparisons,
+    measure_roles,
+    plot_uncertainty,
+    shock_problems,
+    summary_markdown,
+)
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.scope import scope_of, scoped
 
@@ -35,6 +44,7 @@ def main() -> int:
     config = load_config(args.config)
     periods, settings = config.values["periods"], config.values["h2"]
     scope = scope_of(config.values)
+    roles = measure_roles(settings)
     names = {
         key: scoped(settings[key], scope)
         for key in ("effects", "leave_one_out", "summary", "figure")
@@ -59,7 +69,7 @@ def main() -> int:
 
     scores = pd.read_csv(scores_path, usecols=["doc_id", "fy_bs", *MEASURES], dtype={"fy_bs": str})
     shocks = {name: list(doc_ids) for name, doc_ids in periods["shock"].items()}
-    effects, loo = comparisons(scores, shocks, settings)
+    effects, loo = comparisons(scores, shocks, settings, roles)
     for key, frame in (("effects", effects), ("leave_one_out", loo)):
         out = config.path(names[key])
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -81,12 +91,16 @@ def main() -> int:
         f"Bootstrap: {settings['bootstrap_draws']} draws, seed {settings['bootstrap_seed']}, "
         f"{settings['interval']:.0%} percentile interval.",
         f"Scoring scope: {scope} (nrbnlp.scope; scoring_scope in config).",
+        "Measure roles (h2.modal_confidence): "
+        + "; ".join(f"{measure} {role}" for measure, role in roles.items())
+        + ".",
     ]
     summary = config.path(names["summary"])
     summary.write_text(summary_markdown(effects, context, names["figure"]), encoding="utf-8")
 
     print(f"config {config.digest()}, scoring_scope {scope}")
-    shown = ["measure", "comparison", "n_shock", "n_stable", "cohens_d", "ci_low", "ci_high"]
+    shown = ["measure", "role", "comparison", "n_shock", "n_stable", "mean_shock",
+             "mean_stable", "cohens_d", "ci_low", "ci_high"]  # fmt: skip
     print(effects[shown].to_string(index=False, float_format="{:.3f}".format))
     print(f"wrote {', '.join(names.values())}")
     return 0

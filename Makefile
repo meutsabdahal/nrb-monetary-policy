@@ -1,4 +1,4 @@
-.PHONY: install test lint all mt-check
+.PHONY: install test lint all mt-check may-check
 
 # The interpreter that runs each pipeline script. Override it to use an existing
 # environment, for example: make all PY="env PYTHONPATH=src /path/to/.venv/bin/python"
@@ -15,7 +15,8 @@ lint:
 	uv run ruff format --check .
 
 # Every pipeline script in order, except the translation check (make mt-check), which
-# is dropped from the thesis. make stops at the first one that fails.
+# is dropped from the thesis, and the LM "may" check (make may-check), which waits for
+# the user's judgements. make stops at the first one that fails.
 all:
 	$(PY) scripts/01_registry.py --keep-existing
 	$(PY) scripts/01b_validate_registry.py
@@ -41,3 +42,8 @@ all:
 # at the Devanagari audit.
 mt-check:
 	$(PY) scripts/13_mt_check.py
+
+# The check of the LM month rule for "may": the first run writes the sample for the
+# user to judge, and a run after the judgements are filled prints precision and recall.
+may-check:
+	$(PY) scripts/06b_lm_may_check.py

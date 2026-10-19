@@ -162,7 +162,8 @@ def make_project(root: Path, confirmed: bool = True, with_mt: bool = False) -> P
     )
     lm.to_csv(root / "processed" / "lm_scores.csv", index=False)
     bootstrap = {"bootstrap_seed": 1, "bootstrap_draws": 200, "interval": 0.95}
-    effects, _ = comparisons(lm, SHOCKS, bootstrap)
+    roles = {"uncertainty_prop": "tested", "modal_confidence": "descriptive"}
+    effects, _ = comparisons(lm, SHOCKS, bootstrap, roles)
     effects.to_csv(root / "reports" / "h2_effects.csv", index=False)
     frame = (
         stance[["doc_id", "net_stance", "net_stance_excluding_rate_terms"]]
@@ -260,6 +261,8 @@ def test_script_builds_every_figure_and_table(tmp_path, monkeypatch, capsys):
                  "h2", "agreement", "robustness"):  # fmt: skip
         assert (tables / f"table_{stem}.csv").is_file()
         assert r"\begin{tabular}" in (tables / f"table_{stem}.tex").read_text(encoding="utf-8")
+    h2 = pd.read_csv(tables / "table_h2.csv")
+    assert set(h2.loc[h2["measure"] == "modal_confidence", "role"]) == {"descriptive"}
     assert not (tables / "table_mt_check.csv").exists()
     assert "no translation check" in capsys.readouterr().out
     corpus = pd.read_csv(tables / "table_corpus.csv")

@@ -24,6 +24,7 @@ from nrbnlp.translation import (
     nepali_paragraphs,
     translate,
 )
+from test_lm_scoring import LM_RULES
 from test_stance import SETTINGS as STANCE_SETTINGS
 from test_stance import TERMS
 
@@ -282,12 +283,13 @@ def make_project(root: Path, frozen: bool = True) -> Path:
     }
     (root / "lexicon.yaml").write_text(yaml.safe_dump(values), encoding="utf-8")
     lexicon = stance.load_lexicon(root / "lexicon.yaml", STANCE_SETTINGS)
-    dictionary = lm_scoring.load_dictionary(root / "lm.csv")
+    dictionary = lm_scoring.load_dictionary(root / "lm.csv", positive_years_only=True)
     stance_rows, lm_rows, fb_rows = [], [], []
     for doc_id, texts in ENGLISH.items():
         scores = stance.document_scores([(t, True) for t in texts], lexicon)
         stance_rows.append({"doc_id": doc_id, "split": "lexicon_test", **scores})
-        lm_rows.append({"doc_id": doc_id, **lm_scoring.score(texts, dictionary)})
+        lm = lm_scoring.score(texts, dictionary, may_month=lm_scoring.may_month_rule(LM_RULES))
+        lm_rows.append({"doc_id": doc_id, **lm})
         fb_rows.append({"doc_id": doc_id, **finbert_module.document_scores(
             texts, fake_classify(texts, None, None, 8, 512))})  # fmt: skip
     # The comparison is of whole documents, so the English scores are the document scope's.
@@ -312,7 +314,7 @@ def make_project(root: Path, frozen: bool = True) -> Path:
             "scores": "processed/stance_scores.csv",
             **STANCE_SETTINGS,
         },
-        "lm": {"path": "processed/lm_scores.csv", "dictionary": "lm.csv"},
+        "lm": {"path": "processed/lm_scores.csv", "dictionary": "lm.csv", **LM_RULES},
         "finbert": {
             "path": "processed/finbert_scores.csv",
             "model": "fb",

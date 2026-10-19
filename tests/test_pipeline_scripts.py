@@ -115,11 +115,13 @@ def make_targets() -> dict[str, list[str]]:
     return targets
 
 
-def test_make_all_runs_every_script_except_the_translation_check():
+def test_make_all_runs_every_script_except_the_two_checks():
     targets = make_targets()
     scripts = sorted(path.name for path in (ROOT / "scripts").glob("*.py"))
-    assert targets["all"] == [name for name in scripts if name != "13_mt_check.py"]
+    alone = {"13_mt_check.py", "06b_lm_may_check.py"}
+    assert targets["all"] == [name for name in scripts if name not in alone]
     assert targets["mt-check"] == ["13_mt_check.py"]
+    assert targets["may-check"] == ["06b_lm_may_check.py"]
 
 
 LEXICON = """rules:
