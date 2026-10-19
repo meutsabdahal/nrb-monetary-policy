@@ -209,7 +209,8 @@ stance:
   # Decisions recorded before the freeze in
   # notes/experiments/2026-10-18_decisions-before-freeze.md, numbered as there. The
   # engine (nrbnlp.stance) reads hold_words, hold_word_blocked, tie_rule, negators,
-  # negation_window and rate_terms (S5, S7, S11, S12), and they enter the lexicon digest
+  # negation_window, rate_terms and other_central_banks (S5, S7, S11, S12, S13), and they
+  # enter the lexicon digest
   # (S9), so a change
   # after the freeze cannot pass for the frozen lexicon. versions names the two versions
   # of every stance figure; a test checks it against nrbnlp.stance.VERSIONS.
@@ -237,6 +238,14 @@ stance:
   # engine refuses a mismatch). A repo rate form gets the flag if one is added with a
   # source. Every stance result is reported in both versions (S12).
   rate_terms: ["policy rate", "bank rate"]
+  # Eleventh amendment, K1 (step 8.8): a prose segment naming one of these is not
+  # scored for stance (S13); it stays in the denominator. Fixed by the user from general
+  # knowledge, not from held-out text. Each matches as a run of tokens, ignoring case.
+  other_central_banks: [
+    "Reserve Bank of India", "RBI", "People's Bank of China", "central bank of China",
+    "Federal Reserve", "US Fed", "the Fed", "European Central Bank", "ECB",
+    "Bank of England", "Bank of Japan", "State Bank of Pakistan", "central banks",
+  ]
   versions: [all_terms, excluding_rate_terms]
 
 thesis:

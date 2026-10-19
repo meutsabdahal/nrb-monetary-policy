@@ -605,3 +605,64 @@ Recorded on the user's instruction before any purity is computed. No judgement h
 
 - **What went wrong:** the first batch of 30 rows, sorted by term, was posted as a Markdown numbered list using worksheet row numbers. The display renumbered the items consecutively from 58, so the numbers the user saw (58 to 87) were not worksheet rows.
 - **What follows:** the user's reply for that batch is not written in until the user confirms which worksheet rows it means. Later batches label each row "Row N", which is not renumbered.
+
+## Eleventh amendment, 2026-10-19 (13:00 +0545)
+
+Step 8.8: the user's R6 remedies, decided as one package after the purities of `2026-10-19_r6-purity.md` and before any rerun. Where the engine changes, the spec (here and in the lexicon file's scoring clauses) is committed before the engine code. Each reason is the user's unless marked as Claude's. The remedies are R6's own (a term below min_purity is narrowed and checked again, or dropped), derived from the development judgements; no held-out text was read. The entries and amendments above are left as written.
+
+### K1. A segment naming another central bank is not scored (new clause S13)
+
+- **Decision:** stance scoring skips every segment that names another central bank. This enforces J1 in the engine.
+- **The list,** fixed by the user from general knowledge, not from held-out text, as `stance.other_central_banks` in config: Reserve Bank of India, RBI, People's Bank of China, central bank of China, Federal Reserve, US Fed, the Fed, European Central Bank, ECB, Bank of England, Bank of Japan, State Bank of Pakistan, and the plural "central banks".
+- **Stance only.** Loughran-McDonald and FinBERT scoring are unaffected, and so is R1's count (07), which is not scoring.
+- **How a name matches (Claude's choice, as every form matches):** as a run of tokens (S2), ignoring case. So "the Fed" also matches "the fed", and never matches inside "the Federal ..." (FEDERAL is another token); a curly apostrophe in "People's" counts as a straight one.
+- **What a skipped segment is (Claude's choice):**
+  - It has no hit, no hold and no occurrence, so the R6 audit gives it no row and no count.
+  - It is still a prose segment and stays in the S8 denominator, like any other prose segment without a hit. The alternative, removing it from the denominator, is open to the user.
+- **The digest:** the list is a scoring setting and enters the lexicon digest (S9).
+
+### K2. Blocked collocations (S4 for entries, S11 for the hold word)
+
+| entry or hold word | blocked | the judged rows it addresses (`2026-10-19_r6-purity.md` numbering) |
+|---|---|---|
+| bank rate | "inter-bank rate", "inter bank rate" | 32, 51, 65 |
+| high (direction word) | "whichever is higher" | 27, 45 |
+| cash reserve ratio | "maintenance period for CRR" | 123 |
+| maintained (hold word, config) | "to be maintained", "maintained by" | 59 (`hold_correct` n) |
+| easing | "situation easing", "easing of liquidity management" | 94, 38 |
+| tightening | "tightening in margin lending" | 8 |
+| standing liquidity facility | "standing liquidity facility (SLF) rate" | 130 |
+
+How the user's list was written in (Claude's, to fit S2 and S4):
+
+- **"interbank rate" is not written.** Under S2 it is one token, INTERBANK, then RATE, so it never contains the form "bank rate" and would block nothing. "inter-bank rate" and "inter bank rate" are the same tokens (INTER BANK RATE); both are written as the user gave them.
+- **The CRR's "maintenance period":** S4 needs a blocked form that contains the term, so the user's phrase is joined to the CRR as its one development occurrence joins them ("The maintenance period for CRR is increased ..."). Other joins ("CRR maintenance period", "maintenance period of CRR", the full name) have no development occurrence and are not written; the user can add them.
+- **"SLF rate" with or without the parenthesis:** parentheses are not tokens, so "(SLF) rate" is SLF RATE, already blocked by "SLF rate" since G1. "standing liquidity facility (SLF) rate" is STANDING LIQUIDITY FACILITY SLF RATE and covers both the full name and the SLF inside it.
+- **No plurals are added.** "inter-bank rates" and "standing liquidity facility (SLF) rates" occur 0 times in lexicon_dev body prose (counts only).
+- **The engine now refuses a blocked form that contains none of its entry's forms,** as the entry schema already says ("multiword forms containing the term"); S4 says so too.
+
+### K3. The operation terms need a rupee amount (anchor "Rs")
+
+- **Decision:** repo, reverse repo, outright sale, outright purchase, deposit collection, NRB bonds and standing liquidity facility take `anchors: ["Rs"]`. Under S4 a term counts only when RS occurs within window_tokens (12), on either side, in the same segment. Numbers are not tokens, so in "Rs 10 billion" RS is next to BILLION.
+- **Reason (the user's):** the judging rule (I1) counts reported use, and reported use carries an amount.
+- **Derived from the development judgements,** as the user instructed to record.
+- **Counts (lexicon_dev body prose, counts only):** "Rs" occurs in 292 of 2,400 segments; "NRs" and "NPR" in none; "rupees" in 2, and it is not an anchor.
+
+### K4. "accommodative" is dropped
+
+- **Reason (the user's):** no remedy separates its rows, and its purity is 0.5 (n 2).
+- **Files:** its entry is removed from the lexicon, and it is marked excluded in `candidates.yaml`.
+
+### K5. "policy rate" is kept, flagged "no development evidence"
+
+- **Reason (the user's):** K1 leaves it no development rows (both named "the central banks"). It is a rate term, so the excluding_rate_terms version is unaffected.
+- **Files:** its entry's `audit` records `r6: no development evidence`.
+
+### K6. The rerun of 07b and 07c
+
+- **07b:** existing judgements are kept on rows that still exist; new rows are left blank and listed for the user; nothing is judged by Claude.
+  - **How a row "still exists" (Claude's choice):** its ROW_KEY (doc_id, seg_id, term, row_type, span, direction_word, held_by, sampled) matches a judged row. Where several judged rows share a key (repo, worksheet rows 21 and 22, both n), the judgements carry when the new worksheet has no more rows with that key, and either the counts match or the judgements agree; otherwise every row with that key is left blank.
+  - This replaces 07b's refusal when the rows differ, which left the decision to the user; the user has now decided it.
+- **07c:** an item with an unjudged row is reported as pending, with its judged n, its y and the number pending; its purity is over the judged rows only. An item whose rows are all judged is computed exactly as before (I4). This replaces 07c's refusal of a worksheet with blanks.
+
+**Config hash:** `c8df4771cc76` (was `0efcc037c6ee`), from K1's list. The lexicon file's scoring clauses (S1, S4, S8, S9, S13, G1) were amended with this record; the remedies of K2 to K5 are written into the lexicon with the engine change.
