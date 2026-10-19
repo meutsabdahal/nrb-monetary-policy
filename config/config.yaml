@@ -19,6 +19,9 @@ registry:
   # Cells that must not be blank. The validator always requires pdf_status, and
   # rate_type unless the statement is unavailable. An unavailable statement needs
   # pdf_status_reason instead; its PDFs, pages and policy facts may be blank.
+  # rate_status documents a blank rate cell: no_fixed_rate leaves policy_rate,
+  # rate_change_bp and rate_direction blank, change_undefined the last two, and either
+  # needs rate_status_reason (decided by the user on 2026-10-19).
   required:
     - doc_id
     - fy_bs
@@ -29,6 +32,7 @@ registry:
     - rate_type
     - rate_change_bp
     - rate_direction
+    - rate_status
     - rate_source
     - en_pdf
     - ne_pdf
@@ -362,7 +366,10 @@ periods:
   shock:
     earthquake_2015: [mp_2072_73]
     covid_2020_21: [mp_2077_78, mp_2078_79]
-  confirmed: false
+  # Confirmed on 2026-10-19 on the user's rule, each statement released after its shock:
+  # mp_2072_73 on 2015-07-23 (earthquake, April 2015); mp_2077_78 on 2020-07-17 and
+  # mp_2078_79 on 2021-08-13 (COVID, from early 2020). Release dates from the registry.
+  confirmed: true
 
 h2:
   # H2: LM uncertainty in shock against stable statements, as Cohen's d with a

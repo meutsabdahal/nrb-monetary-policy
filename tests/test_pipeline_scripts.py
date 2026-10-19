@@ -72,13 +72,14 @@ def test_validator_accepts_an_unavailable_statement_and_names_it(tmp_path, monke
         if row["doc_id"] == "mp_2067_68":
             row.update(release_date="2010-07-01", governor="Example", policy_rate="6.5",
                        rate_type="bank_rate", rate_change_bp="0", rate_direction="hold",
-                       rate_source="synthetic", en_pages="10")  # fmt: skip
+                       rate_status="fixed", rate_source="synthetic", en_pages="10")  # fmt: skip
             for column in ("en_pdf", "ne_pdf"):
                 (tmp_path / row[column]).parent.mkdir(parents=True, exist_ok=True)
                 (tmp_path / row[column]).touch()
     write_registry(rows, registry, overwrite=True)
     values = yaml.safe_load(config.read_text(encoding="utf-8"))
-    values["registry"]["required"] = [c for c in COLUMNS if c not in ("notes", "pdf_status_reason")]
+    optional = ("notes", "pdf_status_reason", "rate_status_reason")
+    values["registry"]["required"] = [c for c in COLUMNS if c not in optional]
     config.write_text(yaml.safe_dump(values), encoding="utf-8")
     capsys.readouterr()
     assert run(monkeypatch, "01b_validate_registry", config) == 0

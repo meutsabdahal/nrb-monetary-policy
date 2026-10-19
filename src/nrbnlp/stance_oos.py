@@ -32,7 +32,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from nrbnlp.registry import RATE_TYPES
+from nrbnlp.registry import RATE_TYPES, undefined_columns
 from nrbnlp.stance import VERSIONS, version_of, versioned
 
 # The measures in each version (S12); net stance is secondary in both.
@@ -124,7 +124,9 @@ def rate_table(
 ) -> tuple[pd.DataFrame, list[str]]:
     """policy_rate and rate_type of each document, and every problem with them.
 
-    A blank or invalid cell is reported, never filled in or guessed.
+    A blank or invalid cell is reported, never filled in or guessed. A document whose
+    rate_status leaves policy_rate undefined (no_fixed_rate) has no level: its
+    policy_rate is NaN, it is no problem, and no fit uses it.
     """
     rows = {row["doc_id"]: row for row in registry}
     table, problems = [], []
@@ -139,7 +141,15 @@ def rate_table(
             rate = float(cell)
         except ValueError:
             rate = math.nan
-        if not cell:
+        status = (row.get("rate_status") or "").strip()
+        if "policy_rate" in undefined_columns(status):
+            if cell:
+                problems.append(
+                    f"{doc_id}: policy_rate is entered, but rate_status {status} leaves it "
+                    "undefined"
+                )
+            rate = math.nan
+        elif not cell:
             problems.append(f"{doc_id}: policy_rate is blank")
         elif not math.isfinite(rate):
             problems.append(f"{doc_id}: policy_rate {cell!r} is not a number")
@@ -192,10 +202,16 @@ def _rows(
                 "fit_spearman_rho": result.spearman_rho,
                 "fit_spearman_p_diagnostic": result.spearman_p_diagnostic,
                 "fit_note": result.note,
-                "document_note": "" if math.isfinite(observed) else "the measure is undefined",
+                "document_note": _document_note(observed, document.policy_rate),
             }
         )
     return rows
+
+
+def _document_note(observed: float, policy_rate: float) -> str:
+    if not math.isfinite(policy_rate):
+        return "no fixed policy rate"
+    return "" if math.isfinite(observed) else "the measure is undefined"
 
 
 def _fit(documents: pd.DataFrame, measure: str) -> Fit:

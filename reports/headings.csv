@@ -1,4 +1,24 @@
 doc_id,section_id,heading,page,paragraph,in_contents,segments,prose_segments
+mp_2066_67,1,Monetary Policy for 2009/10,5,1,False,0,0
+mp_2066_67,2,Background,5,1,True,29,28
+mp_2066_67,3,Review of Economic and Financial Situations of 2008/09,6,9,False,1,1
+mp_2066_67,4,International Economic and Financial Outlook,6,9,False,24,23
+mp_2066_67,5,Domestic Output,7,13,False,38,35
+mp_2066_67,6,Price Situation,9,23,False,25,23
+mp_2066_67,7,Government Fiscal Position,10,27,False,20,18
+mp_2066_67,8,External Sector,11,31,False,71,68
+mp_2066_67,9,Financial Market,13,43,False,36,33
+mp_2066_67,10,Monetary and Liquidity Management in 2008/09,15,51,False,71,68
+mp_2066_67,11,Monetary Policy and Financial Sector Program of 2009/10,18,67,True,41,40
+mp_2066_67,12,Stance of Monetary Policy,19,77,True,30,27
+mp_2066_67,13,Economic and Monetary Targets,21,82,True,16,15
+mp_2066_67,14,Conduct of Monetary Policy and it's Instruments,21,87,True,44,42
+mp_2066_67,15,Bank and Financial Institution Regulation and Financial Sector Reforms,23,100,False,69,65
+mp_2066_67,16,Bank and Financial Institution Supervision,27,132,True,28,26
+mp_2066_67,17,Micro Finance Management,29,143,True,13,12
+mp_2066_67,18,Foreign Exchange Management,29,148,True,16,14
+mp_2066_67,19,Conclusion,30,156,True,5,4
+mp_2066_67,,(no section),,,,1949,365
 mp_2067_68,1,Monetary Policy for 2010/11,5,1,False,0,0
 mp_2067_68,2,Background,5,1,True,17,16
 mp_2067_68,3,International Economic Outlook,6,6,True,32,30
@@ -18,6 +38,26 @@ mp_2067_68,16,Foreign Exchange Management,27,113,True,17,15
 mp_2067_68,17,Micro Finance and Access to Finance,28,123,True,40,37
 mp_2067_68,18,Lastly,31,142,True,6,5
 mp_2067_68,,(no section),,,,2307,345
+mp_2068_69,1,Monetary Policy for 2011/12,5,1,False,0,0
+mp_2068_69,2,Background,5,1,True,16,15
+mp_2068_69,3,International Economic Outlook,6,6,True,21,19
+mp_2068_69,4,Domestic Economic Outlook,7,10,True,1,1
+mp_2068_69,5,Domestic Product,7,10,True,27,26
+mp_2068_69,6,Price,8,16,True,19,17
+mp_2068_69,7,Government Finance,9,20,True,14,13
+mp_2068_69,8,External Sector,9,23,True,37,34
+mp_2068_69,9,Financial Market,11,31,True,38,35
+mp_2068_69,10,Monetary Management,13,40,True,49,46
+mp_2068_69,11,Financial Stability and Liquidity Management,15,50,True,31,30
+mp_2068_69,12,Monetary Policy and Financial Sector Program of 2011/12,16,58,True,4,3
+mp_2068_69,13,Monetary Policy Stance,17,59,True,31,29
+mp_2068_69,14,Economic and Monetary Targets,18,68,True,22,20
+mp_2068_69,15,Instruments of Monetary Policy Operation,19,74,True,27,26
+mp_2068_69,16,Micro Finance and Access to Finance,20,83,True,41,38
+mp_2068_69,17,"Financial Sector Reform, Regulation and Supervision",23,99,True,65,62
+mp_2068_69,18,Foreign Exchange Management,26,125,True,24,21
+mp_2068_69,19,Lastly,28,135,False,7,6
+mp_2068_69,,(no section),,,,2600,321
 mp_2069_70,1,Monetary Policy for 2012/13,5,1,False,0,0
 mp_2069_70,2,Background,5,1,True,25,24
 mp_2069_70,3,International Economic Outlook,6,7,True,22,20

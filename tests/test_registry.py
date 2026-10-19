@@ -10,6 +10,7 @@ import pytest
 from nrbnlp.registry import (
     COLUMNS,
     POLICY_FACTS,
+    RATE_COLUMNS,
     build_rows,
     parse_fy,
     read_registry,
@@ -20,7 +21,12 @@ from nrbnlp.registry import (
     write_registry,
 )
 
-REQUIRED = [column for column in COLUMNS if column not in ("notes", "pdf_status_reason")]
+# Every column but those that may be blank: notes always, and the two reasons unless
+# their status needs one.
+REQUIRED = [
+    column for column in COLUMNS
+    if column not in ("notes", "pdf_status_reason", "rate_status_reason")
+]  # fmt: skip
 REASON = "no English or Nepali PDF found"
 
 
@@ -35,6 +41,8 @@ def make_row(**changes: str) -> dict[str, str]:
         "rate_type": "repo_rate",
         "rate_change_bp": "25",
         "rate_direction": "hike",
+        "rate_status": "fixed",
+        "rate_status_reason": "",
         "rate_source": "https://example.org/statement.pdf, p. 1",
         "en_pdf": "en/statement.pdf",
         "ne_pdf": "ne/statement.pdf",
@@ -174,6 +182,61 @@ def test_unknown_pdf_status_fails(root: Path) -> None:
         ("pdf_status", "'missing' is not one of available, unavailable"),
         ("en_pdf", "no file at en/none.pdf"),
     ]
+
+
+# rate_status: a rate cell may be blank only when rate_status documents why.
+
+NO_LEVEL = {"policy_rate": "", "rate_change_bp": "", "rate_direction": ""}
+
+
+def test_no_fixed_rate_leaves_level_and_change_blank(root: Path) -> None:
+    row = make_row(rate_status="no_fixed_rate", rate_status_reason="no level", **NO_LEVEL)
+    assert problems(root, row) == []
+
+
+def test_change_undefined_leaves_only_the_change_blank(root: Path) -> None:
+    blank = {"rate_change_bp": "", "rate_direction": ""}
+    row = make_row(rate_status="change_undefined", rate_status_reason="no rate before", **blank)
+    assert problems(root, row) == []
+    assert problems(root, {**row, "policy_rate": ""}) == [("policy_rate", "blank")]
+
+
+def test_blanks_need_a_documented_rate_status(root: Path) -> None:
+    assert problems(root, make_row(**NO_LEVEL)) == [
+        ("policy_rate", "blank"),
+        ("rate_change_bp", "blank"),
+        ("rate_direction", "blank"),
+    ]
+    assert problems(root, make_row(rate_status="")) == [("rate_status", "blank")]
+
+
+def test_a_rate_status_other_than_fixed_needs_a_reason(root: Path) -> None:
+    row = make_row(rate_status="no_fixed_rate", **NO_LEVEL)
+    assert problems(root, row) == [
+        ("rate_status_reason", "blank, but rate_status is no_fixed_rate")
+    ]
+
+
+def test_a_cell_the_rate_status_leaves_undefined_must_be_blank(root: Path) -> None:
+    row = make_row(rate_status="change_undefined", rate_status_reason="no rate before")
+    assert problems(root, row) == [
+        ("rate_change_bp", "entered, but rate_status change_undefined leaves it undefined"),
+        ("rate_direction", "entered, but rate_status change_undefined leaves it undefined"),
+    ]
+
+
+def test_unknown_rate_status_fails(root: Path) -> None:
+    assert problems(root, make_row(rate_status="floating")) == [
+        ("rate_status", "'floating' is not one of fixed, no_fixed_rate, change_undefined")
+    ]
+
+
+def test_an_unavailable_statement_may_leave_rate_status_blank(root: Path) -> None:
+    assert problems(root, unavailable_row(rate_status="")) == []
+
+
+def test_rate_status_columns_are_rate_data_for_the_leakage_guard() -> None:
+    assert {"rate_status", "rate_status_reason"} <= set(RATE_COLUMNS)
 
 
 def test_unavailable_statements_are_named_on_one_line() -> None:

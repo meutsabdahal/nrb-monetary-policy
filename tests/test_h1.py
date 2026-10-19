@@ -124,6 +124,49 @@ def test_registry_problems_are_reported_never_filled():
     assert math.isnan(facts.set_index("doc_id").at["mp_b", "policy_rate"])
 
 
+NO_LEVEL = {"rate_status": "no_fixed_rate", "policy_rate": "", "rate_change_bp": "",
+            "rate_direction": ""}  # fmt: skip
+NO_CHANGE = {"rate_status": "change_undefined", "rate_change_bp": "", "rate_direction": ""}
+
+
+def test_a_statement_without_a_level_is_no_problem_and_never_filled():
+    facts, problems = registry_facts(registry(mp_f=NO_LEVEL, mp_g=NO_CHANGE), SCORED)
+    assert problems == []
+    by_id = facts.set_index("doc_id")
+    assert math.isnan(by_id.at["mp_f", "policy_rate"])
+    assert math.isnan(by_id.at["mp_f", "rate_change_bp"])
+    assert by_id.at["mp_g", "policy_rate"] == 5.5
+    assert math.isnan(by_id.at["mp_g", "rate_change_bp"])
+    # An undefined change is the previous statement's next change as a missing value.
+    assert math.isnan(by_id.at["mp_e", "next_rate_change_bp"])
+    assert math.isnan(by_id.at["mp_f", "next_rate_change_bp"])
+    # It keeps its rate_type, so it stays in its era.
+    assert by_id.at["mp_f", "era"] == "repo_rate 2071/72 to 2073/74"
+
+
+def test_a_cell_entered_against_its_rate_status_is_a_problem():
+    rows = registry(mp_f={"rate_status": "no_fixed_rate"}, mp_g={"rate_status": "floating"})
+    _, problems = registry_facts(rows, SCORED)
+    assert problems == [
+        "mp_f: policy_rate is entered, but rate_status no_fixed_rate leaves it undefined",
+        "mp_f: rate_change_bp is entered, but rate_status no_fixed_rate leaves it undefined",
+        "mp_f: rate_direction is entered, but rate_status no_fixed_rate leaves it undefined",
+        "mp_g: rate_status 'floating' is not one of fixed, no_fixed_rate, change_undefined",
+    ]
+
+
+def test_level_tests_skip_a_statement_without_a_level():
+    scored = documents()
+    facts, _ = registry_facts(registry(mp_f=NO_LEVEL), SCORED)
+    without = scored.drop(columns=list(facts.columns[2:])).merge(facts, on="doc_id")
+    table, _ = associations(without)
+    level = pick(table, target="policy_rate", group=OVERALL, measure="hawkish_intensity")
+    assert level["n"].iloc[0] == 6  # 7 scored, mp_f has no level
+    following = pick(table, target="next_rate_change_bp", group=OVERALL,
+                     measure="hawkish_intensity")  # fmt: skip
+    assert following["n"].iloc[0] == 5  # mp_h has no next; mp_e's next is mp_f's, undefined
+
+
 def test_eras_are_runs_of_consecutive_years():
     labels = eras(
         ["bank_rate", "bank_rate", "repo_rate", "bank_rate", ""], ["1", "2", "3", "4", "5"]

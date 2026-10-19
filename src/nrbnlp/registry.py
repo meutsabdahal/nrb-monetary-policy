@@ -5,6 +5,10 @@ The generator fills only identifiers, fiscal years, PDF paths and pdf_status
 by hand from NRB sources, and the validator checks those entries before any later step
 relies on them. A statement whose PDFs cannot be found is marked unavailable, with a
 reason, and every later step skips it.
+
+rate_status says whether the statement's policy rate is fixed. A rate cell may be blank
+only when rate_status documents why: no_fixed_rate leaves the level and the change
+undefined, change_undefined only the change, and rate_status_reason gives the reason.
 """
 
 import csv
@@ -24,6 +28,8 @@ COLUMNS = (
     "rate_type",
     "rate_change_bp",
     "rate_direction",
+    "rate_status",
+    "rate_status_reason",
     "rate_source",
     "en_pdf",
     "ne_pdf",
@@ -33,7 +39,10 @@ COLUMNS = (
     "notes",
 )
 PDF_COLUMNS = ("en_pdf", "ne_pdf")
-RATE_COLUMNS = ("policy_rate", "rate_type", "rate_change_bp", "rate_direction", "rate_source")
+RATE_COLUMNS = (
+    "policy_rate", "rate_type", "rate_change_bp", "rate_direction", "rate_status",
+    "rate_status_reason", "rate_source",
+)  # fmt: skip
 PDF_STATUSES = ("available", "unavailable")
 # What an unavailable statement may leave blank: its PDFs and pages, and its policy facts.
 PDF_FACTS = (*PDF_COLUMNS, "en_pages")
@@ -42,6 +51,13 @@ POLICY_FACTS = ("release_date", "governor", *RATE_COLUMNS)
 STATUS_COLUMNS = ("doc_id", "pdf_status", "pdf_status_reason")
 RATE_TYPES = ("bank_rate", "repo_rate")
 DIRECTIONS = ("hike", "cut", "hold")
+# The rate columns each rate_status leaves undefined, and so blank.
+UNDEFINED_BY_STATUS = {
+    "fixed": (),
+    "no_fixed_rate": ("policy_rate", "rate_change_bp", "rate_direction"),
+    "change_undefined": ("rate_change_bp", "rate_direction"),
+}
+RATE_STATUSES = tuple(UNDEFINED_BY_STATUS)
 
 # The fiscal year starts on 1 Shrawan, in mid-July. Shrawan of BS year Y falls in
 # Gregorian year Y - 57, so FY 2076/77 is FY 2019/20.
@@ -119,6 +135,11 @@ def read_registry(path: Path) -> tuple[list[str], list[dict[str, str | None]]]:
         return list(reader.fieldnames or []), rows
 
 
+def undefined_columns(status: str) -> tuple[str, ...]:
+    """The rate columns a rate_status leaves undefined; none for fixed, blank or unknown."""
+    return UNDEFINED_BY_STATUS.get(status, ())
+
+
 def unavailable_statements(rows: Iterable[Mapping[str, str | None]]) -> dict[str, str]:
     """doc_id and pdf_status_reason of every statement whose pdf_status is unavailable."""
     return {
@@ -174,7 +195,9 @@ def validate_registry(
 
     PDF paths are resolved against root. An unavailable statement needs a
     pdf_status_reason instead: its PDFs, pages and policy facts may be blank, its PDF
-    paths are not checked, and any policy fact entered is still checked.
+    paths are not checked, and any policy fact entered is still checked. A rate cell
+    that the row's rate_status leaves undefined must be blank, and a rate_status other
+    than fixed needs a rate_status_reason.
     """
     missing = [column for column in COLUMNS if column not in fieldnames]
     if missing:
@@ -195,12 +218,25 @@ def validate_registry(
         doc_id = cells["doc_id"] or f"line {line}"
         status = cells["pdf_status"]
         unavailable = status == "unavailable"
-        needed = required_if_unavailable if unavailable else required
+        rate_status = cells["rate_status"]
+        undefined = undefined_columns(rate_status)
+        needed = (required_if_unavailable if unavailable else required) - set(undefined)
         issues += [Issue(doc_id, c, "blank") for c in COLUMNS if c in needed and not cells[c]]
         if status and status not in PDF_STATUSES:
             issues.append(_not_one_of(doc_id, "pdf_status", status, PDF_STATUSES))
         if cells["rate_type"] and cells["rate_type"] not in RATE_TYPES:
             issues.append(_not_one_of(doc_id, "rate_type", cells["rate_type"], RATE_TYPES))
+        if rate_status and rate_status not in RATE_STATUSES:
+            issues.append(_not_one_of(doc_id, "rate_status", rate_status, RATE_STATUSES))
+        if undefined and not cells["rate_status_reason"]:
+            issues.append(
+                Issue(doc_id, "rate_status_reason", f"blank, but rate_status is {rate_status}")
+            )
+        issues += [
+            Issue(doc_id, c, f"entered, but rate_status {rate_status} leaves it undefined")
+            for c in undefined
+            if cells[c]
+        ]
         issues += _check_direction(doc_id, cells["rate_direction"], cells["rate_change_bp"])
         if unavailable:
             continue

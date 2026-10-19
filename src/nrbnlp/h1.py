@@ -16,6 +16,11 @@ era and does not end one, and its policy facts are never required. When its
 rate_change_bp is entered, it is still the previous statement's next change, since it
 is the following fiscal year's statement.
 
+A statement's rate_status can leave its rate cells undefined (nrbnlp.registry). One
+with no_fixed_rate has no level, so the level tests skip it; one with no_fixed_rate or
+change_undefined has no change, so it is the previous statement's next change only as
+a missing value. Neither is a problem, and neither is ever filled.
+
 Associations are Spearman's rho and Pearson's r over documents where both values are
 defined. Every correlation is recomputed leaving out each document in turn, and a
 document whose removal reverses the sign of the full-sample correlation is named. Every
@@ -37,7 +42,13 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
-from nrbnlp.registry import DIRECTIONS, RATE_TYPES, unavailable_statements  # noqa: E402
+from nrbnlp.registry import (  # noqa: E402
+    DIRECTIONS,
+    RATE_STATUSES,
+    RATE_TYPES,
+    unavailable_statements,
+    undefined_columns,
+)
 from nrbnlp.stance import VERSIONS, version_of, versioned  # noqa: E402
 from nrbnlp.stance_oos import MEASURES, MIN_DOCUMENTS, SECONDARY  # noqa: E402
 
@@ -61,10 +72,12 @@ def registry_facts(
     """Every registry row in fiscal-year order with its rate facts, era and next change.
 
     Each row has doc_id, fy_bs, policy_rate, rate_type, rate_change_bp, rate_direction,
-    era, next_rate_change_bp and next_crosses_rate_type. Problems are listed for the
-    documents in doc_ids (rate facts) and for the statement after each of them (its
-    rate_change_bp and rate_type) unless that statement is unavailable; a blank or
-    invalid cell is reported, never filled. An unavailable statement has no era.
+    rate_status, era, next_rate_change_bp and next_crosses_rate_type. Problems are listed
+    for the documents in doc_ids (rate facts) and for the statement after each of them
+    (its rate_change_bp and rate_type) unless that statement is unavailable; a blank or
+    invalid cell is reported, never filled. A cell the row's rate_status leaves undefined
+    is not needed and is NaN; entered anyway, it is a problem. An unavailable statement
+    has no era.
     """
     rows = sorted(registry, key=lambda row: row["fy_bs"] or "")
     unavailable = unavailable_statements(rows)
@@ -83,6 +96,8 @@ def registry_facts(
             needed.setdefault(i + 1, set()).update(("rate_type", "rate_change_bp"))
     for i, row in enumerate(rows):
         cells = {key: (row.get(key) or "").strip() for key in row}
+        status = cells.get("rate_status", "")
+        undefined = undefined_columns(status)
         facts = {
             "doc_id": cells["doc_id"],
             "fy_bs": cells["fy_bs"],
@@ -90,16 +105,32 @@ def registry_facts(
             "rate_type": cells.get("rate_type", ""),
             "rate_change_bp": _number(cells.get("rate_change_bp", "")),
             "rate_direction": cells.get("rate_direction", ""),
+            "rate_status": status,
         }
+        if i in needed and status and status not in RATE_STATUSES:
+            allowed = ", ".join(RATE_STATUSES)
+            problems.append(f"{facts['doc_id']}: rate_status {status!r} is not one of {allowed}")
         for column in sorted(needed.get(i, ())):
+            if column in undefined:
+                if cells.get(column, ""):
+                    problems.append(
+                        f"{facts['doc_id']}: {column} is entered, but rate_status {status} "
+                        "leaves it undefined"
+                    )
+                continue
             problem = _problem(column, cells.get(column, ""))
             if problem:
                 problems.append(f"{facts['doc_id']}: {problem}")
+        for column in undefined:
+            facts[column] = math.nan if column != "rate_direction" else ""
         table.append(facts)
     frame = pd.DataFrame(
         table,
-        columns=["doc_id", "fy_bs", "policy_rate", "rate_type", "rate_change_bp", "rate_direction"],
-    )
+        columns=[
+            "doc_id", "fy_bs", "policy_rate", "rate_type", "rate_change_bp", "rate_direction",
+            "rate_status",
+        ],
+    )  # fmt: skip
     # An unavailable statement is in no era and does not end one.
     kept = ~frame["doc_id"].isin(unavailable)
     frame["era"] = None

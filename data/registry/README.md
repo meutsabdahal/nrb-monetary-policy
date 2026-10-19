@@ -11,9 +11,25 @@
 
 In either case, write in `notes` what `rate_change_bp` was measured from, and cite the source in `rate_source`. Keep `rate_direction` consistent with the sign of the number entered; the validator checks that.
 
+## rate_status: documented blanks
+
+A rate cell may be blank only when `rate_status` documents why (decided by the user on 2026-10-19):
+
+| rate_status | meaning | left blank |
+|---|---|---|
+| fixed | the statement sets a policy rate level, and its change is defined | nothing |
+| no_fixed_rate | level and change undefined | policy_rate, rate_change_bp, rate_direction |
+| change_undefined | level known, change undefined | rate_change_bp, rate_direction |
+
+- `rate_status_reason` is required for no_fixed_rate and change_undefined.
+- The validator refuses a blank that `rate_status` does not document. It also refuses a value entered in a cell that `rate_status` leaves undefined.
+- H1 and the out-of-sample check skip a statement without a level in the level tests. H1 treats an undefined change as missing for the exploratory next-change test.
+- **mp_2073_74** is no_fixed_rate: it names the two-week repo rate as its policy rate but sets it as the interbank rate plus 200 basis points, with no level (p. 11).
+- **mp_2074_75** is change_undefined: its 5.0 is kept, but no fixed policy rate was in force before it. Its `rate_status_reason` notes the timing conflict between NRB's bulletin and the 2018/19 statement.
+
 ## Unavailable statements
 
-`pdf_status` is `available`, the generator's default, or `unavailable`. A statement is unavailable when its PDFs cannot be found, and `pdf_status_reason` says why. mp_2066_67 and mp_2068_69 are unavailable: "no English or Nepali PDF found".
+`pdf_status` is `available`, the generator's default, or `unavailable`. A statement is unavailable when its PDFs cannot be found, and `pdf_status_reason` says why. mp_2066_67 and mp_2068_69 were unavailable ("no English or Nepali PDF found") until 2026-10-19, when their English and Nepali PDFs were downloaded from NRB's site (URLs in their `notes`). No statement is unavailable now; the rules below apply to any that is.
 
 For an unavailable statement the validator:
 

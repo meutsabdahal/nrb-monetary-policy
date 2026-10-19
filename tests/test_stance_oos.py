@@ -187,6 +187,23 @@ def test_rate_table_reports_blank_and_invalid_cells_never_fills_them():
     ]
 
 
+def test_rate_table_gives_no_level_for_a_statement_without_a_fixed_rate():
+    registry = [
+        {"doc_id": "mp_a", "policy_rate": "", "rate_type": "repo_rate",
+         "rate_status": "no_fixed_rate"},
+        {"doc_id": "mp_b", "policy_rate": "5.0", "rate_type": "repo_rate",
+         "rate_status": "no_fixed_rate"},
+        {"doc_id": "mp_c", "policy_rate": "5.0", "rate_type": "repo_rate",
+         "rate_status": "change_undefined"},
+    ]  # fmt: skip
+    table, problems = rate_table(registry, ["mp_a", "mp_b", "mp_c"])
+    rates = table.set_index("doc_id")["policy_rate"]
+    assert math.isnan(rates["mp_a"]) and math.isnan(rates["mp_b"]) and rates["mp_c"] == 5.0
+    assert problems == [
+        "mp_b: policy_rate is entered, but rate_status no_fixed_rate leaves it undefined"
+    ]
+
+
 # The script, end to end, on a temporary project.
 
 SPLITS = {"lexicon_dev": ["mp_d1", "mp_d2", "mp_d3", "mp_gone"], "lexicon_test": ["mp_t1"]}
