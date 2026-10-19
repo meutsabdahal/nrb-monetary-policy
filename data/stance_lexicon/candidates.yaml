@@ -228,6 +228,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
   - term: "easing"
     forms: ["easing"]
+    excluded: "twelfth amendment L3 (2026-10-19): dropped under R6; its purity is 0.5 (n 2) after the foreign filter, and the only remedy left would be a block naming specific countries, too narrow to generalise"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
       - {ref: shah_et_al_2023, where: "section 3.3, p. 6667", role: "dovish: a sentence that indicates future monetary policy easing"}

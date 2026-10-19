@@ -22,7 +22,7 @@ don't,0,0,excluded
 downward,1,1,withheld_by_r1
 drop,5,2,passed
 ease,4,4,excluded
-easing,4,2,passed
+easing,4,2,excluded
 economic activity,14,6,excluded
 employment,29,6,failed_r2
 exchange rate,21,6,excluded

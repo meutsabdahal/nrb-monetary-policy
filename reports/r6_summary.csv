@@ -11,11 +11,10 @@ outright sale,one_way,hawkish,7,6,7,7,7,0,0,0,0,0,0,0,False
 repo,one_way,dovish,3,2,3,3,3,0,0,0,5,0,0,0,False
 reverse repo,one_way,hawkish,5,4,5,5,5,0,0,0,0,0,0,0,False
 standing liquidity facility,one_way,dovish,7,5,7,7,7,0,0,0,6,0,0,0,False
-easing,one_way,dovish,2,1,2,2,2,0,0,0,2,0,0,0,False
 tightening,one_way,hawkish,1,1,1,1,1,0,0,0,1,0,0,0,False
 expand,direction,up,47,7,0,0,0,0,0,0,0,0,0,47,True
 high,direction,up,109,7,0,0,0,0,0,0,2,0,0,109,True
-increase,direction,up,313,7,0,0,2,0,0,0,0,0,2,311,False
+increase,direction,up,312,7,0,0,1,0,0,0,1,0,1,311,False
 increasing,direction,up,45,7,0,0,2,0,0,0,0,0,2,43,False
 raise,direction,up,11,3,0,0,0,0,0,0,0,0,0,11,True
 rise,direction,up,40,5,0,0,0,0,0,0,0,0,0,40,True
@@ -28,5 +27,5 @@ decreasing,direction,down,3,2,0,0,0,0,0,0,0,0,0,3,True
 drop,direction,down,5,2,0,0,0,0,0,0,0,0,0,5,True
 fall,direction,down,7,3,0,0,0,0,0,0,0,0,0,7,True
 low,direction,down,83,7,0,0,0,0,0,0,0,0,0,83,True
-reduce,direction,down,40,7,0,0,5,0,0,0,0,0,5,35,False
+reduce,direction,down,40,7,0,0,6,0,0,0,0,0,6,34,False
 slow,direction,down,7,5,0,0,0,0,0,0,0,0,0,7,True

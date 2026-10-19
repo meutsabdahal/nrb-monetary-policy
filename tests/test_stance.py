@@ -420,9 +420,16 @@ def test_net_stance_is_nan_without_hits() -> None:
 def test_committed_lexicon_loads_with_its_parameters() -> None:
     path = ROOT / "data" / "stance_lexicon" / "hawkish_dovish.yaml"
     lexicon = load_lexicon(path, SETTINGS)
-    assert (lexicon.window, lexicon.negation, lexicon.frozen) == (12, 3, False)
+    assert (lexicon.window, lexicon.negation, lexicon.frozen) == (12, 3, True)
     assert lexicon.hold_words == tuple(STANCE_CONFIG["hold_words"])
     assert len(lexicon.digest) == 12
+
+
+def test_the_frozen_lexicon_has_the_digest_recorded_in_config() -> None:
+    # Any change to the lexicon file or its scoring settings after the freeze fails here.
+    lexicon = load_lexicon(ROOT / "data" / "stance_lexicon" / "hawkish_dovish.yaml", SETTINGS)
+    assert lexicon.frozen
+    assert lexicon.digest == STANCE_CONFIG["frozen_lexicon_sha256"]
 
 
 def test_digest_covers_the_lexicon_file_and_its_scoring_settings(tmp_path: Path) -> None:

@@ -338,7 +338,11 @@ safeguards:
       scores made with a different digest.
 
 # Set to true only when the lexicon is final, before held-out documents are scored (G3).
-frozen: false
+# Frozen on 2026-10-19 (step 8.8; twelfth amendment, L5, of the decision log), after
+# every term, direction word and hold word passed R6 or had no development rows. The
+# digest of this file with its scoring settings is stance.frozen_lexicon_sha256 in
+# config; tagged lexicon-v1-frozen.
+frozen: true
 
 # Candidates withheld by R1: fewer occurrences than min_occurrences in the
 # pooled lexicon_dev prose. Written by scripts/07_derive_lexicon.py; never deleted.
@@ -360,8 +364,9 @@ withheld_by_r1:
 # seventh amendment of the decision log. The user approved all 32 entries on
 # 2026-10-19. The R6 remedies of the eleventh amendment (step 8.8, 2026-10-19) are
 # written in: blocked collocations, the "Rs" anchor on the operation terms,
-# "accommodative" dropped and "policy rate" flagged. 07_derive_lexicon.py never writes
-# this list.
+# "accommodative" dropped and "policy rate" flagged. The twelfth amendment's are too:
+# "increase", "increasing" and "reduce" blocked before "liquidity", and "easing"
+# dropped. 07_derive_lexicon.py never writes this list.
 terms:
   - term: "bank rate"
     status: approved
@@ -474,14 +479,6 @@ terms:
     class: "one-way: injects liquidity"
     sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
     audit: {r1: 32}
-  - term: "easing"
-    status: approved
-    role: one_way
-    polarity: dovish
-    forms: ["easing"]
-    blocked: ["situation easing", "easing of liquidity management"]
-    sources: [shah_et_al_2023]
-    audit: {r1: 4}
   - term: "tightening"
     status: approved
     role: one_way
@@ -510,6 +507,7 @@ terms:
     role: direction
     polarity: up
     forms: ["increase", "increases", "increased"]
+    blocked: ["increase liquidity", "increases liquidity", "increased liquidity"]
     sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
     audit: {r1: 316}
   - term: "increasing"
@@ -517,6 +515,7 @@ terms:
     role: direction
     polarity: up
     forms: ["increasing"]
+    blocked: ["increasing liquidity"]
     sources: [apel_blix_grimaldi_2012]
     audit: {r1: 45}
   - term: "raise"
@@ -601,6 +600,7 @@ terms:
     role: direction
     polarity: down
     forms: ["reduce", "reduces", "reduced", "reducing"]
+    blocked: ["reduce liquidity", "reduces liquidity", "reduced liquidity", "reducing liquidity"]
     sources: [shah_et_al_2023]
     audit: {r1: 45}
   - term: "slow"

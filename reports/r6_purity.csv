@@ -1,6 +1,6 @@
 kind,name,role,polarity,n,y,pending,purity,min_purity,status
 term,bank rate,two_way,direct,1,1,0,1.0,0.9,pass
-term,cash reserve ratio,two_way,direct,2,2,1,1.0,0.9,pending
+term,cash reserve ratio,two_way,direct,3,3,0,1.0,0.9,pass
 term,policy rate,two_way,direct,0,0,0,,0.9,no rows
 term,refinance rate,two_way,direct,5,5,0,1.0,0.9,pass
 term,statutory liquidity requirement,two_way,direct,1,1,0,1.0,0.9,pass
@@ -11,11 +11,10 @@ term,outright sale,one_way,hawkish,7,7,0,1.0,0.9,pass
 term,repo,one_way,dovish,3,3,0,1.0,0.9,pass
 term,reverse repo,one_way,hawkish,5,5,0,1.0,0.9,pass
 term,standing liquidity facility,one_way,dovish,7,7,0,1.0,0.9,pass
-term,easing,one_way,dovish,2,1,0,0.5,0.9,below
 term,tightening,one_way,hawkish,1,1,0,1.0,0.9,pass
 direction_word,expand,direction,up,0,0,0,,0.9,no rows
 direction_word,high,direction,up,0,0,0,,0.9,no rows
-direction_word,increase,direction,up,1,1,1,1.0,0.9,pending
+direction_word,increase,direction,up,1,1,0,1.0,0.9,pass
 direction_word,increasing,direction,up,2,2,0,1.0,0.9,pass
 direction_word,raise,direction,up,0,0,0,,0.9,no rows
 direction_word,rise,direction,up,0,0,0,,0.9,no rows
@@ -28,7 +27,7 @@ direction_word,decreasing,direction,down,0,0,0,,0.9,no rows
 direction_word,drop,direction,down,0,0,0,,0.9,no rows
 direction_word,fall,direction,down,0,0,0,,0.9,no rows
 direction_word,low,direction,down,0,0,0,,0.9,no rows
-direction_word,reduce,direction,down,5,5,0,1.0,0.9,pass
+direction_word,reduce,direction,down,6,6,0,1.0,0.9,pass
 direction_word,slow,direction,down,0,0,0,,0.9,no rows
 hold_word,unchanged,hold,,0,0,0,,0.9,no rows
 hold_word,maintained,hold,,0,0,0,,0.9,no rows

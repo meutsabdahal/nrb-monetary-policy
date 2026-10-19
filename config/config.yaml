@@ -182,6 +182,12 @@ stance:
   # terms. Its R4 window_tokens is a scoring parameter; the others are hold_words to
   # rate_terms below.
   lexicon: data/stance_lexicon/hawkish_dovish.yaml
+  # The frozen lexicon's digest, recorded at the freeze on 2026-10-19 (twelfth
+  # amendment, L5): nrbnlp.stance.lexicon_digest, the sha256 of the lexicon file
+  # together with the scoring settings below that S9 lists, as its first 12 characters.
+  # Every stance output records it as lexicon_sha256, and a test checks it. Full
+  # sha256: 40b1dd07b76286a3a0114095842fcf68ec4e7d23a94545dacd071d2c9ced95fb.
+  frozen_lexicon_sha256: "40b1dd07b762"
   # Candidate terms with their sources and forms: the input to R1.
   candidates: data/stance_lexicon/candidates.yaml
   # R1 count of every candidate on the pooled lexicon_dev prose in scoring_scope.

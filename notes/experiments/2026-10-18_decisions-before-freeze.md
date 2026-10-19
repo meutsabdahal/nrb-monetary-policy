@@ -666,3 +666,42 @@ How the user's list was written in (Claude's, to fit S2 and S4):
 - **07c:** an item with an unjudged row is reported as pending, with its judged n, its y and the number pending; its purity is over the judged rows only. An item whose rows are all judged is computed exactly as before (I4). This replaces 07c's refusal of a worksheet with blanks.
 
 **Config hash:** `c8df4771cc76` (was `0efcc037c6ee`), from K1's list. The lexicon file's scoring clauses (S1, S4, S8, S9, S13, G1) were amended with this record; the remedies of K2 to K5 are written into the lexicon with the engine change.
+
+## Twelfth amendment, 2026-10-19 (13:10 +0545)
+
+The user's judgement of the one new row of `2026-10-19_r6-remedies.md` and the remedies that follow from it, derived from development rows and recorded before 07b and 07c rerun. No held-out text was read. The entries and amendments above are left as written.
+
+### L1. Row 19 is n
+
+- **The judgement (the user's):** `monetary` n. "'increase' refers to liquidity; the CRR itself is reduced." Written into `reports/r6_worksheet.csv` at about 13:10 +0545, changing only that cell.
+- **What it gives (07c at 13:10:10):** the cash reserve ratio is 0.667 (n 3) and "increase" 0.500 (n 2), both below 0.9; easing stays 0.500 (n 2).
+
+### L2. "increase", "increasing" and "reduce" are blocked before "liquidity"
+
+- **Decision:** each form of the direction words increase and reduce is blocked when directly followed by "liquidity":
+  - the increase entry: "increase liquidity", "increases liquidity", "increased liquidity";
+  - the increasing entry: "increasing liquidity" ("increasing" is its own direction word, so the collocation goes on that entry, as S4 requires);
+  - the reduce entry: "reduce liquidity", "reduces liquidity", "reduced liquidity", "reducing liquidity".
+- **Reason (the user's):** a direction word applied to liquidity describes liquidity, not an instrument.
+- **Derived from development rows:** row 19 of the worksheet.
+- **Counts (lexicon_dev body prose, counts only):** "increase liquidity" occurs once, in row 19's sentence. The other seven occur 0 times, so they act on held-out text only.
+
+### L3. "easing" is dropped
+
+- **Reason (the user's):** its purity is 0.5 after the foreign filter, and the only remedy left would be a block naming specific countries ("monetary easing in India and China"), too narrow to generalise.
+- **Files:** its entry is removed from the lexicon (with its blocked collocations of K2), and it is marked excluded in `candidates.yaml`.
+
+### L4. Confirmed and closed
+
+- **The denominator (K1):** a segment skipped under S13 stays in the intensity denominator, as Claude chose.
+- **The CRR's maintenance period (K2):** no further wordings are added; "maintenance period for CRR" is the only one.
+
+### L5. What happens after the rerun (the user's instruction)
+
+- **Row 19's sentence:** if the only new or changed row is row 19's sentence with the CRR paired to "reduced", it is marked y. The user's judgement, given in advance: the CRR is reduced. If any other row is new or changed, Claude stops and shows it.
+- **The freeze:** if every term, direction word and hold word then passes or has no rows, the lexicon is frozen:
+  - `frozen: true`;
+  - its digest (the lexicon file with the config settings of S9) recorded in config and in the log;
+  - a commit, and the tag `lexicon-v1-frozen` pushed to origin.
+
+  Otherwise Claude stops and shows the result.
