@@ -114,6 +114,7 @@ sources:
 terms:
   - term: "accommodative"
     forms: ["accommodative"]
+    excluded: "eleventh amendment K4 (2026-10-19): dropped under R6; no remedy separates its rows, and its purity is 0.5 (n 2)"
     sources:
       - {ref: shah_et_al_2023, where: "Table 10, p. 6676", role: "key word, dovish", printed: "when the stance is \"accommodative\""}
   - term: "anchor"

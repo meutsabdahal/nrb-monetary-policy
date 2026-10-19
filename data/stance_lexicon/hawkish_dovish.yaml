@@ -358,7 +358,10 @@ withheld_by_r1:
 # from each source's own label, drafted without reading corpus sentences
 # (notes/experiments/2026-10-19_draft-roles.md). Eight survivors were dropped by the
 # seventh amendment of the decision log. The user approved all 32 entries on
-# 2026-10-19. 07_derive_lexicon.py never writes this list.
+# 2026-10-19. The R6 remedies of the eleventh amendment (step 8.8, 2026-10-19) are
+# written in: blocked collocations, the "Rs" anchor on the operation terms,
+# "accommodative" dropped and "policy rate" flagged. 07_derive_lexicon.py never writes
+# this list.
 terms:
   - term: "bank rate"
     status: approved
@@ -366,6 +369,7 @@ terms:
     polarity: direct
     rate_term: true
     forms: ["bank rate", "bank rates"]
+    blocked: ["inter-bank rate", "inter bank rate"]
     class: "two-way: raising it tightens"
     sources: [shah_et_al_2023, nrb_fifty_years_2005, dhakal_timsina_2020]
     audit: {r1: 35}
@@ -374,6 +378,7 @@ terms:
     role: two_way
     polarity: direct
     forms: ["cash reserve ratio", "cash reserve ratios", "cash reserve requirement", "cash reserve requirements", "CRR"]
+    blocked: ["maintenance period for CRR"]
     class: "two-way: raising it tightens"
     sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
     audit: {r1: 32}
@@ -385,7 +390,7 @@ terms:
     forms: ["policy rate", "policy rates", "monetary policy rate", "monetary policy rates"]
     class: "two-way: raising it tightens"
     sources: [nrb_fifty_years_2005, thapa_2015]
-    audit: {r1: 8}
+    audit: {r1: 8, r6: "no development evidence"}
   - term: "refinance rate"
     status: approved
     role: two_way
@@ -408,6 +413,7 @@ terms:
     polarity: hawkish
     forms: ["deposit collection", "deposit collections", "deposit collection auction", "deposit collection auctions"]
     blocked: ["deposit collection rate", "deposit collection rates"]
+    anchors: ["Rs"]
     class: "one-way: absorbs liquidity"
     sources: [thapa_2015, dhakal_timsina_2020]
     audit: {r1: 10}
@@ -416,6 +422,7 @@ terms:
     role: one_way
     polarity: hawkish
     forms: ["NRB bond", "NRB bonds"]
+    anchors: ["Rs"]
     class: "one-way: absorbs liquidity"
     sources: [thapa_2015, dhakal_timsina_2020]
     audit: {r1: 6}
@@ -424,6 +431,7 @@ terms:
     role: one_way
     polarity: dovish
     forms: ["outright purchase", "outright purchases"]
+    anchors: ["Rs"]
     class: "one-way: injects liquidity"
     sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
     audit: {r1: 6}
@@ -432,6 +440,7 @@ terms:
     role: one_way
     polarity: hawkish
     forms: ["outright sale", "outright sales"]
+    anchors: ["Rs"]
     class: "one-way: absorbs liquidity"
     sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
     audit: {r1: 14}
@@ -441,6 +450,7 @@ terms:
     polarity: dovish
     forms: ["repo", "repos", "repurchase agreement", "repurchase agreements"]
     blocked: ["repo rate", "repo rates"]
+    anchors: ["Rs"]
     class: "one-way: injects liquidity"
     sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
     audit: {r1: 26}
@@ -450,6 +460,7 @@ terms:
     polarity: hawkish
     forms: ["reverse repo", "reverse repos", "reverse repurchase agreement", "reverse repurchase agreements"]
     blocked: ["reverse repo rate", "reverse repo rates"]
+    anchors: ["Rs"]
     class: "one-way: absorbs liquidity"
     sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
     audit: {r1: 20}
@@ -458,22 +469,17 @@ terms:
     role: one_way
     polarity: dovish
     forms: ["standing liquidity facility", "standing liquidity facilities", "SLF"]
-    blocked: ["SLF rate", "SLF rates", "standing liquidity facility rate", "standing liquidity facility rates"]
+    blocked: ["SLF rate", "SLF rates", "standing liquidity facility rate", "standing liquidity facility rates", "standing liquidity facility (SLF) rate"]
+    anchors: ["Rs"]
     class: "one-way: injects liquidity"
     sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
     audit: {r1: 32}
-  - term: "accommodative"
-    status: approved
-    role: one_way
-    polarity: dovish
-    forms: ["accommodative"]
-    sources: [shah_et_al_2023]
-    audit: {r1: 2}
   - term: "easing"
     status: approved
     role: one_way
     polarity: dovish
     forms: ["easing"]
+    blocked: ["situation easing", "easing of liquidity management"]
     sources: [shah_et_al_2023]
     audit: {r1: 4}
   - term: "tightening"
@@ -481,6 +487,7 @@ terms:
     role: one_way
     polarity: hawkish
     forms: ["tightening"]
+    blocked: ["tightening in margin lending"]
     sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
     audit: {r1: 4}
   - term: "expand"
@@ -495,6 +502,7 @@ terms:
     role: direction
     polarity: up
     forms: ["high", "higher", "highest"]
+    blocked: ["whichever is higher"]
     sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
     audit: {r1: 111}
   - term: "increase"

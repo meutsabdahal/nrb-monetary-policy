@@ -16,8 +16,10 @@ from nrbnlp.stance import (
     guard_replacement,
     lexicon_from_values,
     load_lexicon,
+    names_other_bank,
     segment_hits,
     segment_holds,
+    segment_occurrences,
     unversioned,
     version_of,
     versioned,
@@ -249,6 +251,59 @@ def test_anchor_required_within_window() -> None:
     assert scored("monetary " + "word " * 12 + "easing") == []
 
 
+# Blocked forms (S4)
+
+
+def test_a_blocked_form_needs_one_of_its_entrys_forms() -> None:
+    # "interbank rate" is the tokens INTERBANK RATE, which never contain "policy rate".
+    with pytest.raises(ValueError, match="contains none of its forms"):
+        make_lexicon(edited("policy rate", blocked=["interbank rate"]))
+    lexicon = make_lexicon(edited("policy rate", blocked=["inter-policy rate"]))
+    assert scored("The inter-policy rate was raised.", lexicon) == []
+    assert scored("The policy rate was raised.", lexicon) == [("policy rate", "hawkish")]
+
+
+# Other central banks (S13)
+
+
+@pytest.mark.parametrize("text", [
+    "The Reserve Bank of India raised the CRR.",
+    "The RBI raised the CRR and the NRB raised the SLR.",
+    "The People’s Bank of China raised the CRR.",
+    "Like other central banks, the NRB raised the CRR.",
+    "The Fed raised rates and the NRB raised the CRR.",
+])  # fmt: skip
+def test_a_segment_naming_another_central_bank_is_not_scored(text: str) -> None:
+    assert names_other_bank(text, LEXICON)
+    assert segment_hits(text, LEXICON) == []
+    assert segment_holds(text, LEXICON) == []
+    assert segment_occurrences(text, LEXICON) == []
+
+
+@pytest.mark.parametrize("text", [
+    "The federal government raised the CRR.",
+    "The central bank raised the CRR.",
+    "The NRB raised the CRR as other banks did.",
+])  # fmt: skip
+def test_names_match_as_runs_of_tokens(text: str) -> None:
+    # FEDERAL is not FED, and "central bank" is not the plural "central banks".
+    assert not names_other_bank(text, LEXICON)
+    assert scored(text) == [("cash reserve ratio", "hawkish")]
+
+
+def test_an_unscored_segment_still_counts_in_the_denominator() -> None:
+    segments = [("The Reserve Bank of India raised the CRR.", True), ("The CRR was raised.", True)]
+    scores = document_scores(segments, LEXICON)
+    assert scores["prose_segments"] == 2
+    assert (scores["hawkish_hits"], scores["hawkish_intensity"]) == (1, 50.0)
+
+
+def test_the_other_central_banks_come_from_config() -> None:
+    lexicon = make_lexicon(settings={**SETTINGS, "other_central_banks": ["Bank of Korea"]})
+    assert scored("The Bank of Korea raised the CRR.", lexicon) == []
+    assert scored("The RBI raised the CRR.", lexicon) == [("cash reserve ratio", "hawkish")]
+
+
 # Negation (S7)
 
 
@@ -374,11 +429,14 @@ def test_digest_covers_the_lexicon_file_and_its_scoring_settings(tmp_path: Path)
     path = tmp_path / "lexicon.yaml"
     path.write_text(yaml.safe_dump({"rules": [{"id": "R4", "window_tokens": 12}],
                                     "frozen": True, "terms": TERMS}), encoding="utf-8")  # fmt: skip
-    digest = load_lexicon(path, SETTINGS).digest
-    assert load_lexicon(path, dict(SETTINGS)).digest == digest
+    # Without the configured hold word collocations, so that hold_words can change alone.
+    settings = {**SETTINGS, "hold_word_blocked": {}}
+    digest = load_lexicon(path, settings).digest
+    assert load_lexicon(path, dict(settings)).digest == digest
     for key, value in (("negators", ["not"]), ("hold_words", ["kept"]), ("negation_window", 2),
-                       ("hold_word_blocked", {"kept": ["kept rising"]})):  # fmt: skip
-        assert load_lexicon(path, {**SETTINGS, key: value}).digest != digest
+                       ("hold_word_blocked", {"kept": ["kept rising"]}),
+                       ("other_central_banks", ["RBI"])):  # fmt: skip
+        assert load_lexicon(path, {**settings, key: value}).digest != digest
 
 
 def test_config_names_the_engines_versions_and_tie_rule() -> None:
@@ -399,9 +457,11 @@ def test_invalid_entries_are_refused(change: dict, message: str) -> None:
 
 
 @pytest.mark.parametrize(("settings", "message"), [
-    ({"hold_words": ["raised"]}, "also a form of up"),
+    # Without the configured collocations, whose hold word would no longer be listed.
+    ({"hold_words": ["raised"], "hold_word_blocked": {}}, "also a form of up"),
     ({"negators": ["CRR"]}, "also a form of cash reserve ratio"),
     ({"negators": ["4.5"]}, "has no tokens"),
+    ({"other_central_banks": ["4.5"]}, "has no tokens"),
     ({"tie_rule": "cancel"}, "not one of"),
 ])  # fmt: skip
 def test_invalid_scoring_settings_are_refused(settings: dict, message: str) -> None:

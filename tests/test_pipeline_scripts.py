@@ -267,6 +267,8 @@ def audit_project(root: Path) -> Path:
         (1, "The CRR was raised by one percentage point this year."),
         (1, "The SLR was kept unchanged though other rates were raised."),
         (1, "Repo auctions injected liquidity, but the bank rate stayed."),
+        # Names another central bank, so not scored (S13).
+        (1, "The Reserve Bank of India raised the CRR this year."),
     ]
     for doc_id in ("mp_dev", "mp_test"):
         pd.DataFrame(
@@ -334,6 +336,7 @@ def test_audit_writes_the_r6_worksheet_and_summary_on_the_body(tmp_path, monkeyp
     ]  # fmt: skip
     out = capsys.readouterr().out
     assert "held, by hold word: kept 1" in out and "never fire:" in out
+    assert "segments naming another central bank, not scored (S13): 1" in out
 
 
 def judge(path: Path, monetary: str = "y", hold_correct: str = "y") -> pd.DataFrame:
@@ -353,25 +356,60 @@ def drop_repo(root: Path) -> None:
 def test_audit_never_replaces_judgements(tmp_path, monkeypatch, capsys):
     config = audit_project(tmp_path)
     assert run(monkeypatch, "07b_audit", config) == 0
-    judge(tmp_path / "r6.csv")
+    judge(tmp_path / "r6.csv", monetary="n")
     before = (tmp_path / "r6.csv").read_bytes()
     # The same rows: the judged worksheet is kept as it is.
     assert run(monkeypatch, "07b_audit", config) == 0
     assert (tmp_path / "r6.csv").read_bytes() == before
     assert "kept as it is" in capsys.readouterr().out
-    # Other rows: nothing is written, the user decides.
+    # Fewer rows: the judgements stay on the rows that still exist (K6).
     drop_repo(tmp_path)
-    assert run(monkeypatch, "07b_audit", config) == 1
-    assert "holds judgements and the audit now gives other rows" in capsys.readouterr().err
-    assert (tmp_path / "r6.csv").read_bytes() == before
+    assert run(monkeypatch, "07b_audit", config) == 0
+    worksheet = pd.read_csv(tmp_path / "r6.csv", dtype=str, keep_default_na=False)
+    assert worksheet["term"].tolist() == ["cash reserve ratio", "statutory liquidity requirement"]
+    assert worksheet["monetary"].tolist() == ["n", "n"]
+    assert worksheet["hold_correct"].tolist() == ["", "y"]
+    out = capsys.readouterr().out
+    assert "judgements kept on 2 rows that still exist; 1 rows no longer exist; 0 new" in out
+
+
+def test_audit_leaves_new_rows_blank_and_lists_them(tmp_path, monkeypatch, capsys):
+    config = audit_project(tmp_path)
+    assert run(monkeypatch, "07b_audit", config) == 0
+    judge(tmp_path / "r6.csv", monetary="n")
+    # Blocking "kept unchanged" for both its hold words frees the SLR to pair with
+    # "raised": the held row goes, and a hit row takes its place, for the user to judge.
+    values = yaml.safe_load(config.read_text(encoding="utf-8"))
+    values["stance"]["hold_word_blocked"] = {w: ["kept unchanged"] for w in ("kept", "unchanged")}
+    config.write_text(yaml.safe_dump(values), encoding="utf-8")
+    assert run(monkeypatch, "07b_audit", config) == 0
+    worksheet = pd.read_csv(tmp_path / "r6.csv", dtype=str, keep_default_na=False)
+    found = zip(worksheet["term"], worksheet["row_type"], worksheet["monetary"], strict=True)
+    assert list(found) == [
+        ("cash reserve ratio", "hit", "n"),
+        ("statutory liquidity requirement", "hit", ""),
+        ("repo", "hit", "n"),
+    ]
+    out = capsys.readouterr().out
+    assert "1 rows no longer exist; 1 new rows left blank for the user" in out
+    assert "new row 2: statutory liquidity requirement (two_way, hit), span 'SLR'" in out
+    # 07c reports the SLR and "up" as pending until the user judges the new row.
+    assert run(monkeypatch, "07c_r6_purity", config) == 0
+    purity = pd.read_csv(tmp_path / "r6_purity.csv").set_index(["kind", "name"])
+    slr = purity.loc[("term", "statutory liquidity requirement")]
+    assert (slr["n"], slr["pending"], slr["status"]) == (0, 1, "pending")
+    assert purity.loc[("term", "repo"), ["n", "pending", "status"]].tolist() == [1, 0, "below"]
 
 
 def test_purity_from_the_judged_worksheet(tmp_path, monkeypatch, capsys):
     config = audit_project(tmp_path)
     assert run(monkeypatch, "07b_audit", config) == 0
-    # Unjudged: refused.
-    assert run(monkeypatch, "07c_r6_purity", config) == 1
-    assert "monetary is blank in 3 of 3 rows" in capsys.readouterr().err
+    # Unjudged: every item with rows is pending.
+    assert run(monkeypatch, "07c_r6_purity", config) == 0
+    pending = pd.read_csv(tmp_path / "r6_purity.csv").set_index(["kind", "name"])
+    assert pending.loc[("term", "cash reserve ratio"), ["n", "pending", "status"]].tolist() == [
+        0, 1, "pending"]  # fmt: skip
+    assert "pending, with rows not yet judged: cash reserve ratio" in capsys.readouterr().out
     judge(tmp_path / "r6.csv")
     assert run(monkeypatch, "07c_r6_purity", config) == 0
     purity = pd.read_csv(tmp_path / "r6_purity.csv").set_index(["kind", "name"])

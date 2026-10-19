@@ -13,6 +13,7 @@ from nrbnlp.config import Config
 from nrbnlp.lexicon_derivation import (
     SEGMENT_COLUMNS,
     Candidate,
+    carry_judgements,
     judged,
     load_candidates,
     r1_counts,
@@ -358,23 +359,85 @@ def test_purity_per_term_direction_word_and_hold_word_with_n() -> None:
     assert set(purity.reset_index()["kind"]) == {"term", "direction_word", "hold_word"}
 
 
-@pytest.mark.parametrize(
-    ("change", "message"),
-    [
-        ({"monetary": ""}, "monetary is blank in 1 of"),
-        ({"monetary": "maybe"}, "monetary must be y or n, not maybe"),
-    ],
-)
-def test_purity_refuses_missing_or_unknown_judgements(change, message) -> None:
+def test_purity_refuses_unknown_judgements() -> None:
     frame = purity_frame()
-    for column, value in change.items():
-        frame.loc[0, column] = value
-    with pytest.raises(ValueError, match=message):
+    frame.loc[0, "monetary"] = "maybe"
+    with pytest.raises(ValueError, match="monetary must be y or n, not maybe"):
         r6_purity(frame, make_lexicon(), 0.9)
     frame = purity_frame()
+    frame.loc[frame["row_type"] == "held", "hold_correct"] = "x"
+    with pytest.raises(ValueError, match="hold_correct must be y or n, not x"):
+        r6_purity(frame, make_lexicon(), 0.9)
+
+
+def test_rows_not_yet_judged_leave_their_items_pending() -> None:
+    # K6: a blank is a row not yet judged. Its items are pending, with purity over the
+    # judged rows; an item whose rows are all judged is computed as before.
+    frame = purity_frame()
+    frame.loc[0, "monetary"] = ""
     frame.loc[frame["row_type"] == "held", "hold_correct"] = ""
-    with pytest.raises(ValueError, match="hold_correct is blank in 1 of 1 rows"):
-        r6_purity(frame, make_lexicon(), 0.9)
+    purity = r6_purity(frame, make_lexicon(), 0.9).set_index(["kind", "name"])
+    crr = purity.loc[("term", "cash reserve ratio")]
+    assert (crr["n"], crr["y"], crr["pending"], crr["status"]) == (9, 8, 1, "pending")
+    assert crr["purity"] == pytest.approx(8 / 9)
+    assert purity.loc[("direction_word", "up"), ["n", "pending", "status"]].tolist() == [
+        9, 1, "pending"]  # fmt: skip
+    assert purity.loc[("hold_word", "kept"), ["n", "pending", "status"]].tolist() == [
+        0, 1, "pending"]  # fmt: skip
+    complete = r6_purity(purity_frame(), make_lexicon(), 0.9).set_index(["kind", "name"])
+    columns = ["n", "y", "pending", "purity", "status"]
+    repo = ("term", "repo")
+    assert purity.loc[repo, columns].tolist() == complete.loc[repo, columns].tolist()
+    assert (complete["pending"] == 0).all()
+
+
+# Carrying judgements over (eleventh amendment, K6)
+
+
+def keyed(term: str, seg_id: int, monetary: str = "", span: str = "", **extra) -> dict:
+    row = dict.fromkeys(lexicon_derivation.WORKSHEET_COLUMNS, "")
+    row.update(doc_id="d", seg_id=str(seg_id), term=term, row_type="hit", span=span or term,
+               sampled="True", monetary=monetary, **extra)  # fmt: skip
+    return row
+
+
+def test_judgements_carry_to_the_rows_that_still_exist() -> None:
+    existing = pd.DataFrame([keyed("repo", 1, "n"), keyed("repo", 2, "y"), keyed("SLR", 3, "y")])
+    # Segment 1's repo is gone, segment 2's remains, and segment 4 gives a new row.
+    fresh = pd.DataFrame([keyed("repo", 2), keyed("SLR", 3), keyed("easing", 4)])
+    out, new, removed = carry_judgements(existing, fresh)
+    assert out["monetary"].tolist() == ["y", "y", ""]
+    assert new.tolist() == [False, False, True]
+    assert removed == 1
+    assert out.drop(columns="monetary").equals(as_written_frame(fresh).drop(columns="monetary"))
+
+
+def test_rows_sharing_a_key_carry_only_when_unambiguous() -> None:
+    same = [keyed("repo", 1, "n"), keyed("repo", 1, "n")]
+    mixed = [keyed("repo", 1, "n"), keyed("repo", 1, "y")]
+    # The same judgements: they carry to fewer rows with the key.
+    out, new, removed = carry_judgements(pd.DataFrame(same), pd.DataFrame([keyed("repo", 1)]))
+    assert (out["monetary"].tolist(), new.tolist(), removed) == (["n"], [False], 1)
+    # The same count: carried in order.
+    out, _, _ = carry_judgements(pd.DataFrame(mixed), pd.DataFrame([keyed("repo", 1)] * 2))
+    assert out["monetary"].tolist() == ["n", "y"]
+    # Different judgements on fewer rows, or more rows than were judged: left blank.
+    out, new, _ = carry_judgements(pd.DataFrame(mixed), pd.DataFrame([keyed("repo", 1)]))
+    assert (out["monetary"].tolist(), new.tolist()) == ([""], [True])
+    out, new, _ = carry_judgements(pd.DataFrame(same), pd.DataFrame([keyed("repo", 1)] * 3))
+    assert out["monetary"].tolist() == ["", "", ""] and new.all()
+
+
+def as_written_frame(frame: pd.DataFrame) -> pd.DataFrame:
+    return lexicon_derivation.as_written(frame)
+
+
+def test_a_segment_naming_another_central_bank_gives_no_row_or_count() -> None:
+    lexicon = make_lexicon()
+    text = "The Reserve Bank of India raised the CRR, and reduce risk."
+    assert r6_segment(text, lexicon) == ([], Counter())
+    rows, counts = r6_segment("The CRR was raised, to reduce risk.", lexicon)
+    assert [r["term"] for r in rows] == ["cash reserve ratio"] and counts["down", "in_blocked"] == 1
 
 
 def test_row_keys_and_judged_read_a_worksheet_as_written() -> None:

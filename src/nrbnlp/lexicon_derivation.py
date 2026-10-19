@@ -19,7 +19,11 @@ lexicon_dev prose in scope, and each two_way occurrence a hold word kept from pa
 (S11) with that hold word in held_by. The monetary and hold_correct columns are left
 empty for the user's judgements: the monetary sense with the direction right, and
 whether the hold word says that the instrument itself is unchanged. Direction words,
-unpaired words, blocked forms and voided hits are counted, not listed.
+unpaired words, blocked forms and voided hits are counted, not listed. A segment that
+names another central bank is not scored (S13), so it gives no row and no count.
+
+When the lexicon changes after judgements exist, the judgements carry over to the rows
+that still exist (eleventh amendment, K6), and the new rows are left blank for the user.
 """
 
 import io
@@ -42,6 +46,7 @@ from nrbnlp.scope import SCOPES, in_scope
 from nrbnlp.splits import guard_lexicon_inputs
 from nrbnlp.stance import (
     Lexicon,
+    names_other_bank,
     resolve_matches,
     segment_hits,
     segment_holds,
@@ -191,8 +196,11 @@ def r6_segment(text: str, lexicon: Lexicon) -> tuple[list[dict[str, Any]], Count
     took; and each two_way occurrence a hold word kept from pairing (S11). Direction
     words get no rows. The counts are those of SUMMARY_COUNTS, from the occurrences the
     engine resolved, plus in_blocked: occurrences of a term's forms inside one of its
-    blocked collocations, which the engine never considers.
+    blocked collocations, which the engine never considers. A segment that names another
+    central bank has neither (S13).
     """
+    if names_other_bank(text, lexicon):
+        return [], Counter()
     tokens, spans = words(text), word_spans(text)
     hits = segment_hits(text, lexicon)
     holds = segment_holds(text, lexicon)
@@ -369,6 +377,7 @@ def r6_audit(
         "missing": missing,
         "documents": prose["doc_id"].nunique(),
         "segments": len(prose),
+        "other_bank_segments": sum(names_other_bank(text, lexicon) for text in prose["text"]),
     }
     return worksheet, r6_summary(counts, documents, rows, lexicon), read
 
@@ -390,19 +399,59 @@ def judged(frame: pd.DataFrame) -> bool:
     return bool((cells != "").to_numpy().any())
 
 
+def carry_judgements(
+    existing: pd.DataFrame, fresh: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.Series, int]:
+    """The fresh worksheet with the judgements of the rows that still exist (K6).
+
+    Both are worksheets; existing is as written. A fresh row still exists when a judged
+    row has its ROW_KEY. Where several rows share a key, the judgements carry only when
+    fresh has no more rows with that key than existing, and either the counts match
+    (carried in order) or the judgements agree; otherwise every fresh row with that key
+    is left blank. Returns the worksheet as written, which fresh rows were left blank
+    (the new rows), and how many existing rows no longer exist.
+    """
+    columns = ["monetary", "hold_correct"]
+    out = as_written(fresh)
+    old: defaultdict[tuple, list[tuple[str, ...]]] = defaultdict(list)
+    for key, values in zip(
+        existing[list(ROW_KEY)].itertuples(index=False, name=None),
+        existing[columns].itertuples(index=False, name=None),
+        strict=True,
+    ):
+        old[key].append(values)
+    keys = list(out[list(ROW_KEY)].itertuples(index=False, name=None))
+    wanted = Counter(keys)
+    taken: Counter = Counter()
+    new = []
+    for i, key in enumerate(keys):
+        values = old.get(key, [])
+        carries = 0 < wanted[key] <= len(values) and (
+            wanted[key] == len(values) or len(set(values)) == 1
+        )
+        if carries:
+            out.loc[i, columns] = list(values[taken[key]])
+            taken[key] += 1
+        new.append(not carries)
+    removed = sum(max(len(values) - wanted[key], 0) for key, values in old.items())
+    return out, pd.Series(new, index=out.index), removed
+
+
 def r6_purity(frame: pd.DataFrame, lexicon: Lexicon, min_purity: float) -> pd.DataFrame:
     """Purity with its n per term, direction word and hold word (eighth, ninth amendments).
 
-    frame is the worksheet as written (strings), with every row's monetary and every
-    held row's hold_correct filled with y or n; a blank or another value raises
-    ValueError. Purity is the share of y:
+    frame is the worksheet as written (strings). monetary, and hold_correct on held
+    rows, hold y, n or a blank for a row not yet judged; another value raises
+    ValueError. Purity is the share of y among the judged rows:
 
     - a term: in monetary, among its hit rows marked sampled; held rows are not in it;
     - a direction word: in monetary, among every instrument hit row it took part in,
       sampled or not;
     - a hold word: in hold_correct, among its held rows.
 
-    status is pass at or above min_purity, below under it, and no rows when n is 0.
+    n counts the judged rows and pending the blank ones. status is pending while any
+    row is blank (K6), and otherwise pass at or above min_purity, below under it, and
+    no rows when n is 0.
     """
     frame = frame.copy()
     for column in ("monetary", "hold_correct"):
@@ -410,9 +459,6 @@ def r6_purity(frame: pd.DataFrame, lexicon: Lexicon, min_purity: float) -> pd.Da
     held = frame["row_type"] == "held"
     problems = []
     for column, rows in (("monetary", frame), ("hold_correct", frame[held])):
-        blank = int((rows[column] == "").sum())
-        if blank:
-            problems.append(f"{column} is blank in {blank} of {len(rows)} rows")
         wrong = sorted(set(rows[column]) - {"", *JUDGEMENT_VALUES})
         if wrong:
             problems.append(f"{column} must be y or n, not {', '.join(wrong)}")
@@ -423,7 +469,8 @@ def r6_purity(frame: pd.DataFrame, lexicon: Lexicon, min_purity: float) -> pd.Da
     table = []
 
     def add(kind: str, name: str, role: str, polarity: str, values: pd.Series) -> None:
-        n, yes = len(values), int((values == "y").sum())
+        pending = int((values == "").sum())
+        n, yes = len(values) - pending, int((values == "y").sum())
         purity = yes / n if n else math.nan
         status = "no rows" if not n else ("pass" if purity >= min_purity else "below")
         table.append(
@@ -434,9 +481,10 @@ def r6_purity(frame: pd.DataFrame, lexicon: Lexicon, min_purity: float) -> pd.Da
                 "polarity": polarity,
                 "n": n,
                 "y": yes,
+                "pending": pending,
                 "purity": purity,
                 "min_purity": min_purity,
-                "status": status,
+                "status": "pending" if pending else status,
             }
         )
 

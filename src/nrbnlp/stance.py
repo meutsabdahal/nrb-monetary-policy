@@ -1,6 +1,6 @@
 """Hawkish and dovish stance scores from the rule-governed lexicon.
 
-Implements the scoring clauses (S1 to S12) of data/stance_lexicon/hawkish_dovish.yaml.
+Implements the scoring clauses (S1 to S13) of data/stance_lexicon/hawkish_dovish.yaml.
 Each term lists its forms explicitly and has one role: two_way (an instrument with no
 direction of its own), one_way (carries its direction) or direction (an up or down
 word). Negators and hold words come from config's stance section. A segment is matched
@@ -10,7 +10,8 @@ word is as near as the direction word it would take pairs with nothing, and betw
 equally near up and down word the one before the occurrence wins. The second matches
 one_way forms on the tokens the pairs did not consume. A negator just before a hit's
 term or its direction word voids the hit. Blocked forms and missing anchors remove a
-candidate before overlaps are resolved.
+candidate before overlaps are resolved. A segment that names another central bank
+(config's stance.other_central_banks) is not scored at all (S13).
 
 Per document, a segment is hawkish or dovish when it has at least one such hit, and
 each intensity is those segments per 100 prose segments. Net stance, from hit counts,
@@ -53,6 +54,7 @@ TIE_RULES = ("preceding",)
 # The settings in config's stance section that scoring reads; they enter the digest (S9).
 SETTINGS = (
     "hold_words", "hold_word_blocked", "tie_rule", "negators", "negation_window", "rate_terms",
+    "other_central_banks",
 )  # fmt: skip
 
 
@@ -76,6 +78,7 @@ class Lexicon:
     hold_words: tuple[str, ...]  # stance.hold_words
     # stance.hold_word_blocked: (hold word, its blocked collocations), S11
     hold_blocked: tuple[tuple[str, tuple[str, ...]], ...]
+    other_banks: tuple[str, ...]  # stance.other_central_banks, S13
     frozen: bool
     digest: str  # short sha256 of the lexicon file and its scoring settings
 
@@ -201,6 +204,9 @@ def lexicon_from_values(
                     f"stance.hold_word_blocked: {collocation!r} does not contain {word!r}"
                 )
     forms = {_tokens(form): entry.term for entry in entries for form in entry.forms}
+    for name in settings["other_central_banks"]:
+        if not _tokens(name):
+            raise ValueError(f"stance.other_central_banks: {name!r} has no tokens")
     for key in ("negators", "hold_words"):
         for word in settings[key]:
             if not _tokens(word):
@@ -214,6 +220,7 @@ def lexicon_from_values(
         negators=tuple(settings["negators"]),
         hold_words=tuple(settings["hold_words"]),
         hold_blocked=hold_blocked,
+        other_banks=tuple(settings["other_central_banks"]),
         frozen=bool(values["frozen"]),
         digest=digest,
     )
@@ -254,6 +261,9 @@ def _entry(raw: Mapping[str, Any]) -> Entry:
     for form in (*entry.forms, *entry.anchors, *entry.blocked):
         if not _tokens(form):
             raise ValueError(f"{term}: form {form!r} has no tokens")
+    for form in entry.blocked:
+        if not _occurrences(_tokens(form), entry.forms):
+            raise ValueError(f"{term}: blocked form {form!r} contains none of its forms")
     return entry
 
 
@@ -393,6 +403,11 @@ def _negated(start: int, negators: Iterable[tuple[int, int, str]], negation: int
     return any(last < start and start - last <= negation for _, last, _ in negators)
 
 
+def names_other_bank(text: str, lexicon: Lexicon) -> bool:
+    """Whether a segment names another central bank, so that it is not scored (S13)."""
+    return bool(_occurrences(words(text), lexicon.other_banks))
+
+
 def segment_hits(text: str, lexicon: Lexicon) -> list[Hit]:
     """All hits in one segment, voided ones included, in token order."""
     return _segment(text, lexicon)[0]
@@ -415,6 +430,9 @@ def segment_occurrences(text: str, lexicon: Lexicon) -> list[Occurrence]:
 
 def _segment(text: str, lexicon: Lexicon) -> tuple[list[Hit], list[Hold], list[Occurrence]]:
     tokens = words(text)
+    # A segment naming another central bank has no hit, hold or occurrence (S13).
+    if _occurrences(tokens, lexicon.other_banks):
+        return [], [], []
     by_role = {role: [e for e in lexicon.entries if e.role == role] for role in POLARITIES}
     negators = _occurrences(tokens, lexicon.negators)
     # A hold word inside one of its blocked collocations does not hold (S11).

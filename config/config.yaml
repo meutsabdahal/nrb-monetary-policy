@@ -221,9 +221,10 @@ stance:
     "unchanged", "maintained", "kept", "retained", "remain", "remains", "remained",
   ]
   # S11: each hold word's blocked collocations, inside which it does not hold, for
-  # example kept: ["kept rising"]. The only remedy for a hold word in the R6 audit;
-  # empty until the audit adds one.
-  hold_word_blocked: {}
+  # example kept: ["kept rising"]. The only remedy for a hold word in the R6 audit.
+  # "maintained" from the eleventh amendment, K2 (step 8.8).
+  hold_word_blocked:
+    maintained: ["to be maintained", "maintained by"]
   # Decision 3: when an up word and a down word are equally near an instrument, the
   # one before the instrument wins. The audit counts ties.
   tie_rule: preceding

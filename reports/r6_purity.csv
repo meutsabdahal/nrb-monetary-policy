@@ -1,40 +1,39 @@
-kind,name,role,polarity,n,y,purity,min_purity,status
-term,bank rate,two_way,direct,6,1,0.16666666666666666,0.9,below
-term,cash reserve ratio,two_way,direct,7,2,0.2857142857142857,0.9,below
-term,policy rate,two_way,direct,2,0,0.0,0.9,below
-term,refinance rate,two_way,direct,5,5,1.0,0.9,pass
-term,statutory liquidity requirement,two_way,direct,1,1,1.0,0.9,pass
-term,deposit collection,one_way,hawkish,8,2,0.25,0.9,below
-term,nrb bonds,one_way,hawkish,6,1,0.16666666666666666,0.9,below
-term,outright purchase,one_way,dovish,6,1,0.16666666666666666,0.9,below
-term,outright sale,one_way,hawkish,14,7,0.5,0.9,below
-term,repo,one_way,dovish,19,3,0.15789473684210525,0.9,below
-term,reverse repo,one_way,hawkish,20,5,0.25,0.9,below
-term,standing liquidity facility,one_way,dovish,26,13,0.5,0.9,below
-term,accommodative,one_way,dovish,2,1,0.5,0.9,below
-term,easing,one_way,dovish,4,1,0.25,0.9,below
-term,tightening,one_way,hawkish,4,1,0.25,0.9,below
-direction_word,expand,direction,up,0,0,,0.9,no rows
-direction_word,high,direction,up,2,0,0.0,0.9,below
-direction_word,increase,direction,up,4,1,0.25,0.9,below
-direction_word,increasing,direction,up,2,2,1.0,0.9,pass
-direction_word,raise,direction,up,0,0,,0.9,no rows
-direction_word,rise,direction,up,0,0,,0.9,no rows
-direction_word,rising,direction,up,0,0,,0.9,no rows
-direction_word,upward,direction,up,0,0,,0.9,no rows
-direction_word,decelerate,direction,down,0,0,,0.9,no rows
-direction_word,decline,direction,down,3,0,0.0,0.9,below
-direction_word,decrease,direction,down,1,1,1.0,0.9,pass
-direction_word,decreasing,direction,down,0,0,,0.9,no rows
-direction_word,drop,direction,down,0,0,,0.9,no rows
-direction_word,fall,direction,down,0,0,,0.9,no rows
-direction_word,low,direction,down,0,0,,0.9,no rows
-direction_word,reduce,direction,down,9,5,0.5555555555555556,0.9,below
-direction_word,slow,direction,down,0,0,,0.9,no rows
-hold_word,unchanged,hold,,0,0,,0.9,no rows
-hold_word,maintained,hold,,1,0,0.0,0.9,below
-hold_word,kept,hold,,0,0,,0.9,no rows
-hold_word,retained,hold,,0,0,,0.9,no rows
-hold_word,remain,hold,,0,0,,0.9,no rows
-hold_word,remains,hold,,0,0,,0.9,no rows
-hold_word,remained,hold,,0,0,,0.9,no rows
+kind,name,role,polarity,n,y,pending,purity,min_purity,status
+term,bank rate,two_way,direct,1,1,0,1.0,0.9,pass
+term,cash reserve ratio,two_way,direct,2,2,1,1.0,0.9,pending
+term,policy rate,two_way,direct,0,0,0,,0.9,no rows
+term,refinance rate,two_way,direct,5,5,0,1.0,0.9,pass
+term,statutory liquidity requirement,two_way,direct,1,1,0,1.0,0.9,pass
+term,deposit collection,one_way,hawkish,2,2,0,1.0,0.9,pass
+term,nrb bonds,one_way,hawkish,1,1,0,1.0,0.9,pass
+term,outright purchase,one_way,dovish,1,1,0,1.0,0.9,pass
+term,outright sale,one_way,hawkish,7,7,0,1.0,0.9,pass
+term,repo,one_way,dovish,3,3,0,1.0,0.9,pass
+term,reverse repo,one_way,hawkish,5,5,0,1.0,0.9,pass
+term,standing liquidity facility,one_way,dovish,7,7,0,1.0,0.9,pass
+term,easing,one_way,dovish,2,1,0,0.5,0.9,below
+term,tightening,one_way,hawkish,1,1,0,1.0,0.9,pass
+direction_word,expand,direction,up,0,0,0,,0.9,no rows
+direction_word,high,direction,up,0,0,0,,0.9,no rows
+direction_word,increase,direction,up,1,1,1,1.0,0.9,pending
+direction_word,increasing,direction,up,2,2,0,1.0,0.9,pass
+direction_word,raise,direction,up,0,0,0,,0.9,no rows
+direction_word,rise,direction,up,0,0,0,,0.9,no rows
+direction_word,rising,direction,up,0,0,0,,0.9,no rows
+direction_word,upward,direction,up,0,0,0,,0.9,no rows
+direction_word,decelerate,direction,down,0,0,0,,0.9,no rows
+direction_word,decline,direction,down,0,0,0,,0.9,no rows
+direction_word,decrease,direction,down,1,1,0,1.0,0.9,pass
+direction_word,decreasing,direction,down,0,0,0,,0.9,no rows
+direction_word,drop,direction,down,0,0,0,,0.9,no rows
+direction_word,fall,direction,down,0,0,0,,0.9,no rows
+direction_word,low,direction,down,0,0,0,,0.9,no rows
+direction_word,reduce,direction,down,5,5,0,1.0,0.9,pass
+direction_word,slow,direction,down,0,0,0,,0.9,no rows
+hold_word,unchanged,hold,,0,0,0,,0.9,no rows
+hold_word,maintained,hold,,0,0,0,,0.9,no rows
+hold_word,kept,hold,,0,0,0,,0.9,no rows
+hold_word,retained,hold,,0,0,0,,0.9,no rows
+hold_word,remain,hold,,0,0,0,,0.9,no rows
+hold_word,remains,hold,,0,0,0,,0.9,no rows
+hold_word,remained,hold,,0,0,0,,0.9,no rows

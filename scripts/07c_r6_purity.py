@@ -1,19 +1,20 @@
 """R6 purity, with its n, per term, direction word and hold word, from the judged worksheet.
 
 Fixed before any judgement existed (ninth amendment of the decision log). Reads
-stance.r6.worksheet of the configured scoring_scope, which must have every row's
-monetary and every held row's hold_correct filled with y or n, and must still be what
-the audit gives: the rows are recomputed from the lexicon_dev prose (through the
+stance.r6.worksheet of the configured scoring_scope, whose monetary and held rows'
+hold_correct hold y, n or a blank for a row not yet judged, and which must still be
+what the audit gives: the rows are recomputed from the lexicon_dev prose (through the
 leakage guard, never rate data) with the current lexicon and compared. Purity is the
-share of y:
+share of y among the judged rows:
 
 - a term: in monetary, among its hit rows marked sampled; held rows are not in it;
 - a direction word: in monetary, among every instrument hit it took part in;
 - a hold word: in hold_correct, among its held rows.
 
 Each is compared with R6's min_purity in the lexicon file and reported with its n, as
-pass, below or no rows. Writes stance.r6.purity, named for the scope when it is not the
-primary one. No per-document score or total is computed.
+pass, below or no rows; an item with a row not yet judged is pending, with the number
+of such rows (eleventh amendment, K6). Writes stance.r6.purity, named for the scope
+when it is not the primary one. No per-document score or total is computed.
 """
 
 import argparse
@@ -74,6 +75,9 @@ def main() -> int:
     print(purity.to_string(index=False, float_format="{:.3f}".format))
     below = purity.loc[purity["status"] == "below", "name"].tolist()
     print(f"below min_purity: {', '.join(below) or 'none'}")
+    pending = purity.loc[purity["status"] == "pending", "name"].tolist()
+    if pending:
+        print(f"pending, with rows not yet judged: {', '.join(pending)}")
     print(f"wrote {names['purity']}")
     return 0
 
