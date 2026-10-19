@@ -323,10 +323,11 @@ withheld_by_r1:
   - {term: "refinancing facility", count: 1}
   - {term: "subdue", count: 1}
 
-# Draft entries for the 40 R1 survivors (step 8.6, 2026-10-19): role, polarity and
+# Draft entries for the R1 survivors (step 8.6, 2026-10-19): role, polarity and
 # rate_term from each source's own label, drafted without reading corpus sentences
 # (notes/experiments/2026-10-19_draft-roles.md). status stays draft until the user
-# approves an entry. 07_derive_lexicon.py never writes this list.
+# approves an entry. 07_derive_lexicon.py never writes this list. Eight survivors
+# were dropped by the seventh amendment of the decision log.
 terms:
   - term: "bank rate"
     status: draft
@@ -375,6 +376,7 @@ terms:
     role: one_way
     polarity: hawkish
     forms: ["deposit collection", "deposit collections", "deposit collection auction", "deposit collection auctions"]
+    blocked: ["deposit collection rate", "deposit collection rates"]
     class: "one-way: absorbs liquidity"
     sources: [thapa_2015, dhakal_timsina_2020]
     audit: {r1: 10}
@@ -425,6 +427,7 @@ terms:
     role: one_way
     polarity: dovish
     forms: ["standing liquidity facility", "standing liquidity facilities", "SLF"]
+    blocked: ["SLF rate", "SLF rates", "standing liquidity facility rate", "standing liquidity facility rates"]
     class: "one-way: injects liquidity"
     sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
     audit: {r1: 32}
@@ -449,13 +452,6 @@ terms:
     forms: ["tightening"]
     sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
     audit: {r1: 4}
-  - term: "ease"
-    status: draft
-    role: direction
-    polarity: up
-    forms: ["ease", "eases", "eased"]
-    sources: [shah_et_al_2023]
-    audit: {r1: 4}
   - term: "expand"
     status: draft
     role: direction
@@ -470,13 +466,6 @@ terms:
     forms: ["high", "higher", "highest"]
     sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
     audit: {r1: 111}
-  - term: "improve"
-    status: draft
-    role: direction
-    polarity: up
-    forms: ["improve", "improves", "improved", "improving"]
-    sources: [shah_et_al_2023]
-    audit: {r1: 34}
   - term: "increase"
     status: draft
     role: direction
@@ -498,13 +487,6 @@ terms:
     forms: ["raise", "raises", "raised", "raising"]
     sources: [shah_et_al_2023]
     audit: {r1: 12}
-  - term: "rapid"
-    status: draft
-    role: direction
-    polarity: up
-    forms: ["rapid"]
-    sources: [shah_et_al_2023]
-    audit: {r1: 3}
   - term: "rise"
     status: draft
     role: direction
@@ -519,13 +501,6 @@ terms:
     forms: ["rising"]
     sources: [shah_et_al_2023]
     audit: {r1: 4}
-  - term: "strong"
-    status: draft
-    role: direction
-    polarity: up
-    forms: ["strong", "stronger", "strongest"]
-    sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
-    audit: {r1: 5}
   - term: "upward"
     status: draft
     role: direction
@@ -533,13 +508,6 @@ terms:
     forms: ["upward"]
     sources: [shah_et_al_2023]
     audit: {r1: 6}
-  - term: "anchor"
-    status: draft
-    role: direction
-    polarity: down
-    forms: ["anchor", "anchors", "anchored", "anchoring"]
-    sources: [shah_et_al_2023]
-    audit: {r1: 5}
   - term: "decelerate"
     status: draft
     role: direction
@@ -603,24 +571,3 @@ terms:
     forms: ["slow", "slower", "slowest", "slows", "slowed", "slowing"]
     sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
     audit: {r1: 7}
-  - term: "stable"
-    status: draft
-    role: direction
-    polarity: down
-    forms: ["stable"]
-    sources: [shah_et_al_2023]
-    audit: {r1: 3}
-  - term: "tighten"
-    status: draft
-    role: direction
-    polarity: down
-    forms: ["tighten", "tightens", "tightened"]
-    sources: [shah_et_al_2023]
-    audit: {r1: 4}
-  - term: "weak"
-    status: draft
-    role: direction
-    polarity: down
-    forms: ["weak", "weaker", "weakest"]
-    sources: [apel_blix_grimaldi_2012]
-    audit: {r1: 14}

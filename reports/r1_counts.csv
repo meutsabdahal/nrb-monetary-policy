@@ -1,6 +1,6 @@
 term,occurrences,documents,status
 accommodative,2,2,passed
-anchor,5,3,passed
+anchor,5,3,excluded
 bank rate,35,7,passed
 cash reserve ratio,32,7,passed
 cost,10,6,excluded
@@ -21,7 +21,7 @@ do not,3,3,excluded
 don't,0,0,excluded
 downward,1,1,withheld_by_r1
 drop,5,2,passed
-ease,4,4,passed
+ease,4,4,excluded
 easing,4,2,passed
 economic activity,14,6,excluded
 employment,29,6,failed_r2
@@ -33,7 +33,7 @@ fell,0,0,withheld_by_r1
 fund rate,2,2,dropped
 growth,294,7,excluded
 high,111,7,passed
-improve,34,6,passed
+improve,34,6,excluded
 increase,316,7,passed
 increasing,45,7,passed
 inflation,143,7,excluded
@@ -59,7 +59,7 @@ price,123,7,excluded
 price stability,9,6,excluded
 productivity,3,3,excluded
 raise,12,4,passed
-rapid,3,2,passed
+rapid,3,2,excluded
 recovery,14,4,excluded
 reduce,45,7,passed
 refinance rate,23,7,passed
@@ -69,20 +69,20 @@ reverse repo,20,7,passed
 rise,40,5,passed
 rising,4,4,passed
 slow,7,5,passed
-stable,3,2,passed
+stable,3,2,excluded
 standing liquidity facility,32,7,passed
 statutory liquidity requirement,13,7,passed
-strong,5,4,passed
+strong,5,4,excluded
 subdue,1,1,withheld_by_r1
 sustained growth,0,0,excluded
-tighten,4,2,passed
+tighten,4,2,excluded
 tightening,4,2,passed
 unemployment,1,1,failed_r2
 upward,6,3,passed
 wage,9,2,excluded
 was not,2,2,excluded
 wasn't,0,0,excluded
-weak,14,5,passed
+weak,14,5,excluded
 were not,1,1,excluded
 weren't,0,0,excluded
 will not,5,4,excluded

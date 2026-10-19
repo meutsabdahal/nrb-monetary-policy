@@ -118,6 +118,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 10, p. 6676", role: "key word, dovish", printed: "when the stance is \"accommodative\""}
   - term: "anchor"
     forms: ["anchor", "anchors", "anchored", "anchoring"]
+    excluded: "seventh amendment G4 (2026-10-19): its direction role exists only to pair with condition nouns, which decision 1 excluded"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
   - term: "bank rate"
@@ -221,6 +222,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
   - term: "ease"
     forms: ["ease", "eases", "eased"]
+    excluded: "seventh amendment G2 (2026-10-19): Shah's A2 and B2 panels pair with condition nouns, and applied to instruments this word scores backwards; no source labels it one-way, and the one-way terms tightening and easing cover it"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
   - term: "easing"
@@ -278,6 +280,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
   - term: "improve"
     forms: ["improve", "improves", "improved", "improving"]
+    excluded: "seventh amendment G4 (2026-10-19): its direction role exists only to pair with condition nouns, which decision 1 excluded"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
   - term: "increase"
@@ -411,6 +414,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
   - term: "rapid"
     forms: ["rapid"]
+    excluded: "seventh amendment G4 (2026-10-19): its direction role exists only to pair with condition nouns, which decision 1 excluded"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
   - term: "recovery"
@@ -462,6 +466,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
   - term: "stable"
     forms: ["stable"]
+    excluded: "seventh amendment G4 (2026-10-19): its direction role exists only to pair with condition nouns, which decision 1 excluded"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
   - term: "standing liquidity facility"
@@ -480,6 +485,7 @@ terms:
       - {ref: dhakal_timsina_2020, where: "p. 5", role: "conventional instrument", printed: "SLR"}
   - term: "strong"
     forms: ["strong", "stronger", "strongest"]
+    excluded: "seventh amendment G4 (2026-10-19): its direction role exists only to pair with condition nouns, which decision 1 excluded"
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, hawkish", printed: "strong*"}
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel B2"}
@@ -494,6 +500,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 10, p. 6676", role: "key phrase, hawkish"}
   - term: "tighten"
     forms: ["tighten", "tightens", "tightened"]
+    excluded: "seventh amendment G2 (2026-10-19): Shah's A2 and B2 panels pair with condition nouns, and applied to instruments this word scores backwards; no source labels it one-way, and the one-way terms tightening and easing cover it"
     sources:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "direction word, panel A2"}
   - term: "tightening"
@@ -528,6 +535,7 @@ terms:
       - {ref: shah_et_al_2023, where: "Table 1, p. 6665", role: "negation, panel C"}
   - term: "weak"
     forms: ["weak", "weaker", "weakest"]
+    excluded: "seventh amendment G4 (2026-10-19): its direction role exists only to pair with condition nouns, which decision 1 excluded"
     sources:
       - {ref: apel_blix_grimaldi_2012, where: "appendix, p. 17", role: "adjective, dovish", printed: "weak*"}
   - term: "were not"

@@ -133,3 +133,67 @@ The draft stands for the user's approval. No entry is approved, and the lexicon 
 
 - **The A2-down, B2-up reading is an inference.** It follows from the source's A1 rule; Shah's table has no up/down column.
 - **Draft roles only.** No R6 purity has been judged.
+
+## Revision after the user's decisions, 2026-10-19 (09:28 +0545)
+
+The user's decisions on the flags above are recorded with their reasons in the seventh amendment of the decision log (G1 to G5). The draft is revised to match. No entry is approved.
+
+- **G1, new blocked collocations:**
+  - standing liquidity facility blocks "SLF rate", "SLF rates", "standing liquidity facility rate" and "standing liquidity facility rates";
+  - deposit collection blocks "deposit collection rate" and "deposit collection rates".
+
+  The reason is the repo rate's: a rate named after an operation is not the operation.
+- **G2, "tighten" and "ease":** dropped as direction words, with no one-way term made for them.
+- **G3, "easing":** one-way dovish only (Shah 3.3). Its B2 role is dropped; the draft already had it one-way.
+- **G4, six direction words:** "stable", "anchor", "improve", "rapid", "strong" and "weak" are dropped.
+- **`candidates.yaml`:** the eight dropped words are marked `excluded` with their reasons, as a record. 38 candidates are now excluded.
+- **G5:** "cut" and "downward" are limitation 16 in `notes/limitations.md`.
+- **R1 rerun** (`uv run python scripts/07_derive_lexicon.py`, 09:28:11): passed 32, withheld 10 (unchanged), excluded 38, dropped 4, failed R2 4. The eight words move from passed to excluded in `reports/r1_counts.csv`, with their counts kept. The 32 entries are exactly the 32 R1 survivors.
+- **Lexicon digest:** `178acd0e6ead`.
+- **Engine check:** the draft loads, with 5 two_way direct, 5 one_way hawkish, 5 one_way dovish, 8 direction up and 9 direction down. On synthetic sentences:
+  - "The SLF rate was raised", "The standing liquidity facility rates were revised", "The deposit collection rate was raised" and "The Bank will tighten the CRR" score nothing;
+  - "SLF was provided to banks" scores SLF, dovish;
+  - "Deposit collection auctions absorbed excess liquidity" scores deposit collection, hawkish;
+  - "Monetary easing continued" scores easing, dovish.
+
+### The revised draft, with body occurrences in lexicon_dev prose
+
+"Body occurrences" is the pooled R1 count on the body of the lexicon_dev prose. "In blocked forms" counts occurrences inside the entry's blocked collocations, counted as token runs; those never score. Pooled counts only, with no per-document figures.
+
+| term | role | polarity | rate_term | body occurrences | in blocked forms |
+|---|---|---|---|---|---|
+| bank rate | two_way | direct | true | 35 | |
+| cash reserve ratio | two_way | direct | false | 32 | |
+| policy rate | two_way | direct | true | 8 | |
+| refinance rate | two_way | direct | false | 23 | |
+| statutory liquidity requirement | two_way | direct | false | 13 | |
+| deposit collection | one_way | hawkish | false | 10 | 2 (deposit collection rate) |
+| nrb bonds | one_way | hawkish | false | 6 | |
+| outright sale | one_way | hawkish | false | 14 | |
+| reverse repo | one_way | hawkish | false | 20 | 0 |
+| tightening | one_way | hawkish | false | 4 | |
+| outright purchase | one_way | dovish | false | 6 | |
+| repo | one_way | dovish | false | 26 | 7 (repo rate) |
+| standing liquidity facility | one_way | dovish | false | 32 | 5 (SLF rate) |
+| accommodative | one_way | dovish | false | 2 | |
+| easing | one_way | dovish | false | 4 | |
+| expand | direction | up | false | 47 | |
+| high | direction | up | false | 111 | |
+| increase | direction | up | false | 316 | |
+| increasing | direction | up | false | 45 | |
+| raise | direction | up | false | 12 | |
+| rise | direction | up | false | 40 | |
+| rising | direction | up | false | 4 | |
+| upward | direction | up | false | 6 | |
+| decelerate | direction | down | false | 6 | |
+| decline | direction | down | false | 43 | |
+| decrease | direction | down | false | 18 | |
+| decreasing | direction | down | false | 3 | |
+| drop | direction | down | false | 5 | |
+| fall | direction | down | false | 7 | |
+| low | direction | down | false | 85 | |
+| reduce | direction | down | false | 45 | |
+| slow | direction | down | false | 7 | |
+
+- **A direction word never scores alone.** Its count is how often it occurs, not how often it pairs with an instrument (R4); that is for the R6 audit.
+- **Tests:** 456 passed. Ruff is clean.

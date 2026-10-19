@@ -47,3 +47,7 @@ This is the single list of limitations the thesis states. Started on 2026-10-18 
     - **Document:** the four words are 342 of 660 (0.518).
     - **Upper bound:** these are word forms, not senses. Some are genuine uncertainty ("downside risks"), so the shares bound the domain uses from above.
     - **The primary H2 measure keeps every word.** The variant without the risk family runs next to it in step 8.12 (decision log, fifth amendment).
+
+## Stance lexicon
+
+16. **"cut" and "downward" are withheld by R1.** Each has 1 occurrence in the body of the lexicon_dev prose, below R1's minimum of 2, so neither is a direction word: "the policy rate was cut" scores nothing. (`2026-10-19_r1-body-and-exclusions.md`; decision log, seventh amendment, G5.)

@@ -455,3 +455,37 @@ Recorded on the user's instruction in step 8.6, before any role is approved and 
 - **Direction words:** they take polarity up or down, as the entry schema defines.
 - **Direction and stance:** only direct two-way instruments survive R1 on the body, so up means tightening and down means easing for every two-way hit.
 - **The user's role names:** "tightening direction" is direction/up, and "easing direction" is direction/down. "Hawkish" and "dovish" are one_way with that polarity, and "two-way instrument" is two_way.
+
+## Seventh amendment, 2026-10-19 (09:27 +0545)
+
+The user's decisions on the draft roles of `2026-10-19_draft-roles.md`, recorded before any role is approved and before the R6 audit. Each reason is the user's. The entries and amendments above are left as written.
+
+### G1. Rate collocations of the SLF and deposit collection are blocked
+
+- **Decision:**
+  - The standing liquidity facility entry blocks "SLF rate", "SLF rates", "standing liquidity facility rate" and "standing liquidity facility rates".
+  - The deposit collection entry blocks "deposit collection rate" and "deposit collection rates".
+- **Reason (the user's):** the same as the repo rate (A3): a rate named after an operation is not the operation.
+- **Counts behind it** (draft log, flag 5; counts only, no sentence read): "SLF rate" occurs 5 times in the body of the lexicon_dev prose and 15 on the whole document; "deposit collection rate" 2 and 3.
+
+### G2. "tighten" and "ease" are dropped as direction words
+
+- **Decision:** both are dropped. No one-way term is created for them. Both are marked excluded in `candidates.yaml`.
+- **Reason (the user's):**
+  - Shah's A2 and B2 panels pair with condition nouns, and applied to instruments these two score backwards: "tighten" as down, "ease" as up.
+  - No source labels them one-way, and the one-way terms "tightening" and "easing" cover the meaning.
+
+### G3. "easing" is one-way dovish only
+
+- **Decision:** "easing" is one-way dovish, from Shah et al. (2023), section 3.3, p. 6667. Its Table 1 panel B2 role (a direction word, which would be up) is dropped.
+- **Reason (the user's):** the B2 role would score easing backwards, as for "ease" (G2).
+
+### G4. Six direction words are dropped
+
+- **Decision:** "stable", "anchor", "improve", "rapid", "strong" and "weak" are dropped as direction words, and marked excluded in `candidates.yaml`.
+- **Reason (the user's):** their direction role exists only to pair with condition nouns, which decision 1 excluded.
+
+### G5. "cut" and "downward" are a stated limitation
+
+- **What it says:** both are withheld by R1, with 1 body occurrence each in lexicon_dev prose, so "the policy rate was cut" scores nothing.
+- **Where:** stated in `notes/limitations.md`. R1 is not changed.
