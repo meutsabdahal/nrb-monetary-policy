@@ -1,0 +1,2 @@
+comparison,version,instrument_a,instrument_b,n,spearman_rho,spearman_p_diagnostic,pearson_r,pearson_p_diagnostic,note,alignment,reference_a,reference_b
+finbert_neutral_vs_lm_uncertainty,,finbert_neutral_share,lm_uncertainty,15,-0.7142857142857142,0.0027743838176388104,-0.7192279061965084,0.002509931013961354,,-1,0.5562764002934746,0.003935724934318767
