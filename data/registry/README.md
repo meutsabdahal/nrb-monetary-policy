@@ -22,3 +22,15 @@ For an unavailable statement the validator:
 - still checks any policy fact that is entered.
 
 Every later script skips an unavailable statement and names it once in its output. If its `rate_change_bp` is entered, H1 still uses it as the previous statement's next rate change, because it is the following fiscal year's statement. Its blank `rate_type` never splits a rate_type era.
+
+## How the policy facts were entered (2026-10-19)
+
+- **Sources:** each value comes from the statement itself, in NRB's published English PDF, whose URL opens `rate_source`. The 15 PDFs in `data/raw/en/` are byte for byte the PDFs at those URLs (sha256 compared), so page numbers hold for both.
+- **Pages:** `p.` is the PDF page (the viewer's page count), not the printed page number.
+- **release_date:** the delivery date on the statement's cover, as printed there in Gregorian form, written YYYY-MM-DD.
+- **governor:** the governor named on the cover as delivering it, without titles, checked against NRB's list of governors and their terms (https://www.nrb.org.np/about/, "NRB Governors over the years").
+- **policy_rate and rate_type:** the rate the statement itself names as its policy rate, at its level right after the statement. Where the body says only "policy rate", the statement's own interest-rate table names it.
+- **rate_change_bp:** measured from the rate in force just before the statement, including any mid-year change.
+- **Cross-check:** each rate is compared with NRB's published "Structure of Interest Rates" table in the Quarterly Economic Bulletin for mid-July and the month after. The bulletin is cited at the end of `rate_source`.
+- **en_pages:** the page count of the English PDF in `data/raw/en/` (pdfinfo).
+- **notes:** the statement's own wording for the rate, and what the change was measured from where that needed a choice.
