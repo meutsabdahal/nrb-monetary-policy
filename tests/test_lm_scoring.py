@@ -45,9 +45,10 @@ TOY_SEGMENTS = [
 LM_RULES = {
     "positive_years_only": True,
     "exclude_may_month": True,
-    "may_month": {"preceded_by": ["mid-"], "digit_window": 2},
+    "may_month": {"preceded_by": ["mid-"], "digit_window": 2, "capitalised_not_first": True},
 }
-RULE = MayMonth(preceded_by=("mid-",), digit_window=2)
+RULE = MayMonth(preceded_by=("mid-",), digit_window=2, capitalised_not_first=True)
+CAPITAL = "capitalised, not the first word"
 
 
 # Words
@@ -112,8 +113,10 @@ def test_columns_follow_category_order() -> None:
 
 
 def test_matching_ignores_case() -> None:
-    row = score(["MAY may May"], TOY, may_month=RULE)
+    row = score(["MAY may May"], TOY, may_month=None)
     assert row["weak_modal_count"] == 3
+    # With the month rule, the capitalised "May" after the first word is the month.
+    assert score(["MAY may May"], TOY, may_month=RULE)["weak_modal_count"] == 2
 
 
 def test_modal_confidence_is_nan_without_modals() -> None:
@@ -188,37 +191,55 @@ def month(text: str) -> list[str]:
 @pytest.mark.parametrize(
     ("text", "reasons"),
     [
-        ("Inflation eased by mid-May 2020.", ["after mid-; number within 2 tokens"]),
-        ("Prices rose until Mid-May.", ["after mid-"]),
-        ("The decision of 15 May was final.", ["number within 2 tokens"]),
-        ("As of May 2020, deposits grew.", ["number within 2 tokens"]),
-        ("On 29th May the Bank acted.", ["number within 2 tokens"]),  # 29, th, May
-        ("It was decided on 15 of May.", ["number within 2 tokens"]),
+        ("Inflation eased by mid-May 2020.", [f"after mid-; number within 2 tokens; {CAPITAL}"]),
+        ("Prices rose until Mid-May.", [f"after mid-; {CAPITAL}"]),
+        ("Prices rose until mid-may.", ["after mid-"]),
+        ("The decision of 15 May was final.", [f"number within 2 tokens; {CAPITAL}"]),
+        ("As of May 2020, deposits grew.", [f"number within 2 tokens; {CAPITAL}"]),
+        ("On 29th May the Bank acted.", [f"number within 2 tokens; {CAPITAL}"]),  # 29, th, May
+        ("It was decided on 15 of May.", [f"number within 2 tokens; {CAPITAL}"]),
+        ("May 15 was the date.", ["number within 2 tokens"]),  # the first word
         ("Inflation may reach 7 percent.", ["number within 2 tokens"]),  # the rule errs
-        ("May the economy grow.", [""]),
+        ("Prices rose in May and June.", [CAPITAL]),
+        ("January February March April May June", [CAPITAL]),  # a month-header row
+        ("THE BANK MAY ACT.", [CAPITAL]),  # an upper-case first letter is capitalised
+        ("Deposits grew. May the trend last.", [CAPITAL]),  # the rule errs: not the segment's start
+        ("May the economy grow.", [""]),  # the segment's first word
         ("Inflation may rise later in 2020.", [""]),  # 2020 is three tokens after
         ("It was 15 percent, and may rise.", [""]),  # 15 is three tokens before
-        ("Pressure may persist amid-May rains.", ["", ""]),  # amid- is not mid-
+        ("Pressure may persist amid-may rains.", ["", ""]),  # amid- is not mid-
     ],
 )
 def test_month_rule(text: str, reasons: list[str]) -> None:
     assert month(text) == reasons
 
 
+def test_month_rule_without_the_capital_condition() -> None:
+    rule = MayMonth(preceded_by=("mid-",), digit_window=2, capitalised_not_first=False)
+    reasons = month_reasons("Prices rose in May, and mid-May 2020.", rule)
+    assert [r for r in reasons if r] == ["after mid-; number within 2 tokens"]
+
+
 def test_month_rule_reasons_follow_words() -> None:
     text = "The 2019 rate may rise by mid-May."
     assert len(month_reasons(text, RULE)) == len(words(text))
-    assert month_reasons(text, MayMonth(preceded_by=(), digit_window=1)) == [""] * 7
+    rule = MayMonth(preceded_by=(), digit_window=1, capitalised_not_first=False)
+    assert month_reasons(text, rule) == [""] * 7
 
 
 def test_month_may_is_a_word_in_no_category() -> None:
-    texts = ["Inflation may rise.", "Deposits grew until mid-May.", "The meeting of 15 May."]
+    texts = [
+        "Inflation may rise.",
+        "Deposits grew until mid-May.",
+        "The meeting of 15 May.",
+        "Prices rose in May.",
+    ]
     row = score(texts, TOY, may_month=RULE)
-    assert row["total_words"] == 12  # every may is still a word
+    assert row["total_words"] == 16  # every may is still a word
     assert row["uncertainty_count"] == row["weak_modal_count"] == 1
-    assert row["may_month_count"] == 2
+    assert row["may_month_count"] == 3
     without = score(texts, TOY, may_month=None)
-    assert without["uncertainty_count"] == without["weak_modal_count"] == 3
+    assert without["uncertainty_count"] == without["weak_modal_count"] == 4
     assert without["may_month_count"] == 0
 
 
@@ -234,15 +255,21 @@ def test_may_month_rule_from_config() -> None:
 
 # The "may" check (scripts/06b_lm_may_check.py), on a temporary project.
 
-# (para_id, is_prose, text): every "may" here, the rule's verdict on it, and in the body.
+# mp_a's segments, (para_id, is_prose, text), with each "may"'s verdict under RULE.
 MAY_ROWS = [
     (None, True, "Released by the Bank in mid-May 2030 for the year."),  # month, front matter
     (1, True, "Inflation may rise this year and may fall later on."),  # modal, modal
     (1, True, "The figures of 15 May show growth in deposits."),  # month
     (1, False, "May 2030 June 2030"),  # debris, never sampled
     (1, True, "Growth eased this year, but may recover soon."),  # modal
-    (1, True, "No modal verb at all in this sentence."),
+    (1, True, "Prices rose in May and June this year."),  # month
+    (1, True, "May the economy grow faster next year."),  # modal
 ]
+# Every "may" of mp_a's prose as (seg_id, word_index), in order, and its verdict.
+MAY_POPULATION = [(1, 6), (2, 1), (2, 6), (3, 3), (5, 5), (6, 3), (7, 0)]
+MAY_VERDICTS = ["month", "modal", "modal", "month", "modal", "month", "modal"]
+# mp_b is a lexicon_test statement: its "may" is never sampled.
+HELD_OUT_ROWS = [(1, True, "Exports fell in May and may recover this year.")]
 
 
 def load_may_check():
@@ -253,36 +280,46 @@ def load_may_check():
     return module
 
 
-def make_may_project(root: Path, sample_size: int, digit_window: int = 2) -> Path:
+def may_segments(rows) -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "seg_id": range(1, len(rows) + 1),
+            "para_id": pd.array([r[0] for r in rows], dtype="Int64"),
+            "text": [r[2] for r in rows],
+            "is_prose": [r[1] for r in rows],
+            "section_id": pd.array([None if r[0] is None else 1 for r in rows], dtype="Int64"),
+            "section": pd.array(["Review" if r[0] else None for r in rows], dtype="string"),
+        }
+    )
+
+
+def make_may_project(root: Path, per_verdict: int, capitalised: bool = True) -> Path:
     for folder in ("config", "interim"):
         (root / folder).mkdir(exist_ok=True)
-    pd.DataFrame(
-        {
-            "doc_id": "mp_a",
-            "seg_id": range(1, len(MAY_ROWS) + 1),
-            "para_id": pd.array([r[0] for r in MAY_ROWS], dtype="Int64"),
-            "text": [r[2] for r in MAY_ROWS],
-            "is_prose": [r[1] for r in MAY_ROWS],
-            "section_id": pd.array([None if r[0] is None else 1 for r in MAY_ROWS], dtype="Int64"),
-            "section": pd.array(["Review" if r[0] else None for r in MAY_ROWS], dtype="string"),
-        }
-    ).to_parquet(root / "interim" / "mp_a.segments.parquet", index=False)
-    rows = []
-    for doc_id, status in (("mp_gone", "unavailable"), ("mp_a", "available")):
+    for doc_id, rows in (("mp_a", MAY_ROWS), ("mp_b", HELD_OUT_ROWS)):
+        may_segments(rows).to_parquet(root / "interim" / f"{doc_id}.segments.parquet")
+    registry = []
+    for doc_id, status in (("mp_gone", "unavailable"), ("mp_a", "available"), ("mp_b", "x")):
         row = dict.fromkeys(COLUMNS, "")
         row.update(doc_id=doc_id, fy_bs="2030/31", pdf_status=status)
         if status == "unavailable":
             row["pdf_status_reason"] = "no PDF"
-        rows.append(row)
-    write_registry(rows, root / "registry.csv", overwrite=True)
+        registry.append(row)
+    write_registry(registry, root / "registry.csv", overwrite=True)
     values = {
         "paths": {"interim": "interim"},
         "registry": {"path": "registry.csv"},
         "segmentation": {"segments_name": "{doc_id}.segments.parquet"},
+        "splits": {"lexicon_dev": ["mp_gone", "mp_a"], "lexicon_test": ["mp_b"]},
         "lm": {
             **LM_RULES,
-            "may_month": {"preceded_by": ["mid-"], "digit_window": digit_window},
-            "may_check": {"path": "reports/may.csv", "sample_size": sample_size, "seed": 1},
+            "may_month": {**LM_RULES["may_month"], "capitalised_not_first": capitalised},
+            "may_check": {
+                "path": "reports/may.csv",
+                "split": "lexicon_dev",
+                "per_verdict": per_verdict,
+                "seed": 1,
+            },
         },
     }
     config = root / "config" / "config.yaml"
@@ -295,63 +332,89 @@ def run_may_check(monkeypatch, config: Path) -> int:
     return load_may_check().main()
 
 
-def test_may_check_draws_a_seeded_sample_of_prose_mays(tmp_path, monkeypatch, capsys):
-    config = make_may_project(tmp_path, sample_size=3)
+def test_may_check_draws_per_verdict_from_the_split_only(tmp_path, monkeypatch, capsys):
+    config = make_may_project(tmp_path, per_verdict=2)
     assert run_may_check(monkeypatch, config) == 0
     sample = pd.read_csv(tmp_path / "reports" / "may.csv", keep_default_na=False)
     assert list(sample.columns) == load_may_check().COLUMNS
-    # The population, in segment and word order: seg 1, seg 2 (twice), seg 3, seg 5.
-    population = [(1, 6), (2, 1), (2, 7), (3, 4), (5, 5)]
-    drawn = sorted(random.Random(1).sample(range(5), 3))
-    assert list(zip(sample["seg_id"], sample["word_index"], strict=True)) == [
-        population[i] for i in drawn
-    ]
+    assert set(sample["doc_id"]) == {"mp_a"}  # nothing from mp_b, a lexicon_test statement
+    rng = random.Random(1)
+    drawn = []
+    for verdict in ("month", "modal"):
+        stratum = [i for i, v in enumerate(MAY_VERDICTS) if v == verdict]
+        drawn += rng.sample(stratum, 2)
+    expected = [MAY_POPULATION[i] for i in sorted(drawn)]
+    assert list(zip(sample["seg_id"], sample["word_index"], strict=True)) == expected
+    assert sorted(sample["rule_verdict"]) == ["modal", "modal", "month", "month"]
     assert set(sample["judgement"]) == {""}
     out = capsys.readouterr().out
-    assert '5 "may" words in prose, 4 in the body; the rule calls 2 the month' in out
+    assert "population: 7" in out and "the rule calls 3 the month and 4 the modal" in out
     assert out.count("mp_gone") == 1
 
 
 def test_may_check_rows_and_evaluation(tmp_path, monkeypatch, capsys):
-    config = make_may_project(tmp_path, sample_size=50)
+    config = make_may_project(tmp_path, per_verdict=50)
     assert run_may_check(monkeypatch, config) == 0
     path = tmp_path / "reports" / "may.csv"
     sample = pd.read_csv(path, keep_default_na=False)
-    assert len(sample) == 5  # all of them, fewer than sample_size
+    # Every word, as each kind has fewer than per_verdict.
+    assert list(zip(sample["seg_id"], sample["word_index"], strict=True)) == MAY_POPULATION
+    assert list(sample["rule_verdict"]) == MAY_VERDICTS
     first = sample.iloc[0]
-    assert (first["as_written"], first["in_body"], first["rule_verdict"]) == ("May", False, "month")
-    assert first["rule_reason"] == "after mid-; number within 2 tokens"
+    assert (first["as_written"], first["in_body"]) == ("May", False)
+    assert first["rule_reason"] == f"after mid-; number within 2 tokens; {CAPITAL}"
     assert first["context"] == "Released by the Bank in mid-[May] 2030 for the year"
     assert first["sentence"] == MAY_ROWS[0][2]
-    assert list(sample["rule_verdict"]) == ["month", "modal", "modal", "month", "modal"]
 
     # Unjudged: the file is kept and nothing is computed.
     before = path.read_bytes()
     assert run_may_check(monkeypatch, config) == 1
-    assert "5 of 5 rows have no judgement yet" in capsys.readouterr().err
+    assert "7 of 7 rows have no judgement yet" in capsys.readouterr().err
     assert path.read_bytes() == before
 
     # One false month (15 May judged modal) and one missed month (seg 5 judged month).
-    sample["judgement"] = ["month", "modal", "modal", " Modal", "month"]
+    sample["judgement"] = ["month", "modal", "modal", " Modal", "month", "month", "modal"]
     sample.to_csv(path, index=False)
     assert run_may_check(monkeypatch, config) == 0
     out = capsys.readouterr().out
-    assert "all: 5 rows, precision 0.500, recall 0.500" in out
-    assert "body: 4 rows, precision 0.000, recall 0.000" in out
+    assert "strata (population / sample): month 3 / 3, modal 4 / 4" in out
+    assert "all: 7 rows, weighted precision 0.667, recall 0.667" in out
+    assert "body: 6 rows, weighted precision 0.500, recall 0.500" in out
 
 
-def test_may_check_refuses_bad_judgements_and_a_changed_rule(tmp_path, monkeypatch, capsys):
-    config = make_may_project(tmp_path, sample_size=50)
+def test_may_check_weights_each_stratum_by_its_population(tmp_path, monkeypatch, capsys):
+    config = make_may_project(tmp_path, per_verdict=2)
     assert run_may_check(monkeypatch, config) == 0
     path = tmp_path / "reports" / "may.csv"
     sample = pd.read_csv(path, keep_default_na=False)
-    sample["judgement"] = ["month", "modal", "modal", "maybe", "modal"]
+    sample["judgement"] = "month"
+    sample.to_csv(path, index=False)
+    assert run_may_check(monkeypatch, config) == 0
+    out = capsys.readouterr().out
+    assert "strata (population / sample): month 3 / 2, modal 4 / 2" in out
+    # Recall (2 x 3/2) / (2 x 3/2 + 2 x 4/2) = 3/7, not the sample's 2/4.
+    assert "all: 4 rows, weighted precision 1.000, recall 0.429" in out
+
+
+def test_may_check_refuses_bad_judgements_a_changed_rule_and_held_out_rows(
+    tmp_path, monkeypatch, capsys
+):
+    config = make_may_project(tmp_path, per_verdict=50)
+    assert run_may_check(monkeypatch, config) == 0
+    path = tmp_path / "reports" / "may.csv"
+    sample = pd.read_csv(path, keep_default_na=False)
+    sample["judgement"] = ["month", "modal", "modal", "maybe", "modal", "month", "modal"]
     sample.to_csv(path, index=False)
     assert run_may_check(monkeypatch, config) == 1
     assert "must be month or modal, not maybe" in capsys.readouterr().err
-    sample["judgement"] = ["month", "modal", "modal", "month", "modal"]
+    sample["judgement"] = MAY_VERDICTS
     sample.to_csv(path, index=False)
-    # "15 May" is no month with a window of 0 tokens.
-    config = make_may_project(tmp_path, sample_size=50, digit_window=0)
+    # Without the capital condition, "Prices rose in May" is no month.
+    config = make_may_project(tmp_path, per_verdict=50, capitalised=False)
     assert run_may_check(monkeypatch, config) == 1
-    assert "the rule changed after the sample was drawn" in capsys.readouterr().err
+    assert "the rule or the segments changed" in capsys.readouterr().err
+    config = make_may_project(tmp_path, per_verdict=50)
+    sample.loc[0, "doc_id"] = "mp_b"
+    sample.to_csv(path, index=False)
+    assert run_may_check(monkeypatch, config) == 1
+    assert "rows outside splits.lexicon_dev: mp_b" in capsys.readouterr().err

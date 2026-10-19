@@ -7,9 +7,11 @@ Decision 8 of notes/experiments/2026-10-18_decisions-before-freeze.md, read from
   joined the list, and a negative year marks a word LM removed from it. With
   positive_years_only false, any non-zero value counts, as before decision 8.
 - "may" is the month, and counts in no category, when it follows one of the
-  configured prefixes ("mid-May") or a number is among the configured number of
-  tokens before or after it in the same text ("15 May", "May 2020")
-  (lm.exclude_may_month and lm.may_month). It still counts as a word.
+  configured prefixes ("mid-May"), when a number is among the configured number of
+  tokens before or after it in the same text ("15 May", "May 2020"), or, when
+  capitalised_not_first is set, when it is capitalised and not the text's first word
+  ("in May the Bank") (lm.exclude_may_month and lm.may_month). It still counts as a
+  word.
 
 No stopword is removed: modal verbs such as "may", "could" and "will" are the signal.
 
@@ -52,10 +54,15 @@ _TOKEN = re.compile(rf"{_LETTERS}|\d+")
 
 @dataclass(frozen=True)
 class MayMonth:
-    """When "may" is the month: after one of preceded_by, or a number within digit_window."""
+    """When "may" is the month.
+
+    After one of preceded_by, with a number within digit_window tokens, or, when
+    capitalised_not_first is true, capitalised and not the first word of its text.
+    """
 
     preceded_by: tuple[str, ...]
     digit_window: int
+    capitalised_not_first: bool
 
 
 def may_month_rule(settings: Mapping[str, Any]) -> MayMonth | None:
@@ -63,7 +70,11 @@ def may_month_rule(settings: Mapping[str, Any]) -> MayMonth | None:
     if not settings["exclude_may_month"]:
         return None
     rule = settings["may_month"]
-    return MayMonth(preceded_by=tuple(rule["preceded_by"]), digit_window=int(rule["digit_window"]))
+    return MayMonth(
+        preceded_by=tuple(rule["preceded_by"]),
+        digit_window=int(rule["digit_window"]),
+        capitalised_not_first=bool(rule["capitalised_not_first"]),
+    )
 
 
 def load_dictionary(
@@ -102,8 +113,10 @@ def word_spans(text: str) -> list[tuple[int, int]]:
 def month_reasons(text: str, rule: MayMonth) -> list[str]:
     """For each word of text, in words() order, why it is the month "may", or "".
 
-    The reason names the prefix that precedes it, a number within the window, or both
-    joined by "; ". A prefix counts only when no letter comes right before it.
+    The reason names each condition that holds, joined by "; ": the prefix that
+    precedes it, a number within the window, and capitalised after the first word. A
+    prefix counts only when no letter comes right before it. Capitalised means an
+    upper-case first letter, and the first word is the first of words(text).
     """
     tokens = list(_TOKEN.finditer(text))
     reasons = []
@@ -121,6 +134,8 @@ def month_reasons(text: str, rule: MayMonth) -> list[str]:
             near = tokens[max(0, i - window) : i] + tokens[i + 1 : i + 1 + window]
             if any(t[0][0].isdigit() for t in near):
                 found.append(f"number within {rule.digit_window} tokens")
+            if rule.capitalised_not_first and reasons and token[0][0].isupper():
+                found.append("capitalised, not the first word")
         reasons.append("; ".join(found))
     return reasons
 

@@ -1,10 +1,12 @@
 """Draw, or evaluate, the sample of "may" tokens that checks the LM month rule.
 
-The population is every "may" word, in any case, in the prose segments of every
-segmented statement: the document scope, which holds the body scope. It is ordered by
-registry row, segment and position. lm.may_check.sample_size of them are drawn at
-random with lm.may_check.seed (all of them when there are fewer) and written to
-lm.may_check.path, sorted by document and position, with:
+The population is every "may" word, in any case, in the prose segments (the document
+scope, which holds the body scope) of the statements listed in
+splits[lm.may_check.split], ordered by registry row, segment and position. The sample is
+stratified by the rule's verdict: lm.may_check.per_verdict of the words the rule takes
+for the month and per_verdict of the others, drawn at random with lm.may_check.seed
+(all of a kind when it has fewer). It is written to lm.may_check.path, sorted by
+document and position, with:
 
 - doc_id, seg_id, word_index (the word's position among the segment's words, from 0);
 - in_body, whether the segment is in the body scope;
@@ -12,13 +14,16 @@ lm.may_check.path, sorted by document and position, with:
 - rule_verdict, month or modal, and rule_reason, from lm.may_month (nrbnlp.lm_scoring);
 - context, the eight tokens either side with the word in brackets, and sentence, the
   whole segment;
-- judgement, empty, for the user to fill with month or modal.
+- judgement, empty, to be filled with month or modal.
 
-Never replaces the file. When it exists, checks that every judgement is month or modal
-and that the rule still gives each row's verdict, then prints the rule's precision
+Never replaces the file. When it exists, checks that every judgement is month or modal,
+and that every row is still in the population with the same verdict (so neither the
+rule nor the segments changed after the draw). It then prints the rule's precision
 (true months among the words it calls the month) and recall (words it calls the month
-among the true months), for all rows and for the body rows. Statements marked
-unavailable in the registry are skipped and named once.
+among the true months), for all rows and for the body rows. Each row is weighted by its
+stratum's population over its stratum's sample, so the figures estimate the
+population's, not the balanced sample's. Statements marked unavailable in the registry
+are skipped and named once.
 """
 
 import argparse
@@ -61,14 +66,14 @@ def context(text: str, index: int) -> str:
     )
 
 
-def population(config, registry, unavailable, rule) -> tuple[list[dict], list[str]]:
-    """Every "may" word in prose, with the rule's verdict, and the unsegmented doc_ids."""
+def population(config, registry, unavailable, rule, doc_ids) -> tuple[list[dict], list[str]]:
+    """Every "may" word in the prose of doc_ids, with the rule's verdict, and the unsegmented."""
     interim = config.path(config.values["paths"]["interim"])
     segments_name = config.values["segmentation"]["segments_name"]
     rows, missing = [], []
     for entry in registry:
         doc_id = entry["doc_id"]
-        if doc_id in unavailable:
+        if doc_id in unavailable or doc_id not in doc_ids:
             continue
         path = interim / segments_name.format(doc_id=doc_id)
         if not path.is_file():
@@ -103,18 +108,18 @@ def population(config, registry, unavailable, rule) -> tuple[list[dict], list[st
     return rows, missing
 
 
-def rates(frame: pd.DataFrame) -> tuple[int, float, float]:
-    """Rows, precision and recall of the rule's month verdicts against the judgements."""
+def rates(frame: pd.DataFrame, weights: pd.Series) -> tuple[int, float, float]:
+    """Rows, and the weighted precision and recall of the rule's month verdicts."""
     month, judged = frame["rule_verdict"] == "month", frame["judgement"] == "month"
-    hits = int((month & judged).sum())
-    precision = hits / int(month.sum()) if month.any() else math.nan
-    recall = hits / int(judged.sum()) if judged.any() else math.nan
+    w = weights.loc[frame.index]
+    hits = float(w[month & judged].sum())
+    precision = hits / float(w[month].sum()) if month.any() else math.nan
+    recall = hits / float(w[judged].sum()) if judged.any() else math.nan
     return len(frame), precision, recall
 
 
-def evaluate(path: Path, relative: str, rule) -> int:
-    """Check a filled sample file and print the rule's precision and recall."""
-    frame = pd.read_csv(path, dtype=str, keep_default_na=False)
+def evaluate(frame: pd.DataFrame, relative: str, rule, every: pd.DataFrame) -> int:
+    """Check a filled sample against its population and print precision and recall."""
     if list(frame.columns) != COLUMNS:
         print(f"{relative} does not have the columns {', '.join(COLUMNS)}", file=sys.stderr)
         return 1
@@ -130,26 +135,33 @@ def evaluate(path: Path, relative: str, rule) -> int:
             file=sys.stderr,
         )
         return 1
+    key = ["doc_id", "seg_id", "word_index"]
+    known = every.astype({c: str for c in key}).set_index(key)["rule_verdict"]
     changed = [
         f"{row.doc_id} seg {row.seg_id} word {row.word_index}"
         for row in frame.itertuples()
-        if ("month" if month_reasons(row.sentence, rule)[int(row.word_index)] else "modal")
-        != row.rule_verdict
+        if known.get((row.doc_id, row.seg_id, row.word_index)) != row.rule_verdict
     ]
     if changed:
         print(
-            f"{relative}: the configured rule no longer gives the sampled verdict for "
-            f"{len(changed)} rows ({'; '.join(changed[:5])}): the rule changed after the "
-            "sample was drawn",
+            f"{relative}: {len(changed)} rows are no longer in the population with the "
+            f"sampled verdict ({'; '.join(changed[:5])}): the rule or the segments changed "
+            "after the sample was drawn",
             file=sys.stderr,
         )
         return 1
+    sizes = every["rule_verdict"].value_counts()
+    drawn = frame["rule_verdict"].value_counts()
+    weights = frame["rule_verdict"].map(lambda v: sizes[v] / drawn[v])
     print(f"rule {rule}; judged rows {len(frame)}")
+    print(
+        "strata (population / sample): "
+        + ", ".join(f"{v} {sizes.get(v, 0)} / {drawn.get(v, 0)}" for v in VERDICTS)
+    )
     for label, part in (("all", frame), ("body", frame[frame["in_body"] == "True"])):
-        n, precision, recall = rates(part)
-        print(f"{label}: {n} rows, precision {precision:.3f}, recall {recall:.3f}")
-    table = pd.crosstab(frame["rule_verdict"], frame["judgement"])
-    print(table.to_string())
+        n, precision, recall = rates(part, weights)
+        print(f"{label}: {n} rows, weighted precision {precision:.3f}, recall {recall:.3f}")
+    print(pd.crosstab(frame["rule_verdict"], frame["judgement"]).to_string())
     return 0
 
 
@@ -161,34 +173,45 @@ def main() -> int:
     config = load_config(args.config)
     settings = config.values["lm"]
     check = settings["may_check"]
+    doc_ids = set(config.values["splits"][check["split"]])
     # The rule as configured, checked here even when exclude_may_month is false.
     rule = may_month_rule({**settings, "exclude_may_month": True})
-    out = config.path(check["path"])
-    if out.is_file():
-        return evaluate(out, check["path"], rule)
-
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
     unavailable = unavailable_statements(registry)
-    rows, missing = population(config, registry, unavailable, rule)
+    rows, missing = population(config, registry, unavailable, rule, doc_ids)
+    every = pd.DataFrame(rows, columns=COLUMNS)
+    out = config.path(check["path"])
+    if out.is_file():
+        frame = pd.read_csv(out, dtype=str, keep_default_na=False)
+        outside = sorted(set(frame["doc_id"]) - doc_ids)
+        if outside:
+            print(
+                f"{check['path']} has rows outside splits.{check['split']}: {', '.join(outside)}",
+                file=sys.stderr,
+            )
+            return 1
+        return evaluate(frame, check["path"], rule, every)
     if not rows:
-        print('no "may" in any segmented statement\'s prose', file=sys.stderr)
+        print(f'no "may" in the prose of splits.{check["split"]}', file=sys.stderr)
         return 1
-    size = min(int(check["sample_size"]), len(rows))
-    drawn = sorted(random.Random(check["seed"]).sample(range(len(rows)), size))
-    sample = pd.DataFrame([rows[i] for i in drawn], columns=COLUMNS)
+
+    rng, drawn = random.Random(check["seed"]), []
+    for verdict in VERDICTS:
+        stratum = [i for i, row in enumerate(rows) if row["rule_verdict"] == verdict]
+        drawn += rng.sample(stratum, min(int(check["per_verdict"]), len(stratum)))
+    sample = pd.DataFrame([rows[i] for i in sorted(drawn)], columns=COLUMNS)
     out.parent.mkdir(parents=True, exist_ok=True)
     sample.to_csv(out, index=False, lineterminator="\n")
 
-    every = pd.DataFrame(rows, columns=COLUMNS)
     print(f"config {config.digest()}; rule {rule}")
-    print(
-        f'population: {len(every)} "may" words in prose, {int(every["in_body"].sum())} in '
-        f"the body; the rule calls {int((every['rule_verdict'] == 'month').sum())} the month"
-    )
-    print(
-        f"sample: {size} drawn with seed {check['seed']}, {int(sample['in_body'].sum())} in "
-        f"the body; the rule calls {int((sample['rule_verdict'] == 'month').sum())} the month"
-    )
+    for label, frame in (("population", every), ("sample", sample)):
+        verdicts = frame["rule_verdict"].value_counts()
+        print(
+            f'{label}: {len(frame)} "may" words in the prose of splits.{check["split"]}, '
+            f"{int(frame['in_body'].sum())} in the body; the rule calls "
+            f"{verdicts.get('month', 0)} the month and {verdicts.get('modal', 0)} the modal"
+        )
+    print(f"drawn with seed {check['seed']}, at most {check['per_verdict']} per verdict")
     if unavailable:
         print(unavailable_line(unavailable))
     if missing:

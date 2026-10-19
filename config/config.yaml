@@ -122,22 +122,29 @@ lm:
   # restores the non-zero rule of 2026-10-17.
   positive_years_only: true
   # "may" is the month, and counts in no category (it is still a word), when one of
-  # may_month.preceded_by comes right before it ("mid-May 2020"), or a number is
+  # may_month.preceded_by comes right before it ("mid-May 2020"), when a number is
   # within may_month.digit_window tokens before or after it in the same segment
-  # ("15 May"). A token is a word or a run of digits. Fixed in the step 8.5
-  # instruction, before the rule was run.
+  # ("15 May"), or, with capitalised_not_first, when it is capitalised and not the
+  # first word of its segment ("in May the Bank"). A token is a word or a run of
+  # digits. preceded_by and digit_window were fixed in the step 8.5 instruction, before
+  # the rule was run; capitalised_not_first was added on 2026-10-19 before any "may"
+  # was judged, from capitalisation counts only (notes/experiments/2026-10-19_lm-fixes.md).
   exclude_may_month: true
   may_month:
     preceded_by: ["mid-"]
     digit_window: 2
-  # The check of the month rule: a seeded random sample of "may" tokens from every
-  # statement's prose segments (both scopes), each with its segment, the rule's verdict
-  # and an empty judgement column for the user (scripts/06b_lm_may_check.py). The seed
-  # was set before the sample was drawn.
+    capitalised_not_first: true
+  # The check of the month rule (scripts/06b_lm_may_check.py): "may" tokens in the
+  # prose segments (both scopes) of the statements in splits[split], drawn at random
+  # with seed, per_verdict of those the rule takes for the month and per_verdict of the
+  # others (all of a kind when it has fewer). Each row has its segment, the rule's
+  # verdict and an empty judgement column. The seed was set before this sample was
+  # drawn; the first sample (seed 20261019, all statements) was discarded unjudged.
   may_check:
     path: reports/lm_may_check.csv
-    sample_size: 50
-    seed: 20261019
+    split: lexicon_dev
+    per_verdict: 25
+    seed: 2026101902
   # Per-document scores of prose segments.
   path: data/processed/lm_scores.csv
 

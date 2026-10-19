@@ -97,7 +97,7 @@ are never replaced.
 | `04_baseline.py` | Checks segment counts against the accepted baseline (accepting a new baseline is a separate, manual step) | (exit status) |
 | `05_comparability.py` | Length, pages, prose and translation note per statement | `reports/comparability.csv` |
 | `06_score_lm.py` | Loughran-McDonald proportions per statement | `data/processed/lm_scores.csv` |
-| `06b_lm_may_check.py` | Seeded sample of "may" tokens with the month rule's verdict, for the user to judge; once judged, the rule's precision and recall; `make may-check` only | `reports/lm_may_check.csv` |
+| `06b_lm_may_check.py` | Seeded sample of "may" tokens from lexicon_dev, stratified by the month rule's verdict, to be judged; once judged, the rule's weighted precision and recall; `make may-check` only | `reports/lm_may_check.csv` |
 | `07_derive_lexicon.py` | R1 counts on lexicon_dev; never rewrites a frozen lexicon | `reports/r1_counts.csv` |
 | `07b_audit.py` | Every lexicon term occurrence on lexicon_dev, for R6 | `reports/stance_occurrences.csv` |
 | `08_score_finbert.py` | FinBERT probabilities per sentence and per statement | `data/processed/finbert_*.csv` |
