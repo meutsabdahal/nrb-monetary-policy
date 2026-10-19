@@ -113,6 +113,10 @@ entry:
     never counts.
   sources: The candidates.yaml source keys that support the term under R2.
   audit: The R1 count, the R6 purity and any R6 remedy, written in step 3.4.
+  status: >-
+    draft until the user approves the entry, then approved (added in step 8.6, before
+    any entry existed). The engine does not read it. 07_derive_lexicon.py never writes
+    an entry.
 
 # How documents are scored, fixed before any engine code is written. S3, S4, S5, S7,
 # S9 and G1 were amended on 2026-10-17, still before any engine code, to take the
@@ -319,4 +323,304 @@ withheld_by_r1:
   - {term: "refinancing facility", count: 1}
   - {term: "subdue", count: 1}
 
-terms: []
+# Draft entries for the 40 R1 survivors (step 8.6, 2026-10-19): role, polarity and
+# rate_term from each source's own label, drafted without reading corpus sentences
+# (notes/experiments/2026-10-19_draft-roles.md). status stays draft until the user
+# approves an entry. 07_derive_lexicon.py never writes this list.
+terms:
+  - term: "bank rate"
+    status: draft
+    role: two_way
+    polarity: direct
+    rate_term: true
+    forms: ["bank rate", "bank rates"]
+    class: "two-way: raising it tightens"
+    sources: [shah_et_al_2023, nrb_fifty_years_2005, dhakal_timsina_2020]
+    audit: {r1: 35}
+  - term: "cash reserve ratio"
+    status: draft
+    role: two_way
+    polarity: direct
+    forms: ["cash reserve ratio", "cash reserve ratios", "cash reserve requirement", "cash reserve requirements", "CRR"]
+    class: "two-way: raising it tightens"
+    sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
+    audit: {r1: 32}
+  - term: "policy rate"
+    status: draft
+    role: two_way
+    polarity: direct
+    rate_term: true
+    forms: ["policy rate", "policy rates", "monetary policy rate", "monetary policy rates"]
+    class: "two-way: raising it tightens"
+    sources: [nrb_fifty_years_2005, thapa_2015]
+    audit: {r1: 8}
+  - term: "refinance rate"
+    status: draft
+    role: two_way
+    polarity: direct
+    forms: ["refinance rate", "refinance rates"]
+    class: "two-way: raising it tightens"
+    sources: [nrb_fifty_years_2005]
+    audit: {r1: 23}
+  - term: "statutory liquidity requirement"
+    status: draft
+    role: two_way
+    polarity: direct
+    forms: ["statutory liquidity requirement", "statutory liquidity requirements", "SLR"]
+    class: "two-way: raising it tightens"
+    sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
+    audit: {r1: 13}
+  - term: "deposit collection"
+    status: draft
+    role: one_way
+    polarity: hawkish
+    forms: ["deposit collection", "deposit collections", "deposit collection auction", "deposit collection auctions"]
+    class: "one-way: absorbs liquidity"
+    sources: [thapa_2015, dhakal_timsina_2020]
+    audit: {r1: 10}
+  - term: "nrb bonds"
+    status: draft
+    role: one_way
+    polarity: hawkish
+    forms: ["NRB bond", "NRB bonds"]
+    class: "one-way: absorbs liquidity"
+    sources: [thapa_2015, dhakal_timsina_2020]
+    audit: {r1: 6}
+  - term: "outright purchase"
+    status: draft
+    role: one_way
+    polarity: dovish
+    forms: ["outright purchase", "outright purchases"]
+    class: "one-way: injects liquidity"
+    sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
+    audit: {r1: 6}
+  - term: "outright sale"
+    status: draft
+    role: one_way
+    polarity: hawkish
+    forms: ["outright sale", "outright sales"]
+    class: "one-way: absorbs liquidity"
+    sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
+    audit: {r1: 14}
+  - term: "repo"
+    status: draft
+    role: one_way
+    polarity: dovish
+    forms: ["repo", "repos", "repurchase agreement", "repurchase agreements"]
+    blocked: ["repo rate", "repo rates"]
+    class: "one-way: injects liquidity"
+    sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
+    audit: {r1: 26}
+  - term: "reverse repo"
+    status: draft
+    role: one_way
+    polarity: hawkish
+    forms: ["reverse repo", "reverse repos", "reverse repurchase agreement", "reverse repurchase agreements"]
+    blocked: ["reverse repo rate", "reverse repo rates"]
+    class: "one-way: absorbs liquidity"
+    sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
+    audit: {r1: 20}
+  - term: "standing liquidity facility"
+    status: draft
+    role: one_way
+    polarity: dovish
+    forms: ["standing liquidity facility", "standing liquidity facilities", "SLF"]
+    class: "one-way: injects liquidity"
+    sources: [nrb_fifty_years_2005, thapa_2015, dhakal_timsina_2020]
+    audit: {r1: 32}
+  - term: "accommodative"
+    status: draft
+    role: one_way
+    polarity: dovish
+    forms: ["accommodative"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 2}
+  - term: "easing"
+    status: draft
+    role: one_way
+    polarity: dovish
+    forms: ["easing"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 4}
+  - term: "tightening"
+    status: draft
+    role: one_way
+    polarity: hawkish
+    forms: ["tightening"]
+    sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
+    audit: {r1: 4}
+  - term: "ease"
+    status: draft
+    role: direction
+    polarity: up
+    forms: ["ease", "eases", "eased"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 4}
+  - term: "expand"
+    status: draft
+    role: direction
+    polarity: up
+    forms: ["expand", "expands", "expanded", "expanding"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 47}
+  - term: "high"
+    status: draft
+    role: direction
+    polarity: up
+    forms: ["high", "higher", "highest"]
+    sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
+    audit: {r1: 111}
+  - term: "improve"
+    status: draft
+    role: direction
+    polarity: up
+    forms: ["improve", "improves", "improved", "improving"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 34}
+  - term: "increase"
+    status: draft
+    role: direction
+    polarity: up
+    forms: ["increase", "increases", "increased"]
+    sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
+    audit: {r1: 316}
+  - term: "increasing"
+    status: draft
+    role: direction
+    polarity: up
+    forms: ["increasing"]
+    sources: [apel_blix_grimaldi_2012]
+    audit: {r1: 45}
+  - term: "raise"
+    status: draft
+    role: direction
+    polarity: up
+    forms: ["raise", "raises", "raised", "raising"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 12}
+  - term: "rapid"
+    status: draft
+    role: direction
+    polarity: up
+    forms: ["rapid"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 3}
+  - term: "rise"
+    status: draft
+    role: direction
+    polarity: up
+    forms: ["rise", "rises", "rose", "risen"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 40}
+  - term: "rising"
+    status: draft
+    role: direction
+    polarity: up
+    forms: ["rising"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 4}
+  - term: "strong"
+    status: draft
+    role: direction
+    polarity: up
+    forms: ["strong", "stronger", "strongest"]
+    sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
+    audit: {r1: 5}
+  - term: "upward"
+    status: draft
+    role: direction
+    polarity: up
+    forms: ["upward"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 6}
+  - term: "anchor"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["anchor", "anchors", "anchored", "anchoring"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 5}
+  - term: "decelerate"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["decelerate", "decelerates", "decelerated", "decelerating"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 6}
+  - term: "decline"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["decline", "declines", "declined", "declining"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 43}
+  - term: "decrease"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["decrease", "decreases", "decreased"]
+    sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
+    audit: {r1: 18}
+  - term: "decreasing"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["decreasing"]
+    sources: [apel_blix_grimaldi_2012]
+    audit: {r1: 3}
+  - term: "drop"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["drop", "drops", "dropped", "dropping"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 5}
+  - term: "fall"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["fall", "falls", "fallen", "falling"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 7}
+  - term: "low"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["low", "lower", "lowest"]
+    sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
+    audit: {r1: 85}
+  - term: "reduce"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["reduce", "reduces", "reduced", "reducing"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 45}
+  - term: "slow"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["slow", "slower", "slowest", "slows", "slowed", "slowing"]
+    sources: [apel_blix_grimaldi_2012, shah_et_al_2023]
+    audit: {r1: 7}
+  - term: "stable"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["stable"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 3}
+  - term: "tighten"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["tighten", "tightens", "tightened"]
+    sources: [shah_et_al_2023]
+    audit: {r1: 4}
+  - term: "weak"
+    status: draft
+    role: direction
+    polarity: down
+    forms: ["weak", "weaker", "weakest"]
+    sources: [apel_blix_grimaldi_2012]
+    audit: {r1: 14}

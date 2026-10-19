@@ -431,3 +431,27 @@ H2's primary measure stays the standard Loughran-McDonald Uncertainty list with 
 
   The shock statements are listed in config and the per-statement values are in the logs, so the two could be compared by eye. No such comparison was made or computed.
 - **Config hash:** `d78e4d642f4d` (was `7b93d71396cc`).
+
+## Sixth amendment, 2026-10-19 (09:22 +0545)
+
+Recorded on the user's instruction in step 8.6, before any role is approved and before the R6 audit. The entries and amendments above are left as written.
+
+### F1. "extend" and "withdraw" are dropped
+
+- **Decision:** both are dropped. This closes decision 5's open point and open item 6.
+- **Reason:** neither had a source, as decision 5 requires. Their only pairing, the refinancing facility (two-way reverse), is withheld by R1 on body-only lexicon_dev prose: 1 occurrence in 1 statement, against 4 in 3 on the whole document (`2026-10-19_r1-body-and-exclusions.md`).
+- **Files:** neither was a candidate, so no file changes.
+
+### F2. Blocked collocations for repo and reverse repo
+
+- **The forms:** following A3, the repo entry blocks "repo rate" and "repo rates", and the reverse repo entry blocks "reverse repo rate" and "reverse repo rates". Each blocked form contains its entry's term, as S4 requires.
+- **Effect:** a "repo" inside "reverse repo rate" is already taken by "reverse repo" (S3) and is also inside a blocked "repo rate", so it never scores.
+- **The plurals:**
+  - "repo rates", "reverse repo rate" and "reverse repo rates" occur 0 times in lexicon_dev prose, in both the body and the whole document; "repo rate" occurs 7 times in the body and 8 on the whole document (counts only, no sentence read).
+  - The plurals are blocked for held-out text only; on the development statements they change nothing.
+
+### F3. The role convention
+
+- **Direction words:** they take polarity up or down, as the entry schema defines.
+- **Direction and stance:** only direct two-way instruments survive R1 on the body, so up means tightening and down means easing for every two-way hit.
+- **The user's role names:** "tightening direction" is direction/up, and "easing direction" is direction/down. "Hawkish" and "dovish" are one_way with that polarity, and "two-way instrument" is two_way.

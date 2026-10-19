@@ -190,6 +190,14 @@ def test_withheld_block_goes_before_terms_and_is_replaced() -> None:
     )
 
 
+def test_a_comment_on_the_terms_stays_with_them() -> None:
+    text = LEXICON_TEXT.replace("terms: []", "# Draft entries.\nterms: []")
+    once = with_withheld(text, [("repo", 1)])
+    assert "# Draft entries.\nterms: []" in once
+    assert once.index("withheld_by_r1") < once.index("# Draft entries.")
+    assert with_withheld(once, [("repo", 1)]) == once
+
+
 # The audit
 
 

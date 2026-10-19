@@ -140,7 +140,8 @@ def r1_status(candidate: Candidate, occurrences: int, min_occurrences: int) -> s
 def with_withheld(lexicon_text: str, withheld: Sequence[tuple[str, int]]) -> str:
     """The lexicon file text with its withheld_by_r1 block written or replaced.
 
-    The block goes just before the terms list; nothing else in the file changes.
+    The block goes just before the terms list and the comment lines directly above it,
+    so a comment on the terms stays with them; nothing else in the file changes.
     """
     lines = [
         "# Candidates withheld by R1: fewer occurrences than min_occurrences in the",
@@ -153,7 +154,7 @@ def with_withheld(lexicon_text: str, withheld: Sequence[tuple[str, int]]) -> str
         lines.append("withheld_by_r1: []")
     block = "\n".join(lines) + "\n\n"
     text = _WITHHELD_BLOCK.sub("", lexicon_text)
-    position = re.search(r"^terms:", text, re.M)
+    position = re.search(r"^(?:#[^\n]*\n)*terms:", text, re.M)
     if position is None:
         raise ValueError("the lexicon file has no terms list")
     return text[: position.start()] + block + text[position.start() :]
