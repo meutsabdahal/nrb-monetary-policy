@@ -1,11 +1,12 @@
-"""Apply R1 to every stance candidate on the pooled lexicon_dev prose in scope.
+"""Apply R1 to every stance candidate on the pooled prose in scope of the derivation set.
 
-Calls the leakage guard before reading anything: only lexicon_dev documents, their
-segment columns and their registry status columns are read, never a lexicon_test
-document or rate data. lexicon_dev statements marked unavailable are skipped and named
-once. Counts each candidate's forms (R1) in the prose segments of the configured
-scoring_scope (decision 7: the body is primary) and writes every count to
-stance.r1_report, named for the scope when it is not the primary one.
+Calls the leakage guard before reading anything: only the pinned derivation set
+(splits.lexicon_derivation_docs, inside lexicon_dev), their segment columns and their
+registry status columns are read, never a lexicon_test document or rate data. Those
+marked unavailable are skipped and named once. Counts each candidate's forms (R1) in
+the prose segments of the configured scoring_scope (decision 7: the body is primary)
+and writes every count to stance.r1_report, named for the scope when it is not the
+primary one.
 
 Only a primary-scope run writes the lexicon file, and only its withheld_by_r1 block:
 the candidates that fail, with their counts. The terms list, and so every entry the
@@ -32,6 +33,7 @@ from nrbnlp.lexicon_derivation import (
 )
 from nrbnlp.registry import unavailable_line
 from nrbnlp.scope import PRIMARY_SCOPE, scope_of, scoped
+from nrbnlp.splits import derivation_docs
 from nrbnlp.stance import clause_parameter
 
 
@@ -48,7 +50,7 @@ def main() -> int:
     candidates = load_candidates(config.path(settings["candidates"]))
 
     scope = scope_of(config.values)
-    doc_ids = list(config.values["splits"]["lexicon_dev"])
+    doc_ids = derivation_docs(config.values["splits"])
     unavailable = unavailable_dev(config, doc_ids)
     prose, missing = read_dev_prose(config, [d for d in doc_ids if d not in unavailable], scope)
     counts = r1_counts(zip(prose["doc_id"], prose["text"], strict=True), candidates)

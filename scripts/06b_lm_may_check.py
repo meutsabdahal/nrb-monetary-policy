@@ -2,7 +2,8 @@
 
 The population is every "may" word, in any case, in the prose segments (the document
 scope, which holds the body scope) of the statements listed in
-splits[lm.may_check.split], ordered by registry row, segment and position. The sample is
+splits[lm.may_check.split] (the pinned derivation set, lexicon_derivation_docs), ordered
+by registry row, segment and position. The sample is
 stratified by the rule's verdict: lm.may_check.per_verdict of the words the rule takes
 for the month and per_verdict of the others, drawn at random with lm.may_check.seed
 (all of a kind when it has fewer). It is written to lm.may_check.path, sorted by

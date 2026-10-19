@@ -4,6 +4,10 @@ Every statement from splits.test_from_fy on goes to lexicon_test, together with
 splits.holdout_draws statements drawn at random, with splits.holdout_seed, from the
 earlier years. The remaining earlier statements form lexicon_dev. The split is drawn
 once and then fixed in config/config.yaml.
+
+The lexicon was derived on splits.lexicon_derivation_docs: the lexicon_dev statements
+available before the freeze. Lexicon derivation and its checks read only that pinned
+list, so a statement that joins lexicon_dev later never enters them.
 """
 
 import random
@@ -39,6 +43,21 @@ def draw_split(first_fy: str, last_fy: str, test_from_fy: str, draws: int, seed:
 
 class LeakageError(RuntimeError):
     """Lexicon derivation was handed data it must never see."""
+
+
+def derivation_docs(splits: Mapping[str, Any]) -> list[str]:
+    """splits.lexicon_derivation_docs, the pinned derivation set, checked against lexicon_dev.
+
+    Raises LeakageError if it lists a document outside lexicon_dev, and ValueError if it
+    lists one twice.
+    """
+    docs = list(splits["lexicon_derivation_docs"])
+    outside = sorted(set(docs) - set(splits["lexicon_dev"]))
+    if outside:
+        raise LeakageError(f"lexicon_derivation_docs lists documents not in lexicon_dev: {outside}")
+    if len(set(docs)) != len(docs):
+        raise ValueError("lexicon_derivation_docs lists a document twice")
+    return docs
 
 
 def guard_lexicon_inputs(

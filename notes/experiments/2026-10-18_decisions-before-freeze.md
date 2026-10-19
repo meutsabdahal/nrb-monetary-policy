@@ -705,3 +705,19 @@ The user's judgement of the one new row of `2026-10-19_r6-remedies.md` and the r
   - a commit, and the tag `lexicon-v1-frozen` pushed to origin.
 
   Otherwise Claude stops and shows the result.
+
+## Thirteenth amendment, 2026-10-19 (14:10 +0545)
+
+Recorded on the user's instruction before step 8.10, after the lexicon freeze (`fc8ca44`) and before any stance, H1 or H2 result exists. The entries and amendments above are left as written.
+
+### M1. The derivation set is pinned
+
+- **Decision:** `splits.lexicon_derivation_docs` lists the 7 statements that R1, the R6 audit, R6 purity and the LM "may" check actually read: mp_2067_68, mp_2069_70, mp_2070_71, mp_2071_72, mp_2072_73, mp_2073_74 and mp_2075_76.
+- **What reads it:** 07, 07b, 07c and 06b read only this list, not every available lexicon_dev statement (`nrbnlp.splits.derivation_docs`; for 06b, `lm.may_check.split`).
+- **Why:** mp_2066_67 became available on 2026-10-19, after the freeze, when its PDF was found on NRB's site. Unpinned, a rerun of any of these scripts (step 8.13 reruns everything) would read it and no longer reproduce the frozen record.
+- **mp_2066_67** stays in lexicon_dev for the analysis: it joins the development fit in 09. It took no part in deriving the lexicon.
+- **The drawn split** (lexicon_dev, lexicon_test, the seed) is unchanged.
+
+### M2. Noted for step 8.11
+
+LM (06) and FinBERT (08) scores do not yet exist for mp_2066_67 and mp_2068_69, which became available on 2026-10-19. Both must be scored before H2 and the agreement run.

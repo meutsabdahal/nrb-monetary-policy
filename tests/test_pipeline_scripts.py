@@ -147,7 +147,7 @@ def derivation_project(
     for folder in ("config", "interim"):
         (root / folder).mkdir()
     rows = []
-    for doc_id in ("mp_old", "mp_dev", "mp_test"):
+    for doc_id in ("mp_old", "mp_dev", "mp_late", "mp_test"):
         row = dict.fromkeys(COLUMNS, "")
         row.update(doc_id=doc_id, pdf_status="available")
         if doc_id == "mp_old":
@@ -155,18 +155,20 @@ def derivation_project(
         rows.append(row)
     write_registry(rows, root / "registry.csv")
     # Segment 1 is front matter, outside the body: only the document scope counts it.
-    pd.DataFrame(
-        {
-            "doc_id": "mp_dev",
-            "seg_id": [1, 2, 3],
-            "para_id": pd.array([None, 1, 1], dtype="Int64"),
-            "text": ["The CRR in the front matter of the year.",
-                     "The CRR was raised again this year.", "The CRR stays at its level."],
-            "is_prose": True,
-            "section_id": pd.array([None, 1, 1], dtype="Int64"),
-            "section": pd.array([None, "Review", "Review"], dtype="string"),
-        }
-    ).to_parquet(root / "interim" / "mp_dev.segments.parquet", index=False)  # fmt: skip
+    # mp_late is lexicon_dev but outside the pinned derivation set: never read.
+    for doc_id in ("mp_dev", "mp_late"):
+        pd.DataFrame(
+            {
+                "doc_id": doc_id,
+                "seg_id": [1, 2, 3],
+                "para_id": pd.array([None, 1, 1], dtype="Int64"),
+                "text": ["The CRR in the front matter of the year.",
+                         "The CRR was raised again this year.", "The CRR stays at its level."],
+                "is_prose": True,
+                "section_id": pd.array([None, 1, 1], dtype="Int64"),
+                "section": pd.array([None, "Review", "Review"], dtype="string"),
+            }
+        ).to_parquet(root / "interim" / f"{doc_id}.segments.parquet", index=False)  # fmt: skip
     candidates = {"terms": [{"term": "cash reserve ratio", "forms": ["CRR"]},
                             {"term": "pause", "forms": ["pause"]}]}  # fmt: skip
     (root / "candidates.yaml").write_text(yaml.safe_dump(candidates), encoding="utf-8")
@@ -177,7 +179,11 @@ def derivation_project(
         "paths": {"interim": "interim"},
         "segmentation": {"segments_name": "{doc_id}.segments.parquet"},
         "registry": {"path": "registry.csv"},
-        "splits": {"lexicon_dev": ["mp_old", "mp_dev"], "lexicon_test": ["mp_test"]},
+        "splits": {
+            "lexicon_dev": ["mp_old", "mp_dev", "mp_late"],
+            "lexicon_test": ["mp_test"],
+            "lexicon_derivation_docs": ["mp_old", "mp_dev"],
+        },
         "stance": {
             "lexicon": "lexicon.yaml",
             "candidates": "candidates.yaml",
@@ -207,7 +213,10 @@ def test_r1_counts_the_body_and_only_the_primary_scope_writes_the_lexicon(
     config = derivation_project(tmp_path, frozen=False, count=5)
     assert run(monkeypatch, "07_derive_lexicon", config) == 0
     body = pd.read_csv(tmp_path / "r1.csv").set_index("term")
-    assert body.at["cash reserve ratio", "occurrences"] == 2  # not the front matter's
+    # Not the front matter's, and not mp_late's, outside the derivation set.
+    assert body.at["cash reserve ratio", "occurrences"] == 2
+    assert body.at["cash reserve ratio", "documents"] == 1
+    assert "lexicon_dev documents read: 1 (mp_dev)" in capsys.readouterr().out
     written = (tmp_path / "lexicon.yaml").read_bytes()
     assert b"count: 0" in written
     (tmp_path / "doc").mkdir()
@@ -258,7 +267,7 @@ def audit_project(root: Path) -> Path:
     for folder in ("config", "interim"):
         (root / folder).mkdir()
     rows = []
-    for doc_id in ("mp_dev", "mp_test"):
+    for doc_id in ("mp_dev", "mp_late", "mp_test"):
         row = dict.fromkeys(COLUMNS, "")
         row.update(doc_id=doc_id, pdf_status="available")
         rows.append(row)
@@ -271,7 +280,8 @@ def audit_project(root: Path) -> Path:
         # Names another central bank, so not scored (S13).
         (1, "The Reserve Bank of India raised the CRR this year."),
     ]
-    for doc_id in ("mp_dev", "mp_test"):
+    # mp_late is lexicon_dev but outside the pinned derivation set: never read.
+    for doc_id in ("mp_dev", "mp_late", "mp_test"):
         pd.DataFrame(
             {
                 "doc_id": doc_id,
@@ -291,7 +301,11 @@ def audit_project(root: Path) -> Path:
         "paths": {"interim": "interim"},
         "segmentation": {"segments_name": "{doc_id}.segments.parquet"},
         "registry": {"path": "registry.csv"},
-        "splits": {"lexicon_dev": ["mp_dev"], "lexicon_test": ["mp_test"]},
+        "splits": {
+            "lexicon_dev": ["mp_dev", "mp_late"],
+            "lexicon_test": ["mp_test"],
+            "lexicon_derivation_docs": ["mp_dev"],
+        },
         "stance": {
             "lexicon": "lexicon.yaml",
             **SETTINGS,
@@ -316,7 +330,8 @@ def test_audit_writes_the_r6_worksheet_and_summary_on_the_body(tmp_path, monkeyp
     assert run(monkeypatch, "07b_audit", config) == 0
     worksheet = pd.read_csv(tmp_path / "r6.csv", keep_default_na=False)
     assert list(worksheet.columns) == list(WORKSHEET_COLUMNS)
-    # Body only, and never the lexicon_test statement: the front matter's CRR is not read.
+    # Body only, never the lexicon_test statement, and only the derivation set: neither
+    # the front matter's CRR nor mp_late's is read.
     assert set(worksheet["doc_id"]) == {"mp_dev"}
     found = zip(worksheet["seg_id"], worksheet["term"], worksheet["row_type"], strict=True)
     assert sorted(found) == [

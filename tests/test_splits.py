@@ -6,7 +6,7 @@ import pytest
 
 from nrbnlp.config import load_config
 from nrbnlp.registry import COLUMNS, RATE_COLUMNS
-from nrbnlp.splits import LeakageError, draw_split, guard_lexicon_inputs
+from nrbnlp.splits import LeakageError, derivation_docs, draw_split, guard_lexicon_inputs
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "config.yaml"
 
@@ -39,6 +39,26 @@ def test_recorded_split_matches_its_seeded_draw(config_values: dict) -> None:
 
 
 # draw_split, on its own
+
+
+def test_the_derivation_set_is_pinned_to_the_statements_read_before_the_freeze(
+    config_values: dict,
+) -> None:
+    # R1, the R6 audit and the LM "may" check read these 7; mp_2066_67 joined
+    # lexicon_dev after the freeze and took no part in deriving the lexicon.
+    splits = config_values["splits"]
+    pinned = derivation_docs(splits)
+    assert pinned == [d for d in splits["lexicon_dev"] if d != "mp_2066_67"]
+    assert len(pinned) == 7 and "mp_2066_67" in splits["lexicon_dev"]
+    assert config_values["lm"]["may_check"]["split"] == "lexicon_derivation_docs"
+
+
+def test_the_derivation_set_must_lie_inside_lexicon_dev() -> None:
+    splits = {"lexicon_dev": ["mp_a"], "lexicon_test": ["mp_b"]}
+    with pytest.raises(LeakageError, match="not in lexicon_dev.*mp_b"):
+        derivation_docs({**splits, "lexicon_derivation_docs": ["mp_a", "mp_b"]})
+    with pytest.raises(ValueError, match="twice"):
+        derivation_docs({**splits, "lexicon_derivation_docs": ["mp_a", "mp_a"]})
 
 
 def test_draw_is_reproducible() -> None:

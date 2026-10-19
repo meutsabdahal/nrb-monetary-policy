@@ -151,7 +151,9 @@ lm:
   # drawn; the first sample (seed 20261019, all statements) was discarded unjudged.
   may_check:
     path: reports/lm_may_check.csv
-    split: lexicon_dev
+    # The pinned derivation set (splits.lexicon_derivation_docs), the statements the
+    # sample was drawn from; it was lexicon_dev until mp_2066_67 joined after the freeze.
+    split: lexicon_derivation_docs
     per_verdict: 25
     seed: 2026101902
   # The share of each statement's uncertainty hits that are these words, in both scopes
@@ -426,3 +428,17 @@ splits:
     - mp_2080_81
     - mp_2081_82
     - mp_2082_83
+  # The derivation set, pinned on 2026-10-19 before step 8.10: the 7 lexicon_dev
+  # statements that R1, the R6 audit and R6 purity, and the LM "may" check actually read,
+  # before the freeze. 07, 07b, 07c and 06b read only this list, so a rerun reproduces
+  # the frozen record. mp_2066_67 joined lexicon_dev after the freeze, when its PDF was
+  # found: it stays lexicon_dev for the analysis (09's development fit) but took no part
+  # in deriving the lexicon. Not part of the drawn split above.
+  lexicon_derivation_docs:
+    - mp_2067_68
+    - mp_2069_70
+    - mp_2070_71
+    - mp_2071_72
+    - mp_2072_73
+    - mp_2073_74
+    - mp_2075_76

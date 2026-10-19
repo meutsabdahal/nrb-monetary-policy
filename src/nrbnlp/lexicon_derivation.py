@@ -43,7 +43,7 @@ from nrbnlp.config import Config
 from nrbnlp.lm_scoring import word_spans, words
 from nrbnlp.registry import STATUS_COLUMNS, read_unavailable
 from nrbnlp.scope import SCOPES, in_scope
-from nrbnlp.splits import guard_lexicon_inputs
+from nrbnlp.splits import derivation_docs, guard_lexicon_inputs
 from nrbnlp.stance import (
     Lexicon,
     names_other_bank,
@@ -352,12 +352,13 @@ def r6_audit(
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
     """The R6 worksheet and summary of the lexicon_dev prose in scope, and what was read.
 
-    Reads only through unavailable_dev and read_dev_prose, which call the leakage guard
-    first. The worksheet has WORKSHEET_COLUMNS, sampled with config's stance.r6
-    sample_size and seed.
+    Reads the pinned derivation set (splits.lexicon_derivation_docs) only, through
+    unavailable_dev and read_dev_prose, which call the leakage guard first. The
+    worksheet has WORKSHEET_COLUMNS, sampled with config's stance.r6 sample_size and
+    seed.
     """
     r6 = config.values["stance"]["r6"]
-    doc_ids = list(config.values["splits"]["lexicon_dev"])
+    doc_ids = derivation_docs(config.values["splits"])
     unavailable = unavailable_dev(config, doc_ids)
     prose, missing = read_dev_prose(config, [d for d in doc_ids if d not in unavailable], scope)
     rows: list[dict[str, Any]] = []

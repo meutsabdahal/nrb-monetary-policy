@@ -30,7 +30,11 @@ from nrbnlp.registry import RATE_COLUMNS
 from nrbnlp.splits import LeakageError
 from test_stance import TERMS, make_lexicon
 
-SPLITS = {"lexicon_dev": ["mp_dev", "mp_gone"], "lexicon_test": ["mp_test"]}
+SPLITS = {
+    "lexicon_dev": ["mp_dev", "mp_gone"],
+    "lexicon_test": ["mp_test"],
+    "lexicon_derivation_docs": ["mp_dev", "mp_gone"],
+}
 
 
 def make_config(root: Path) -> Config:

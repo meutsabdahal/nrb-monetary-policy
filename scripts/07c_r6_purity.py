@@ -3,8 +3,9 @@
 Fixed before any judgement existed (ninth amendment of the decision log). Reads
 stance.r6.worksheet of the configured scoring_scope, whose monetary and held rows'
 hold_correct hold y, n or a blank for a row not yet judged, and which must still be
-what the audit gives: the rows are recomputed from the lexicon_dev prose (through the
-leakage guard, never rate data) with the current lexicon and compared. Purity is the
+what the audit gives: the rows are recomputed from the prose of the pinned derivation set
+(splits.lexicon_derivation_docs, through the leakage guard, never rate data) with the
+current lexicon and compared. Purity is the
 share of y among the judged rows:
 
 - a term: in monetary, among its hit rows marked sampled; held rows are not in it;

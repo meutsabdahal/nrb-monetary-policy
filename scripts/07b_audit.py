@@ -1,7 +1,8 @@
 """Write the R6 worksheet and summary for the lexicon's terms on the lexicon_dev prose.
 
-Calls the leakage guard before reading anything and never reads rate data. lexicon_dev
-statements marked unavailable in the registry are skipped and named once. Reads the
+Calls the leakage guard before reading anything and never reads rate data. Reads only
+the pinned derivation set (splits.lexicon_derivation_docs); those marked unavailable in
+the registry are skipped and named once. Reads the
 prose segments of the configured scoring_scope (the body; nrbnlp.scope) and, following
 the eighth amendment of the decision log, writes to stance.r6.worksheet one row per
 scored hit and per held occurrence, with empty monetary and hold_correct columns for
