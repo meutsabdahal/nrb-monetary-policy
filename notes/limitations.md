@@ -36,3 +36,7 @@ This is the single list of limitations the thesis states. Started on 2026-10-18 
       - No LM list holds MONETARY, POLICY or STANCE, under the positive-year rule or the non-zero one. The heading adds no LM hit, only three words to the 12,772 words of mp_2067_68's body.
       - "Monetary Policy" matches the form "monetary policy" of the candidate "monetary policy", which passed R1 and has no role yet. If it gets a role, the heading adds one occurrence to mp_2067_68's body.
       - "Stance" matches no form, and no other form overlaps the three words. The forms checked are those of the 88 candidates, the R1-withheld terms, and the hold words, negators and rate terms in config; the lexicon has no terms yet. "policy rate" would need "rate" after "Policy".
+
+## LM month rule
+
+14. **Four held-out "may" are unjudged.** Under the month rule of `dad3a83`, a lower-case "may" with a digit within two tokens is the month and counts in no LM list. Four such words are in lexicon_test statements, all in the body: 2 in mp_2077_78, 1 in mp_2080_81 and 1 in mp_2081_82. They were counted, not read, and stay unjudged until step 8.10 has run and been logged. If any is the modal, LM's uncertainty and weak-modal counts for its statement are short by that word. (`2026-10-19_lm-fixes.md`.)

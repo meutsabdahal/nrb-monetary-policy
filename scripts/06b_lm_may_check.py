@@ -14,16 +14,20 @@ document and position, with:
 - rule_verdict, month or modal, and rule_reason, from lm.may_month (nrbnlp.lm_scoring);
 - context, the eight tokens either side with the word in brackets, and sentence, the
   whole segment;
-- judgement, empty, to be filled with month or modal.
+- judgement and user_judgement, empty, each to be filled with month or modal: two
+  judging passes, the first (in the 2026-10-19 sample, Claude's) and the user's.
 
-Never replaces the file. When it exists, checks that every judgement is month or modal,
-and that every row is still in the population with the same verdict (so neither the
-rule nor the segments changed after the draw). It then prints the rule's precision
-(true months among the words it calls the month) and recall (words it calls the month
-among the true months), for all rows and for the body rows. Each row is weighted by its
-stratum's population over its stratum's sample, so the figures estimate the
-population's, not the balanced sample's. Statements marked unavailable in the registry
-are skipped and named once.
+Never replaces the file. When it exists, checks that each judgement column is either
+empty or filled with month or modal in every row, and that every row is still in the
+population with the same verdict (so neither the rule nor the segments changed after
+the draw). For each filled column it then prints the rule's precision (true months
+among the words it calls the month) and recall (words it calls the month among the true
+months), for all rows and for the body rows. Each row is weighted by its stratum's
+population over its stratum's sample, so the figures estimate the population's, not the
+balanced sample's. When both columns are filled, it prints their agreement: the share
+of rows on which they agree, Cohen's kappa (unweighted, over the sample's rows) and the
+rows on which they differ. Statements marked unavailable in the registry are skipped and
+named once.
 """
 
 import argparse
@@ -50,7 +54,10 @@ COLUMNS = [
     "context",
     "sentence",
     "judgement",
+    "user_judgement",
 ]
+# The two judging passes, in the order they are reported.
+JUDGEMENTS = ("judgement", "user_judgement")
 VERDICTS = ("month", "modal")
 CONTEXT_WORDS = 8
 
@@ -103,14 +110,15 @@ def population(config, registry, unavailable, rule, doc_ids) -> tuple[list[dict]
                         "context": context(text, i),
                         "sentence": text,
                         "judgement": "",
+                        "user_judgement": "",
                     }
                 )
     return rows, missing
 
 
-def rates(frame: pd.DataFrame, weights: pd.Series) -> tuple[int, float, float]:
+def rates(frame: pd.DataFrame, weights: pd.Series, column: str) -> tuple[int, float, float]:
     """Rows, and the weighted precision and recall of the rule's month verdicts."""
-    month, judged = frame["rule_verdict"] == "month", frame["judgement"] == "month"
+    month, judged = frame["rule_verdict"] == "month", frame[column] == "month"
     w = weights.loc[frame.index]
     hits = float(w[month & judged].sum())
     precision = hits / float(w[month].sum()) if month.any() else math.nan
@@ -123,16 +131,26 @@ def evaluate(frame: pd.DataFrame, relative: str, rule, every: pd.DataFrame) -> i
     if list(frame.columns) != COLUMNS:
         print(f"{relative} does not have the columns {', '.join(COLUMNS)}", file=sys.stderr)
         return 1
-    frame["judgement"] = frame["judgement"].str.strip().str.lower()
-    blank = int((frame["judgement"] == "").sum())
-    if blank:
-        print(f"{relative}: {blank} of {len(frame)} rows have no judgement yet", file=sys.stderr)
-        return 1
-    wrong = frame.loc[~frame["judgement"].isin(VERDICTS), "judgement"]
-    if len(wrong):
+    filled = []
+    for column in JUDGEMENTS:
+        frame[column] = frame[column].str.strip().str.lower()
+        blank = int((frame[column] == "").sum())
+        if blank == len(frame):
+            continue
+        if blank:
+            print(f"{relative}: {column} is blank in {blank} of {len(frame)} rows", file=sys.stderr)
+            return 1
+        wrong = frame.loc[~frame[column].isin(VERDICTS), column]
+        if len(wrong):
+            print(
+                f"{relative}: {column} must be month or modal, not {', '.join(sorted(set(wrong)))}",
+                file=sys.stderr,
+            )
+            return 1
+        filled.append(column)
+    if not filled:
         print(
-            f"{relative}: judgement must be month or modal, not {', '.join(sorted(set(wrong)))}",
-            file=sys.stderr,
+            f"{relative}: no judgement yet ({' and '.join(JUDGEMENTS)} are empty)", file=sys.stderr
         )
         return 1
     key = ["doc_id", "seg_id", "word_index"]
@@ -153,16 +171,43 @@ def evaluate(frame: pd.DataFrame, relative: str, rule, every: pd.DataFrame) -> i
     sizes = every["rule_verdict"].value_counts()
     drawn = frame["rule_verdict"].value_counts()
     weights = frame["rule_verdict"].map(lambda v: sizes[v] / drawn[v])
-    print(f"rule {rule}; judged rows {len(frame)}")
+    print(f"rule {rule}; rows {len(frame)}")
     print(
         "strata (population / sample): "
         + ", ".join(f"{v} {sizes.get(v, 0)} / {drawn.get(v, 0)}" for v in VERDICTS)
     )
-    for label, part in (("all", frame), ("body", frame[frame["in_body"] == "True"])):
-        n, precision, recall = rates(part, weights)
-        print(f"{label}: {n} rows, weighted precision {precision:.3f}, recall {recall:.3f}")
-    print(pd.crosstab(frame["rule_verdict"], frame["judgement"]).to_string())
+    for column in JUDGEMENTS:
+        if column not in filled:
+            print(f"{column}: not filled yet")
+            continue
+        for label, part in (("all", frame), ("body", frame[frame["in_body"] == "True"])):
+            n, precision, recall = rates(part, weights, column)
+            print(
+                f"{column}, {label}: {n} rows, weighted precision {precision:.3f}, "
+                f"recall {recall:.3f}"
+            )
+        print(pd.crosstab(frame["rule_verdict"], frame[column]).to_string())
+    if len(filled) == len(JUDGEMENTS):
+        first, second = (frame[c] for c in JUDGEMENTS)
+        differ = frame[first != second]
+        print(
+            f"agreement: {len(frame) - len(differ)} of {len(frame)} rows "
+            f"({(first == second).mean():.3f}), Cohen's kappa {kappa(first, second):.3f}"
+        )
+        print(pd.crosstab(first, second).to_string())
+        for row in differ.itertuples():
+            print(
+                f"  differ: {row.doc_id} seg {row.seg_id} word {row.word_index}: "
+                f"{row.judgement} against {row.user_judgement}"
+            )
     return 0
+
+
+def kappa(first: pd.Series, second: pd.Series) -> float:
+    """Cohen's kappa of two judgement columns; NaN when chance agreement is 1."""
+    observed = float((first == second).mean())
+    chance = sum(float((first == v).mean()) * float((second == v).mean()) for v in VERDICTS)
+    return (observed - chance) / (1 - chance) if chance < 1 else math.nan
 
 
 def main() -> int:
@@ -216,7 +261,10 @@ def main() -> int:
         print(unavailable_line(unavailable))
     if missing:
         print(f"not segmented, left out: {', '.join(missing)}")
-    print(f"wrote {check['path']}: fill judgement with month or modal, then run this again")
+    print(
+        f"wrote {check['path']}: fill judgement or user_judgement with month or modal, then "
+        "run this again"
+    )
     return 0
 
 

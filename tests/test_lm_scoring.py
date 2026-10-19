@@ -369,7 +369,7 @@ def test_may_check_rows_and_evaluation(tmp_path, monkeypatch, capsys):
     # Unjudged: the file is kept and nothing is computed.
     before = path.read_bytes()
     assert run_may_check(monkeypatch, config) == 1
-    assert "7 of 7 rows have no judgement yet" in capsys.readouterr().err
+    assert "no judgement yet (judgement and user_judgement are empty)" in capsys.readouterr().err
     assert path.read_bytes() == before
 
     # One false month (15 May judged modal) and one missed month (seg 5 judged month).
@@ -378,8 +378,9 @@ def test_may_check_rows_and_evaluation(tmp_path, monkeypatch, capsys):
     assert run_may_check(monkeypatch, config) == 0
     out = capsys.readouterr().out
     assert "strata (population / sample): month 3 / 3, modal 4 / 4" in out
-    assert "all: 7 rows, weighted precision 0.667, recall 0.667" in out
-    assert "body: 6 rows, weighted precision 0.500, recall 0.500" in out
+    assert "judgement, all: 7 rows, weighted precision 0.667, recall 0.667" in out
+    assert "judgement, body: 6 rows, weighted precision 0.500, recall 0.500" in out
+    assert "user_judgement: not filled yet" in out and "agreement" not in out
 
 
 def test_may_check_weights_each_stratum_by_its_population(tmp_path, monkeypatch, capsys):
@@ -393,7 +394,7 @@ def test_may_check_weights_each_stratum_by_its_population(tmp_path, monkeypatch,
     out = capsys.readouterr().out
     assert "strata (population / sample): month 3 / 2, modal 4 / 2" in out
     # Recall (2 x 3/2) / (2 x 3/2 + 2 x 4/2) = 3/7, not the sample's 2/4.
-    assert "all: 4 rows, weighted precision 1.000, recall 0.429" in out
+    assert "judgement, all: 4 rows, weighted precision 1.000, recall 0.429" in out
 
 
 def test_may_check_refuses_bad_judgements_a_changed_rule_and_held_out_rows(
@@ -418,3 +419,27 @@ def test_may_check_refuses_bad_judgements_a_changed_rule_and_held_out_rows(
     sample.to_csv(path, index=False)
     assert run_may_check(monkeypatch, config) == 1
     assert "rows outside splits.lexicon_dev: mp_b" in capsys.readouterr().err
+
+
+def test_may_check_reports_both_passes_and_their_agreement(tmp_path, monkeypatch, capsys):
+    config = make_may_project(tmp_path, per_verdict=50)
+    assert run_may_check(monkeypatch, config) == 0
+    path = tmp_path / "reports" / "may.csv"
+    sample = pd.read_csv(path, keep_default_na=False)
+    assert list(sample.columns[-2:]) == ["judgement", "user_judgement"]
+    assert set(sample["user_judgement"]) == {""}
+    sample["judgement"] = ["month", "modal", "modal", "modal", "month", "month", "modal"]
+    sample["user_judgement"] = MAY_VERDICTS[:6] + [""]
+    sample.to_csv(path, index=False)
+    assert run_may_check(monkeypatch, config) == 1
+    assert "user_judgement is blank in 1 of 7 rows" in capsys.readouterr().err
+    # The two passes differ on rows 4 and 5 (15 May, and seg 5).
+    sample["user_judgement"] = MAY_VERDICTS
+    sample.to_csv(path, index=False)
+    assert run_may_check(monkeypatch, config) == 0
+    out = capsys.readouterr().out
+    assert "user_judgement, all: 7 rows, weighted precision 1.000, recall 1.000" in out
+    # Agreement 5/7; chance (3/7)^2 + (4/7)^2 = 25/49; kappa (35 - 25) / (49 - 25) = 10/24.
+    assert "agreement: 5 of 7 rows (0.714), Cohen's kappa 0.417" in out
+    assert "differ: mp_a seg 3 word 3: modal against month" in out
+    assert "differ: mp_a seg 5 word 5: month against modal" in out
