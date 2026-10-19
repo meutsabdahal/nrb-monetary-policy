@@ -9,7 +9,9 @@ back into it (AGENTS.md section 1):
 
 sensitivity.variants in config lists which are built: window and drop_one (decision 11
 of notes/experiments/2026-10-18_decisions-before-freeze.md, which dropped the variant
-that added the withheld_by_r1 terms back).
+that added the withheld_by_r1 terms back). It may also list uncertainty_excluding_risk,
+an H2 variant (the fifth amendment of that log), which is no lexicon and is not built
+here: it runs next to the H2 primary result.
 
 Each variant scores every document and gives the H1 primary associations (Spearman and
 Pearson of each measure with the policy rate, overall and within each rate_type era), for
@@ -75,12 +77,17 @@ def drop_variants(lexicon: Lexicon) -> list[Variant]:
     ]
 
 
-# The variants sensitivity.variants may list (decision 11), and the kind each builds.
-VARIANT_KINDS = {"window": "window", "drop_one": "drop"}
+# The variants sensitivity.variants may list (decision 11 and the fifth amendment), and
+# the kind each builds. Only the lexicon kinds are built here.
+VARIANT_KINDS = {"window": "window", "drop_one": "drop", "uncertainty_excluding_risk": "h2"}
+LEXICON_KINDS = ("window", "drop")
 
 
 def build_variants(lexicon: Lexicon, names: Sequence[str], windows: Sequence[int]) -> list[Variant]:
-    """The variants config lists, in its order; an unknown name raises ValueError."""
+    """The lexicon variants config lists, in its order; an unknown name raises ValueError.
+
+    A listed H2 variant is known but not built: it is no lexicon.
+    """
     unknown = [name for name in names if name not in VARIANT_KINDS]
     if unknown:
         raise ValueError(
@@ -88,7 +95,10 @@ def build_variants(lexicon: Lexicon, names: Sequence[str], windows: Sequence[int
         )
     built = []
     for name in names:
-        built += window_variants(lexicon, windows) if name == "window" else drop_variants(lexicon)
+        if VARIANT_KINDS[name] == "window":
+            built += window_variants(lexicon, windows)
+        elif VARIANT_KINDS[name] == "drop":
+            built += drop_variants(lexicon)
     return built
 
 

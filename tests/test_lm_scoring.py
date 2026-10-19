@@ -18,6 +18,7 @@ from nrbnlp.lm_scoring import (
     may_month_rule,
     month_reasons,
     score,
+    word_hits,
     words,
 )
 from nrbnlp.registry import COLUMNS, write_registry
@@ -274,6 +275,13 @@ def test_category_counts_match_score() -> None:
     assert total == 6 and counts["Uncertainty"] == counts["Weak_Modal"] == 1
 
 
+def test_word_hits_sum_to_the_category_count() -> None:
+    texts = ["Risk may rise; risk could persist.", "Exports grew in May 2020."]
+    hits = word_hits(texts, TOY["Uncertainty"], RULE)
+    assert hits == {"RISK": 2, "MAY": 1, "COULD": 1}  # the month May is not a hit
+    assert sum(hits.values()) == score(texts, TOY, may_month=RULE)["uncertainty_count"]
+
+
 def test_may_month_rule_from_config() -> None:
     assert may_month_rule(LM_RULES) == RULE
     assert may_month_rule({**LM_RULES, "exclude_may_month": False}) is None
@@ -469,3 +477,96 @@ def test_may_check_reports_both_passes_and_their_agreement(tmp_path, monkeypatch
     assert "agreement: 5 of 7 rows (0.714), Cohen's kappa 0.417" in out
     assert "differ: mp_a seg 3 word 3: modal against month" in out
     assert "differ: mp_a seg 5 word 5: month against modal" in out
+
+
+# The word shares (scripts/06c_lm_word_shares.py), on a temporary project.
+
+# (para_id, text): seg 1 is front matter, the others are body.
+SHARE_ROWS = [
+    (None, "Risk weight and risk management rules were revised."),
+    (1, "The risk weight was reduced and the rule was revised."),
+    (1, "Growth may slow, and risks remain uncertain."),
+    (1, "Prices rose in May 2020."),
+]
+
+
+def load_word_shares():
+    path = Path(__file__).parent.parent / "scripts" / "06c_lm_word_shares.py"
+    spec = importlib.util.spec_from_file_location("lm_word_shares", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def make_share_project(root: Path, words=("RISK", "RISKS", "REVISED")) -> Path:
+    for folder in ("config", "interim", "processed"):
+        (root / folder).mkdir(exist_ok=True)
+    may_segments([(r[0], True, r[1]) for r in SHARE_ROWS]).to_parquet(
+        root / "interim" / "mp_a.segments.parquet"
+    )
+    registry = []
+    for doc_id, status in (("mp_gone", "unavailable"), ("mp_a", "available")):
+        row = dict.fromkeys(COLUMNS, "")
+        row.update(doc_id=doc_id, fy_bs="2030/31", pdf_status=status)
+        if status == "unavailable":
+            row["pdf_status_reason"] = "no PDF"
+        registry.append(row)
+    write_registry(registry, root / "registry.csv", overwrite=True)
+    year = {"MAY": "2009", "RISK": "2009", "RISKS": "2009", "REVISED": "2009", "UNCERTAIN": "2009"}
+    lines = [f"{w},0,{y},0,0,0,0,0,0,x" for w, y in year.items()]
+    write_dictionary(root / "lm.csv", lines)
+    values = {
+        "paths": {"interim": "interim"},
+        "registry": {"path": "registry.csv"},
+        "segmentation": {"segments_name": "{doc_id}.segments.parquet"},
+        "lm": {
+            **LM_RULES,
+            "dictionary": "lm.csv",
+            "path": "processed/lm_scores.csv",
+            "word_shares": {"words": list(words), "path": "reports/shares.csv"},
+        },
+    }
+    config = root / "config" / "config.yaml"
+    config.write_text(yaml.safe_dump(values), encoding="utf-8")
+    return config
+
+
+def run_word_shares(monkeypatch, config: Path) -> int:
+    monkeypatch.setattr(sys, "argv", ["06c_lm_word_shares.py", "--config", str(config)])
+    return load_word_shares().main()
+
+
+def test_word_shares_in_both_scopes(tmp_path, monkeypatch, capsys):
+    config = make_share_project(tmp_path)
+    assert run_word_shares(monkeypatch, config) == 0
+    table = pd.read_csv(tmp_path / "reports" / "shares.csv").set_index("scoring_scope")
+    # Body: risk, revised, may, risks, uncertain (the month May is no hit): 2 of the 5
+    # are RISK or REVISED, 1 is RISKS.
+    body = table.loc["body"]
+    assert (body["uncertainty_hits"], body["risk"], body["risks"], body["revised"]) == (5, 1, 1, 1)
+    assert body["chosen_share"] == pytest.approx(3 / 5)
+    # The document adds the front matter: risk twice and revised.
+    document = table.loc["document"]
+    assert (document["uncertainty_hits"], document["chosen_hits"]) == (8, 6)
+    out = capsys.readouterr().out
+    assert "hit counts match no LM score file" in out and out.count("mp_gone") == 1
+
+
+def test_word_shares_must_match_the_lm_scores(tmp_path, monkeypatch, capsys):
+    config = make_share_project(tmp_path)
+    pd.DataFrame({"doc_id": ["mp_a"], "uncertainty_count": [5]}).to_csv(
+        tmp_path / "processed" / "lm_scores.csv", index=False
+    )
+    assert run_word_shares(monkeypatch, config) == 0
+    assert "hit counts match processed/lm_scores.csv" in capsys.readouterr().out
+    pd.DataFrame({"doc_id": ["mp_a"], "uncertainty_count": [9]}).to_csv(
+        tmp_path / "processed" / "lm_scores_document.csv", index=False
+    )
+    assert run_word_shares(monkeypatch, config) == 1
+    assert "uncertainty_count differs for mp_a" in capsys.readouterr().err
+
+
+def test_word_shares_refuse_a_word_outside_the_uncertainty_list(tmp_path, monkeypatch, capsys):
+    config = make_share_project(tmp_path, words=("RISK", "WEIGHT"))
+    assert run_word_shares(monkeypatch, config) == 1
+    assert "not in the Uncertainty list: WEIGHT" in capsys.readouterr().err

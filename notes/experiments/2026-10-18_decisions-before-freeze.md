@@ -401,3 +401,33 @@ Recorded on the user's instruction before the R6 audit runs. The entries and ame
 - the post-2019 statements studied before this split (second amendment);
 - the one pre-2019 held-out statement (decision 13);
 - the policy rate's weak source, until a source and page are found (open item 1).
+
+## Fifth amendment, 2026-10-19 (09:05 +0545)
+
+Recorded on the user's instruction before H2 runs. The entries and amendments above are left as written.
+
+### E1. H2's primary measure
+
+H2's primary measure stays the standard Loughran-McDonald Uncertainty list with the two mechanical fixes of decision 8:
+
+- only positive dictionary years count;
+- the month "may" is not counted, under `lm.may_month` as of `a79a071`.
+
+### E2. A sensitivity variant: uncertainty excluding the risk family
+
+- **The variant:** LM uncertainty without RISK, RISKS and RISKY (`sensitivity.risk_family`). REVISED is not part of it.
+- **When it runs:** declared now. It runs in step 8.12 next to the primary H2 result.
+- **Config:** it is listed in `sensitivity.variants` as `uncertainty_excluding_risk`.
+- **Code:** it is not a lexicon variant, so `14_sensitivity.py` knows the name but does not build it (`nrbnlp.sensitivity.VARIANT_KINDS`). The code that computes it comes with step 8.12.
+
+### E3. What prompted it, and what had been seen
+
+- **Prompted by:** the driver sentences of the FinBERT-against-LM agreement run on 2026-10-19 (`2026-10-19_agreement-finbert-lm.md`). Among them, RISK and REVISED often name a regulatory instrument or a procedure ("risk weight", "will be reviewed and revised"). That is the domain-sense problem first noted on 2026-10-17 (diagnostic 4 of `2026-10-17_lm-scores.md`).
+- **No H2 result has been seen.** `11_h2.py` has never run on the corpus, and no shock-against-stable grouping, mean or effect size has been computed.
+- **What had been seen:**
+  - per-statement LM scores in both scopes, logged without shock grouping;
+  - the FinBERT-against-LM agreement;
+  - the share of uncertainty hits that are risk words or REVISED (`2026-10-19_lm-risk-shares.md`), computed in the same step, just before this record.
+
+  The shock statements are listed in config and the per-statement values are in the logs, so the two could be compared by eye. No such comparison was made or computed.
+- **Config hash:** `d78e4d642f4d` (was `7b93d71396cc`).

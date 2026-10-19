@@ -30,6 +30,7 @@ from nrbnlp.h1 import registry_facts
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.scope import SCOPE_COLUMNS, in_scope, scope_of, scoped
 from nrbnlp.sensitivity import (
+    LEXICON_KINDS,
     VARIANT_KINDS,
     baseline,
     build_variants,
@@ -149,8 +150,13 @@ def main() -> int:
         f"{len(segments)} documents; {sum(v.kind == 'drop' for v in variants)} terms dropped one "
         f"at a time, of which the {len(drops)} with the largest change are shown (all are in "
         f"`{names['table']}`).",
-        f"Variants (sensitivity.variants): {', '.join(settings['variants'])}. The variant "
-        "that added the withheld_by_r1 terms back was dropped (decision 11).",
+        f"Variants (sensitivity.variants): {', '.join(settings['variants'])}. Built here: "
+        + (
+            ", ".join(n for n in settings["variants"] if VARIANT_KINDS[n] in LEXICON_KINDS)
+            or "none"
+        )
+        + "; an H2 variant runs next to the H2 primary result instead. The variant that "
+        "added the withheld_by_r1 terms back was dropped (decision 11).",
         "The window variants also move the anchor window, which shares R4's window_tokens.",
         f"Scoring scope: {scope} (nrbnlp.scope; scoring_scope in config).",
         "Every measure is reported in two versions (S12): all terms, and excluding rate "

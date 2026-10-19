@@ -165,6 +165,21 @@ def category_counts(
     return len(found), counts
 
 
+def word_hits(
+    texts: Iterable[str], members: frozenset[str], may_month: MayMonth | None
+) -> Counter[str]:
+    """How often each word of members occurs in texts, the month "may" left out.
+
+    Summed over the words, the counts give the category count that score() reports.
+    """
+    hits = Counter[str]()
+    for text in texts:
+        found = words(text)
+        months = month_reasons(text, may_month) if may_month else [""] * len(found)
+        hits.update(w for w, month in zip(found, months, strict=True) if not month and w in members)
+    return hits
+
+
 def score(
     texts: Iterable[str],
     dictionary: Mapping[str, frozenset[str]],

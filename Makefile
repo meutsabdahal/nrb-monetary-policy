@@ -28,6 +28,7 @@ all:
 	$(PY) scripts/04_baseline.py
 	$(PY) scripts/05_comparability.py
 	$(PY) scripts/06_score_lm.py
+	$(PY) scripts/06c_lm_word_shares.py
 	$(PY) scripts/07_derive_lexicon.py
 	$(PY) scripts/07b_audit.py
 	$(PY) scripts/08_score_finbert.py

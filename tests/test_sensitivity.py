@@ -299,6 +299,17 @@ def test_script_builds_only_the_variants_config_lists(tmp_path, monkeypatch):
     assert set(table["kind"]) == {"baseline", "drop"}
 
 
+def test_the_h2_variant_is_known_but_not_built_here(tmp_path, monkeypatch):
+    names = ["window", "drop_one", "uncertainty_excluding_risk"]
+    assert build_variants(LEXICON, names, [8]) == build_variants(LEXICON, names[:2], [8])
+    config = make_project(tmp_path, variants=names)
+    assert run(monkeypatch, config) == 0
+    table = pd.read_csv(tmp_path / "reports" / "sensitivity.csv")
+    assert set(table["kind"]) == {"baseline", "window", "drop"}
+    summary = (tmp_path / "reports" / "sensitivity.md").read_text(encoding="utf-8")
+    assert "Built here: window, drop_one; an H2 variant runs next to the H2" in summary
+
+
 def test_script_refuses_an_unknown_variant(tmp_path, monkeypatch, capsys):
     config = make_project(tmp_path, variants=["window", "add_back"])
     assert run(monkeypatch, config) == 1

@@ -37,8 +37,13 @@ This is the single list of limitations the thesis states. Started on 2026-10-18 
       - "Monetary Policy" matches the form "monetary policy" of the candidate "monetary policy", which passed R1 and has no role yet. If it gets a role, the heading adds one occurrence to mp_2067_68's body.
       - "Stance" matches no form, and no other form overlaps the three words. The forms checked are those of the 88 candidates, the R1-withheld terms, and the hold words, negators and rate terms in config; the lexicon has no terms yet. "policy rate" would need "rate" after "Policy".
 
-## LM month rule
+## LM uncertainty
 
 14. **Four held-out "may" are unjudged.** Four lower-case "may" with a digit within two tokens are in lexicon_test statements, all in the body: 2 in mp_2077_78, 1 in mp_2080_81 and 1 in mp_2081_82. They were counted, not read, and stay unjudged until step 8.10 has run and been logged. (`2026-10-19_lm-fixes.md`.)
     - **Under the rule of `dad3a83`** they were months, in no LM list.
     - **Since 2026-10-19 (08:38)** a lower-case "may" is a month only after "mid-", so they count as modals, in Uncertainty and Weak_Modal. If any is in fact the month, its statement's counts are one word too high.
+15. **LM counts domain and procedural words as uncertainty.** The Uncertainty list counts risk words in their regulatory senses ("risk weight", "risk-based supervision", "risk management") and the procedural REVISED ("will be revised") as uncertainty. (`2026-10-19_lm-risk-shares.md`, `reports/lm_word_shares.csv`.)
+    - **Body:** RISK, RISKS, RISKY and REVISED are 196 of the 464 uncertainty hits (0.422), from 0.000 (mp_2076_77) to 0.640 (mp_2082_83) per statement. The risk family alone is 151 (0.325).
+    - **Document:** the four words are 342 of 660 (0.518).
+    - **Upper bound:** these are word forms, not senses. Some are genuine uncertainty ("downside risks"), so the shares bound the domain uses from above.
+    - **The primary H2 measure keeps every word.** The variant without the risk family runs next to it in step 8.12 (decision log, fifth amendment).
