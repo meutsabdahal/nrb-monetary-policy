@@ -22,6 +22,8 @@ whether the hold word says that the instrument itself is unchanged. Direction wo
 unpaired words, blocked forms and voided hits are counted, not listed.
 """
 
+import io
+import math
 import random
 import re
 from collections import Counter, defaultdict
@@ -56,6 +58,10 @@ WORKSHEET_COLUMNS = (
     "direction_term", "held_by", "negator", "tie", "sampled", "sentence", "monetary",
     "hold_correct",
 )  # fmt: skip
+# What identifies a worksheet row, to tell whether a judged worksheet still matches the
+# audit; and the judgement values (eighth and ninth amendments).
+ROW_KEY = ("doc_id", "seg_id", "term", "row_type", "span", "direction_word", "held_by", "sampled")
+JUDGEMENT_VALUES = ("y", "n")
 SUMMARY_COUNTS = (
     "occurrences", "hits", "ties", "held", "negation_voided", "in_blocked", "unscored",
     "paired_hits", "unpaired",
@@ -330,4 +336,118 @@ def r6_summary(
         else:
             row["never_fires"] = row["hits"] == 0
         table.append(row)
+    return pd.DataFrame(table)
+
+
+def r6_audit(
+    config: Config, lexicon: Lexicon, scope: str
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
+    """The R6 worksheet and summary of the lexicon_dev prose in scope, and what was read.
+
+    Reads only through unavailable_dev and read_dev_prose, which call the leakage guard
+    first. The worksheet has WORKSHEET_COLUMNS, sampled with config's stance.r6
+    sample_size and seed.
+    """
+    r6 = config.values["stance"]["r6"]
+    doc_ids = list(config.values["splits"]["lexicon_dev"])
+    unavailable = unavailable_dev(config, doc_ids)
+    prose, missing = read_dev_prose(config, [d for d in doc_ids if d not in unavailable], scope)
+    rows: list[dict[str, Any]] = []
+    counts: Counter = Counter()
+    documents: defaultdict[str, set[str]] = defaultdict(set)
+    for segment in prose.itertuples(index=False):
+        found, segment_counts = r6_segment(segment.text, lexicon)
+        rows += [{"doc_id": segment.doc_id, "seg_id": segment.seg_id, **row} for row in found]
+        counts.update(segment_counts)
+        for (term, name), n in segment_counts.items():
+            if name == "occurrences" and n:
+                documents[term].add(segment.doc_id)
+    rows = r6_sample(rows, lexicon, int(r6["sample_size"]), int(r6["seed"]))
+    worksheet = pd.DataFrame(rows, columns=list(WORKSHEET_COLUMNS))
+    read = {
+        "unavailable": unavailable,
+        "missing": missing,
+        "documents": prose["doc_id"].nunique(),
+        "segments": len(prose),
+    }
+    return worksheet, r6_summary(counts, documents, rows, lexicon), read
+
+
+def as_written(frame: pd.DataFrame) -> pd.DataFrame:
+    """frame as a CSV writes and reads it back: every cell a string, a missing one ""."""
+    text = frame.to_csv(index=False, lineterminator="\n")
+    return pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
+
+
+def row_keys(frame: pd.DataFrame) -> Counter:
+    """The worksheet's rows by ROW_KEY, as written, counted."""
+    return Counter(as_written(frame)[list(ROW_KEY)].itertuples(index=False, name=None))
+
+
+def judged(frame: pd.DataFrame) -> bool:
+    """Whether any row of a worksheet as written holds a judgement."""
+    cells = frame[["monetary", "hold_correct"]].astype(str).apply(lambda c: c.str.strip())
+    return bool((cells != "").to_numpy().any())
+
+
+def r6_purity(frame: pd.DataFrame, lexicon: Lexicon, min_purity: float) -> pd.DataFrame:
+    """Purity with its n per term, direction word and hold word (eighth, ninth amendments).
+
+    frame is the worksheet as written (strings), with every row's monetary and every
+    held row's hold_correct filled with y or n; a blank or another value raises
+    ValueError. Purity is the share of y:
+
+    - a term: in monetary, among its hit rows marked sampled; held rows are not in it;
+    - a direction word: in monetary, among every instrument hit row it took part in,
+      sampled or not;
+    - a hold word: in hold_correct, among its held rows.
+
+    status is pass at or above min_purity, below under it, and no rows when n is 0.
+    """
+    frame = frame.copy()
+    for column in ("monetary", "hold_correct"):
+        frame[column] = frame[column].astype(str).str.strip().str.lower()
+    held = frame["row_type"] == "held"
+    problems = []
+    for column, rows in (("monetary", frame), ("hold_correct", frame[held])):
+        blank = int((rows[column] == "").sum())
+        if blank:
+            problems.append(f"{column} is blank in {blank} of {len(rows)} rows")
+        wrong = sorted(set(rows[column]) - {"", *JUDGEMENT_VALUES})
+        if wrong:
+            problems.append(f"{column} must be y or n, not {', '.join(wrong)}")
+    if problems:
+        raise ValueError("; ".join(problems))
+
+    hits = frame[frame["row_type"] == "hit"]
+    table = []
+
+    def add(kind: str, name: str, role: str, polarity: str, values: pd.Series) -> None:
+        n, yes = len(values), int((values == "y").sum())
+        purity = yes / n if n else math.nan
+        status = "no rows" if not n else ("pass" if purity >= min_purity else "below")
+        table.append(
+            {
+                "kind": kind,
+                "name": name,
+                "role": role,
+                "polarity": polarity,
+                "n": n,
+                "y": yes,
+                "purity": purity,
+                "min_purity": min_purity,
+                "status": status,
+            }
+        )
+
+    for entry in lexicon.entries:
+        if entry.role == "direction":
+            mine = hits[(hits["role"] == "two_way") & (hits["direction_term"] == entry.term)]
+            add("direction_word", entry.term, entry.role, entry.polarity, mine["monetary"])
+        else:
+            mine = hits[(hits["term"] == entry.term) & (hits["sampled"] == "True")]
+            add("term", entry.term, entry.role, entry.polarity, mine["monetary"])
+    for word in lexicon.hold_words:
+        mine = frame[held & (frame["held_by"] == word)]
+        add("hold_word", word, "hold", "", mine["hold_correct"])
     return pd.DataFrame(table)

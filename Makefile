@@ -1,4 +1,4 @@
-.PHONY: install test lint all mt-check may-check
+.PHONY: install test lint all mt-check may-check r6-purity
 
 # The interpreter that runs each pipeline script. Override it to use an existing
 # environment, for example: make all PY="env PYTHONPATH=src /path/to/.venv/bin/python"
@@ -15,8 +15,9 @@ lint:
 	uv run ruff format --check .
 
 # Every pipeline script in order, except the translation check (make mt-check), which
-# is dropped from the thesis, and the LM "may" check (make may-check), which waits for
-# the user's judgements. make stops at the first one that fails.
+# is dropped from the thesis, and the LM "may" check (make may-check) and R6 purity
+# (make r6-purity), which wait for the user's judgements. make stops at the first one
+# that fails.
 all:
 	$(PY) scripts/01_registry.py --keep-existing
 	$(PY) scripts/01b_validate_registry.py
@@ -48,3 +49,7 @@ mt-check:
 # user to judge, and a run after the judgements are filled prints precision and recall.
 may-check:
 	$(PY) scripts/06b_lm_may_check.py
+
+# R6 purity from the judged worksheet (07b writes it, the user fills its judgements).
+r6-purity:
+	$(PY) scripts/07c_r6_purity.py

@@ -78,9 +78,16 @@ rules:
       In development occurrences the monetary sense must dominate; otherwise use an
       anchor, a blocked collocation, a multiword form, or drop it.
     how: >-
-      Judgement on every development occurrence. Purity is the share of a term's
-      lexicon_dev prose occurrences read as the monetary sense. A term below
-      min_purity is narrowed by one of the remedies and checked again, or dropped.
+      Judgement on every scored hit of a term in the lexicon_dev prose of the scoring
+      scope, or on a seeded random sample of 40 hits where it has more (stance.r6 in
+      config). A hit is read as monetary when the term is used in its monetary policy
+      sense and the direction scored is right. Purity is the share of a term's judged
+      hits read as monetary; a direction word's purity is taken over every instrument
+      hit it took part in, and a hold word's over its holds judged correct. A term
+      below min_purity is narrowed by one of the remedies and checked again, or
+      dropped. Amended on 2026-10-19, before any R6 judgement (eighth and ninth
+      amendments of notes/experiments/2026-10-18_decisions-before-freeze.md): the
+      first text judged every development occurrence.
     min_purity: 0.9
     remedies: [anchor, blocked collocation, multiword form, drop]
 

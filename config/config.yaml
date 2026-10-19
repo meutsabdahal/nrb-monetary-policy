@@ -196,6 +196,9 @@ stance:
     summary: reports/r6_summary.csv
     sample_size: 40
     seed: 2026101903
+    # Purity with its n per term, direction word and hold word, from the judged
+    # worksheet, against R6's min_purity (scripts/07c_r6_purity.py; ninth amendment).
+    purity: reports/r6_purity.csv
   # Stance scores of every segmented document, each with the lexicon's sha256. Held-out
   # scores made with a different lexicon are never replaced (G3).
   scores: data/processed/stance_scores.csv

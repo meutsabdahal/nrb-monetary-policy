@@ -1,5 +1,6 @@
 """Tests for lexicon derivation: the leakage guard, R1 counts and the audit rows."""
 
+import io
 from collections import Counter
 from pathlib import Path
 
@@ -12,13 +13,16 @@ from nrbnlp.config import Config
 from nrbnlp.lexicon_derivation import (
     SEGMENT_COLUMNS,
     Candidate,
+    judged,
     load_candidates,
     r1_counts,
     r1_status,
+    r6_purity,
     r6_sample,
     r6_segment,
     r6_summary,
     read_dev_prose,
+    row_keys,
     with_withheld,
 )
 from nrbnlp.registry import RATE_COLUMNS
@@ -299,3 +303,85 @@ def test_summary_counts_per_term_and_never_fires() -> None:
     assert summary.loc["up", ["rows", "paired_hits", "sample_size"]].tolist() == [0, 1, 1]
     assert bool(summary.loc["repo", "never_fires"]) and not summary.loc["up", "never_fires"]
     assert len(summary) == len(TERMS)
+
+
+# R6 purity (ninth amendment), fixed before any judgement
+
+
+def worksheet_row(term, role, row_type="hit", direction_term="", sampled="True", monetary="y",
+                  held_by="", hold_correct="", **extra) -> dict:  # fmt: skip
+    return {"term": term, "role": role, "row_type": row_type, "direction_term": direction_term,
+            "sampled": sampled, "monetary": monetary, "held_by": held_by,
+            "hold_correct": hold_correct, **extra}  # fmt: skip
+
+
+def purity_frame() -> pd.DataFrame:
+    rows = [
+        # CRR: 10 sampled hits, 9 y, so 0.9; one unsampled hit, n, left out of its purity.
+        *[worksheet_row("cash reserve ratio", "two_way", direction_term="up") for _ in range(9)],
+        worksheet_row("cash reserve ratio", "two_way", direction_term="down", monetary="n"),
+        worksheet_row(
+            "cash reserve ratio", "two_way", direction_term="up", sampled="False", monetary="n"
+        ),  # fmt: skip
+        # A held CRR row: the hold word's, not the CRR's.
+        worksheet_row(
+            "cash reserve ratio",
+            "two_way",
+            row_type="held",
+            direction_term="up",
+            sampled="",
+            monetary="n",
+            held_by="kept",
+            hold_correct="y",
+        ),  # fmt: skip
+        worksheet_row("repo", "one_way", monetary="Y"),
+        worksheet_row("repo", "one_way", monetary="n"),
+    ]
+    return pd.DataFrame(rows)
+
+
+def test_purity_per_term_direction_word_and_hold_word_with_n() -> None:
+    purity = r6_purity(purity_frame(), make_lexicon(), 0.9).set_index(["kind", "name"])
+    row = purity.loc[("term", "cash reserve ratio")]
+    assert (row["n"], row["y"], row["purity"], row["status"]) == (10, 9, 0.9, "pass")
+    # A direction word takes every instrument hit it took part in, sampled or not.
+    up = purity.loc[("direction_word", "up")]
+    assert (up["n"], up["y"], up["status"]) == (10, 9, "pass")
+    down = purity.loc[("direction_word", "down")]
+    assert (down["n"], down["purity"], down["status"]) == (1, 0.0, "below")
+    repo = purity.loc[("term", "repo")]
+    assert (repo["n"], repo["purity"], repo["status"]) == (2, 0.5, "below")
+    kept = purity.loc[("hold_word", "kept")]
+    assert (kept["n"], kept["y"], kept["purity"], kept["status"]) == (1, 1, 1.0, "pass")
+    assert purity.loc[("term", "tightening"), "status"] == "no rows"
+    assert purity.loc[("hold_word", "remained"), "n"] == 0
+    assert set(purity.reset_index()["kind"]) == {"term", "direction_word", "hold_word"}
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"monetary": ""}, "monetary is blank in 1 of"),
+        ({"monetary": "maybe"}, "monetary must be y or n, not maybe"),
+    ],
+)
+def test_purity_refuses_missing_or_unknown_judgements(change, message) -> None:
+    frame = purity_frame()
+    for column, value in change.items():
+        frame.loc[0, column] = value
+    with pytest.raises(ValueError, match=message):
+        r6_purity(frame, make_lexicon(), 0.9)
+    frame = purity_frame()
+    frame.loc[frame["row_type"] == "held", "hold_correct"] = ""
+    with pytest.raises(ValueError, match="hold_correct is blank in 1 of 1 rows"):
+        r6_purity(frame, make_lexicon(), 0.9)
+
+
+def test_row_keys_and_judged_read_a_worksheet_as_written() -> None:
+    rows, _ = r6_segment("The CRR was raised.", make_lexicon())
+    fresh = pd.DataFrame([{"doc_id": "d", "seg_id": 1, **r, "sampled": True} for r in rows])
+    written = pd.read_csv(io.StringIO(fresh.to_csv(index=False)), dtype=str, keep_default_na=False)
+    assert row_keys(written) == row_keys(fresh)
+    assert not judged(written)
+    written.loc[0, "monetary"] = "y"
+    assert judged(written) and row_keys(written) == row_keys(fresh)

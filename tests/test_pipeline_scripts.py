@@ -118,10 +118,11 @@ def make_targets() -> dict[str, list[str]]:
 def test_make_all_runs_every_script_except_the_two_checks():
     targets = make_targets()
     scripts = sorted(path.name for path in (ROOT / "scripts").glob("*.py"))
-    alone = {"13_mt_check.py", "06b_lm_may_check.py"}
+    alone = {"13_mt_check.py", "06b_lm_may_check.py", "07c_r6_purity.py"}
     assert targets["all"] == [name for name in scripts if name not in alone]
     assert targets["mt-check"] == ["13_mt_check.py"]
     assert targets["may-check"] == ["06b_lm_may_check.py"]
+    assert targets["r6-purity"] == ["07c_r6_purity.py"]
 
 
 LEXICON = """rules:
@@ -279,7 +280,8 @@ def audit_project(root: Path) -> Path:
                 "section": pd.array(["Review" if p else None for p, _ in texts], dtype="string"),
             }
         ).to_parquet(root / "interim" / f"{doc_id}.segments.parquet", index=False)
-    values = {"rules": [{"id": "R4", "window_tokens": 12}], "frozen": False, "terms": TERMS}
+    rules = [{"id": "R4", "window_tokens": 12}, {"id": "R6", "min_purity": 0.9}]
+    values = {"rules": rules, "frozen": False, "terms": TERMS}
     (root / "lexicon.yaml").write_text(yaml.safe_dump(values), encoding="utf-8")
     config = {
         "scoring_scope": "body",
@@ -295,6 +297,7 @@ def audit_project(root: Path) -> Path:
                 "summary": "r6_summary.csv",
                 "sample_size": 40,
                 "seed": 3,
+                "purity": "r6_purity.csv",
             },
         },  # fmt: skip
     }
@@ -331,3 +334,60 @@ def test_audit_writes_the_r6_worksheet_and_summary_on_the_body(tmp_path, monkeyp
     ]  # fmt: skip
     out = capsys.readouterr().out
     assert "held, by hold word: kept 1" in out and "never fire:" in out
+
+
+def judge(path: Path, monetary: str = "y", hold_correct: str = "y") -> pd.DataFrame:
+    worksheet = pd.read_csv(path, dtype=str, keep_default_na=False)
+    worksheet["monetary"] = monetary
+    worksheet.loc[worksheet["row_type"] == "held", "hold_correct"] = hold_correct
+    worksheet.to_csv(path, index=False)
+    return worksheet
+
+
+def drop_repo(root: Path) -> None:
+    values = yaml.safe_load((root / "lexicon.yaml").read_text(encoding="utf-8"))
+    values["terms"] = [t for t in values["terms"] if t["term"] != "repo"]
+    (root / "lexicon.yaml").write_text(yaml.safe_dump(values), encoding="utf-8")
+
+
+def test_audit_never_replaces_judgements(tmp_path, monkeypatch, capsys):
+    config = audit_project(tmp_path)
+    assert run(monkeypatch, "07b_audit", config) == 0
+    judge(tmp_path / "r6.csv")
+    before = (tmp_path / "r6.csv").read_bytes()
+    # The same rows: the judged worksheet is kept as it is.
+    assert run(monkeypatch, "07b_audit", config) == 0
+    assert (tmp_path / "r6.csv").read_bytes() == before
+    assert "kept as it is" in capsys.readouterr().out
+    # Other rows: nothing is written, the user decides.
+    drop_repo(tmp_path)
+    assert run(monkeypatch, "07b_audit", config) == 1
+    assert "holds judgements and the audit now gives other rows" in capsys.readouterr().err
+    assert (tmp_path / "r6.csv").read_bytes() == before
+
+
+def test_purity_from_the_judged_worksheet(tmp_path, monkeypatch, capsys):
+    config = audit_project(tmp_path)
+    assert run(monkeypatch, "07b_audit", config) == 0
+    # Unjudged: refused.
+    assert run(monkeypatch, "07c_r6_purity", config) == 1
+    assert "monetary is blank in 3 of 3 rows" in capsys.readouterr().err
+    judge(tmp_path / "r6.csv")
+    assert run(monkeypatch, "07c_r6_purity", config) == 0
+    purity = pd.read_csv(tmp_path / "r6_purity.csv").set_index(["kind", "name"])
+    assert purity.loc[("term", "cash reserve ratio"), ["n", "purity", "status"]].tolist() == [
+        1, 1.0, "pass"]  # fmt: skip
+    assert purity.loc[("direction_word", "up"), "n"] == 1
+    assert purity.loc[("hold_word", "kept"), ["n", "status"]].tolist() == [1, "pass"]
+    assert purity.loc[("term", "tightening"), "status"] == "no rows"
+    assert "below min_purity: none" in capsys.readouterr().out
+
+
+def test_purity_refuses_a_worksheet_the_lexicon_no_longer_gives(tmp_path, monkeypatch, capsys):
+    config = audit_project(tmp_path)
+    assert run(monkeypatch, "07b_audit", config) == 0
+    judge(tmp_path / "r6.csv")
+    drop_repo(tmp_path)
+    assert run(monkeypatch, "07c_r6_purity", config) == 1
+    assert "no longer matches the audit" in capsys.readouterr().err
+    assert not (tmp_path / "r6_purity.csv").exists()

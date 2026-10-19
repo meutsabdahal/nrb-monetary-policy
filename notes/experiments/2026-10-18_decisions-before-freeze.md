@@ -547,3 +547,36 @@ The summary counts, per instrument, the occurrences that did not score: no direc
   - never_fires (no scored hit; for a direction word, no instrument hit).
 - **No per-document score or total is computed or shown.**
 - **Config:** these replace `stance.occurrences` and `stance.term_summary`, the file names in C1, which never held a row.
+
+## Ninth amendment, 2026-10-19 (09:43 +0545)
+
+Recorded on the user's instruction before any R6 judgement: the worksheet's `monetary` and `hold_correct` columns are empty in all 131 rows. The entries and amendments above are left as written.
+
+### I1. "monetary" for one-way operation terms
+
+- **The terms:** repo, reverse repo, standing liquidity facility, deposit collection, outright sale, outright purchase and NRB bonds.
+- **When y:** only when the sentence reports or announces using the operation to inject or absorb liquidity.
+- **When n:** a sentence that defines the instrument, describes the framework or lists instruments has no direction.
+- **Relation to H2:** this applies H2's rule (the monetary sense and the direction right) to the operations.
+
+### I2. Claude's three choices of the eighth amendment: confirmed
+
+1. **Held rows:** `monetary` judges the sense only, and `hold_correct` judges the hold. The row counts toward its hold word's purity, not the instrument's.
+2. **One-way terms over 40 rows** are judged on their 40 sampled rows (H4).
+3. **R6's text** is amended to match what the audit does (I3).
+
+### I3. R6's `how` is amended
+
+- **The new text:** in `data/stance_lexicon/hawkish_dovish.yaml`, R6's `how` now says that judgement is on every scored hit of a term, or on a seeded random sample of 40 where it has more, and how direction words and hold words are judged.
+- **Kept:** the threshold (`min_purity: 0.9`), the remedies and R6's `states` are unchanged.
+- **Before any judgement:** no R6 judgement existed when the text changed.
+
+### I4. The purity calculation is fixed before the judgements
+
+`scripts/07c_r6_purity.py` is written, tested and committed before any judgement exists (`2026-10-19_r6-purity-code.md`). It computes, against R6's `min_purity`:
+
+- **per term:** the share of y in `monetary` among the term's sampled hit rows;
+- **per direction word:** the share among every instrument hit it took part in;
+- **per hold word:** the share of y in `hold_correct` among its held rows.
+
+It reports n beside every purity.

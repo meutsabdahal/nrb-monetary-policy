@@ -58,6 +58,7 @@ tracked file. This is deliberate.
 | Variant lexicons allowed to rescore held-out statements | `sensitivity.allow_held_out_variants` | 14, 15 |
 | Nepali text available as Unicode Devanagari | the Nepali PDFs (now set in the legacy Preeti font) | 13 (`make mt-check`), which is dropped from the thesis |
 | Each sampled "may" judged month or modal | `judgement` column of `reports/lm_may_check.csv` | 06b's precision and recall (`make may-check`) |
+| Each R6 worksheet row judged (`monetary`, and `hold_correct` for held rows) | `reports/r6_worksheet.csv` | 07c's purity (`make r6-purity`) |
 
 The split into lexicon_dev and lexicon_test was drawn once and is never edited.
 Held-out statements are scored once, with the frozen lexicon.
@@ -68,9 +69,10 @@ Held-out statements are scored once, with the frozen lexicon.
 make install   # uv, all dependency groups, CPU-only torch
 make test      # unit tests, all on synthetic data
 make lint      # ruff check and format check
-make all       # every pipeline script in order, except 06b and 13; stops at the first failure
+make all       # every pipeline script in order, except 06b, 07c and 13; stops at the first failure
 make mt-check  # the translation check (13) on its own; dropped from the thesis
 make may-check # the "may" sample (06b); run again after judging it for precision and recall
+make r6-purity # R6 purity (07c) from the judged worksheet
 ```
 
 `make all` runs the scripts with `uv run python`. To use an existing environment
@@ -101,6 +103,7 @@ are never replaced.
 | `06c_lm_word_shares.py` | Share of each statement's uncertainty hits that are the configured words (risk words, REVISED), both scopes | `reports/lm_word_shares.csv` |
 | `07_derive_lexicon.py` | R1 counts on lexicon_dev prose in `scoring_scope` (the body); writes only the withheld block, never an entry or a frozen lexicon | `reports/r1_counts.csv` |
 | `07b_audit.py` | R6 worksheet of scored hits and held occurrences on lexicon_dev prose in `scoring_scope`, with empty judgement columns, and a per-term summary | `reports/r6_worksheet.csv`, `reports/r6_summary.csv` |
+| `07c_r6_purity.py` | R6 purity with its n per term, direction word and hold word, from the judged worksheet; `make r6-purity` only | `reports/r6_purity.csv` |
 | `08_score_finbert.py` | FinBERT probabilities per sentence and per statement | `data/processed/finbert_*.csv` |
 | `09_stance_oos.py` | Stance scores of every statement (the one scoring of held-out statements); fits against the policy rate | `data/processed/stance_scores.csv`, `reports/stance_oos.*` |
 | `10_h1.py` | H1: primary and exploratory associations, leave-one-out, figure | `reports/h1_*` |

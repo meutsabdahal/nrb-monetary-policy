@@ -51,3 +51,4 @@ This is the single list of limitations the thesis states. Started on 2026-10-18 
 ## Stance lexicon
 
 16. **"cut" and "downward" are withheld by R1.** Each has 1 occurrence in the body of the lexicon_dev prose, below R1's minimum of 2, so neither is a direction word: "the policy rate was cut" scores nothing. (`2026-10-19_r1-body-and-exclusions.md`; decision log, seventh amendment, G5.)
+17. **Most instrument occurrences score nothing, and instrument purities rest on few hits.** On the body of the lexicon_dev prose, 89 of the 111 instrument occurrences (80%) score nothing, because no direction word or hold word falls within the 12-token window. The five two-way instruments have 1 to 7 scored hits each, so each purity rests on 1 to 7 judged rows. (`2026-10-19_r6-worksheet.md`, `reports/r6_summary.csv`.)
