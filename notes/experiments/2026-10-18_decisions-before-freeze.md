@@ -580,3 +580,28 @@ Recorded on the user's instruction before any R6 judgement: the worksheet's `mon
 - **per hold word:** the share of y in `hold_correct` among its held rows.
 
 It reports n beside every purity.
+
+## Tenth amendment, 2026-10-19 (10:05 +0545)
+
+Recorded on the user's instruction before any purity is computed. No judgement has been written to `reports/r6_worksheet.csv`, and `reports/r6_purity.csv` does not exist. The user's first batch of judgements was given in chat before this record and is not yet written in (J3). The entries and amendments above are left as written.
+
+### J1. Only NRB's own action or stance is y
+
+- **Decision:** `monetary` is y only when the action or stance is NRB's own. Actions of other central banks are n, for example the Reserve Bank of India's or the central bank of China's.
+- **Relation to H2 and I1:** this adds a condition to both.
+
+### J2. How the user judges
+
+- **The user's statement:** "I judge with Claude's suggested readings in hand."
+- **What Claude has given in this session:** no reading of any R6 row. With the full list of the 131 rows, it gave only facts about how four rows came to match:
+  - "inter-bank rate" splits at the hyphen;
+  - the source typo "revese repo";
+  - two sentences joined at "6.5 percent .The";
+  - words between that kept two blocked collocations from matching.
+
+  Any other readings the user holds were not made in this session.
+
+### J3. Numbering in the first batch
+
+- **What went wrong:** the first batch of 30 rows, sorted by term, was posted as a Markdown numbered list using worksheet row numbers. The display renumbered the items consecutively from 58, so the numbers the user saw (58 to 87) were not worksheet rows.
+- **What follows:** the user's reply for that batch is not written in until the user confirms which worksheet rows it means. Later batches label each row "Row N", which is not renumbered.
