@@ -1,2 +1,4 @@
 comparison,version,instrument_a,instrument_b,n,spearman_rho,spearman_p_diagnostic,pearson_r,pearson_p_diagnostic,note,alignment,reference_a,reference_b
-finbert_neutral_vs_lm_uncertainty,,finbert_neutral_share,lm_uncertainty,15,-0.7142857142857142,0.0027743838176388104,-0.7192279061965084,0.002509931013961354,,-1,0.5562764002934746,0.003935724934318767
+finbert_score_vs_net_stance,all_terms,finbert_score,net_stance,17,-0.27938720758090996,0.2774743290772811,-0.13062087088020627,0.6172924709788469,,-1,0.19236627511338814,-0.1967150496562261
+finbert_score_vs_net_stance_excluding_rate_terms,excluding_rate_terms,finbert_score,net_stance_excluding_rate_terms,17,-0.00621959827110971,0.9810992639119079,0.1471727654565772,0.572976912261517,,-1,0.19236627511338814,-0.11596638655462183
+finbert_neutral_vs_lm_uncertainty,,finbert_neutral_share,lm_uncertainty,17,-0.7671568627450981,0.0003257216584351613,-0.7591101057710827,0.0004096722980140889,,-1,0.5440902078882915,0.004153436528884088
