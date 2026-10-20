@@ -23,6 +23,11 @@ The declared variant (fifth amendment of the decision log; sensitivity.variants 
 uncertainty_excluding_risk) is uncertainty_prop without the words of
 sensitivity.risk_family, compared in the same way and reported next to the H2 primary
 result only.
+
+Exploratory, not a test of H2, and conceived after the H2 result had been seen: the
+time trend of the measure (Spearman's rho with the fiscal year), and each shock
+statement against the mean of its neighbours in fiscal-year order. Differences only, no
+p-value.
 """
 
 import math
@@ -37,6 +42,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from scipy import stats  # noqa: E402
 
 from nrbnlp.lm_scoring import MayMonth, word_hits, words  # noqa: E402
 
@@ -271,6 +277,108 @@ def without_words(
         "risk_family_count": in_family,
         VARIANT: (count - in_family) / total if total else math.nan,
     }
+
+
+def fiscal_year(fy_bs: str) -> int:
+    """The first Bikram Sambat year of a fiscal year such as "2072/73"."""
+    return int(str(fy_bs).split("/")[0])
+
+
+def time_trend(scores: pd.DataFrame, measure: str = TESTED) -> tuple[int, float]:
+    """Statements with a value, and Spearman's rho of measure with the fiscal year.
+
+    Exploratory: no p-value is computed.
+    """
+    rows = scores.dropna(subset=[measure])
+    if len(rows) < 2:
+        return len(rows), math.nan
+    years = rows["fy_bs"].map(fiscal_year)
+    return len(rows), float(stats.spearmanr(years, rows[measure].astype(float)).statistic)
+
+
+NEIGHBOUR_COLUMNS = [
+    "shock", "doc_id", "fy_bs", "value", "before", "after", "mean_before", "mean_after",
+    "mean_neighbours", "difference", "note",
+]  # fmt: skip
+
+
+def neighbour_differences(
+    scores: pd.DataFrame, shocks: Mapping[str, Sequence[str]], k: int, measure: str = TESTED
+) -> pd.DataFrame:
+    """Each shock statement against the mean of the k statements before and k after it.
+
+    Statements are ordered by fiscal year. Other shock statements and statements without
+    a value are skipped as neighbours; a side with fewer than k is used as found, and
+    noted. difference is the statement's value minus the mean of all its neighbours.
+    Exploratory: differences only, no p-value.
+    """
+    every = {doc_id for doc_ids in shocks.values() for doc_id in doc_ids}
+    ordered = scores.dropna(subset=[measure]).sort_values("fy_bs").reset_index(drop=True)
+    around = ordered[~ordered["doc_id"].isin(every)]
+    rows = []
+    for shock, doc_ids in shocks.items():
+        for doc_id in doc_ids:
+            mine = ordered[ordered["doc_id"] == doc_id]
+            if mine.empty:
+                rows.append({"shock": shock, "doc_id": doc_id, "note": "no value"})
+                continue
+            fy, value = mine["fy_bs"].iloc[0], float(mine[measure].iloc[0])
+            before = around[around["fy_bs"] < fy].tail(k)
+            after = around[around["fy_bs"] > fy].head(k)
+            both = pd.concat([before, after])[measure].astype(float)
+            sides = {"before": before, "after": after}
+            short = [side for side, found in sides.items() if len(found) < k]
+            rows.append(
+                {
+                    "shock": shock,
+                    "doc_id": doc_id,
+                    "fy_bs": fy,
+                    "value": value,
+                    "before": ";".join(before["doc_id"]),
+                    "after": ";".join(after["doc_id"]),
+                    "mean_before": float(before[measure].mean()) if len(before) else math.nan,
+                    "mean_after": float(after[measure].mean()) if len(after) else math.nan,
+                    "mean_neighbours": float(both.mean()) if len(both) else math.nan,
+                    "difference": value - float(both.mean()) if len(both) else math.nan,
+                    "note": "; ".join(f"fewer than {k} {side}" for side in short),
+                }
+            )
+    return pd.DataFrame(rows, columns=NEIGHBOUR_COLUMNS)
+
+
+def exploratory_markdown(
+    trend: tuple[int, float], table: pd.DataFrame, context: Sequence[str], measure: str = TESTED
+) -> str:
+    """The exploratory summary: the time trend and each shock statement's difference."""
+    n, rho = trend
+    lines = ["# Exploratory, not a test of H2: uncertainty over time and around shocks", ""]
+    lines += [f"- {line}" for line in context]
+    lines += [
+        "- **Exploratory, conceived after the H2 result had been seen.** Neither analysis is "
+        "a test of H2, and no p-value is computed or reported.",
+        "",
+        "## Time trend",
+        "",
+        f"Spearman's rho of {measure} with the fiscal year, over {n} statements: {_cell(rho)}.",
+        "",
+        "## Each shock statement against its neighbours",
+        "",
+        f"difference = the statement's {measure} minus the mean of its neighbours (the "
+        "statements before and after it in fiscal-year order, other shock statements "
+        "skipped).",
+        "",
+        "| shock | statement | value | before | mean before | after | mean after "
+        "| mean of neighbours | difference | note |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for row in table.itertuples():
+        lines.append(
+            f"| {row.shock} | {row.doc_id} | {_cell(row.value, 5)} "
+            f"| {str(row.before).replace(';', ', ')} | {_cell(row.mean_before, 5)} "
+            f"| {str(row.after).replace(';', ', ')} | {_cell(row.mean_after, 5)} "
+            f"| {_cell(row.mean_neighbours, 5)} | {_cell(row.difference, 5)} | {row.note} |"
+        )
+    return "\n".join(lines) + "\n"
 
 
 def _cell(value: float, digits: int = 3) -> str:

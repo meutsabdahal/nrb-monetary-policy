@@ -400,6 +400,16 @@ h2:
   leave_one_out: reports/h2_leave_one_out.csv
   summary: reports/h2_summary.md
   figure: reports/figures/h2_uncertainty.png
+  # Exploratory, not a test of H2 (scripts/11c_h2_exploratory.py): conceived after the H2
+  # result had been seen, on the user's instruction of 2026-10-20, and planned in
+  # notes/experiments/2026-10-20_exploratory-uncertainty.md before it first ran. The
+  # time trend of uncertainty_prop, and each shock statement against the mean of the
+  # neighbours statements before it and as many after it, other shocks skipped.
+  # Differences and rho only, no p-value.
+  exploratory:
+    neighbours: 2
+    table: reports/h2_exploratory.csv
+    summary: reports/h2_exploratory.md
 
 h1:
   # H1: stance and the policy rate level (primary); the next rate change and mean

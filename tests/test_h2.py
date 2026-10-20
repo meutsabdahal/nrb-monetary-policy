@@ -20,10 +20,13 @@ from nrbnlp.h2 import (
     bootstrap_interval,
     cohens_d,
     comparisons,
+    exploratory_markdown,
     measure_roles,
+    neighbour_differences,
     plot_uncertainty,
     shock_problems,
     summary_markdown,
+    time_trend,
     variant_markdown,
     without_words,
 )
@@ -456,4 +459,79 @@ def test_variant_script_refuses_lm_counts_it_cannot_reproduce(tmp_path, monkeypa
     frame.to_csv(path, index=False)
     assert run_variant(monkeypatch, config) == 1
     assert "does not reproduce" in capsys.readouterr().err
+    assert not (tmp_path / "reports").exists()
+
+
+# Exploratory, not a test of H2: the time trend and each shock against its neighbours.
+
+
+def test_time_trend_is_spearman_with_the_fiscal_year():
+    frame = scores()
+    rising = frame.assign(uncertainty_prop=[0.001 * (i + 1) for i in range(len(frame))])
+    assert time_trend(rising) == (len(frame), pytest.approx(1.0))
+    falling = rising.assign(uncertainty_prop=rising["uncertainty_prop"][::-1].to_numpy())
+    assert time_trend(falling)[1] == pytest.approx(-1.0)
+    missing = rising.assign(uncertainty_prop=[math.nan] + list(rising["uncertainty_prop"][1:]))
+    assert time_trend(missing)[0] == len(frame) - 1
+
+
+def test_each_shock_against_its_neighbours_skipping_other_shocks():
+    table = neighbour_differences(scores(), SHOCKS, 2).set_index("doc_id")
+    # mp_c (2068/69): mp_a and mp_b before, mp_d and mp_e after.
+    quake = table.loc["mp_c"]
+    assert (quake["before"], quake["after"]) == ("mp_a;mp_b", "mp_d;mp_e")
+    assert quake["mean_neighbours"] == pytest.approx((0.004 + 0.005 + 0.0045 + 0.0035) / 4)
+    assert quake["difference"] == pytest.approx(0.009 - 0.00425)
+    assert quake["note"] == ""
+    # mp_f and mp_g skip each other and mp_c; only mp_h comes after either.
+    for doc_id, value in (("mp_f", 0.007), ("mp_g", 0.006)):
+        row = table.loc[doc_id]
+        assert (row["before"], row["after"]) == ("mp_d;mp_e", "mp_h")
+        assert row["mean_after"] == pytest.approx(0.004)
+        assert row["difference"] == pytest.approx(value - (0.0045 + 0.0035 + 0.004) / 3)
+        assert row["note"] == "fewer than 2 after"
+
+
+def test_exploratory_summary_is_labelled_and_has_no_p_value():
+    table = neighbour_differences(scores(), SHOCKS, 2)
+    text = exploratory_markdown(time_trend(scores()), table, ["context line"])
+    assert text.startswith("# Exploratory, not a test of H2")
+    assert "conceived after the H2 result had been seen" in text
+    assert "no p-value is computed or reported" in text
+    assert "p (diagnostic)" not in text and "p-value" not in text.replace("no p-value", "")
+    assert "| quake | mp_c |" in text and "over 8 statements" in text
+
+
+def run_exploratory(monkeypatch, config: Path) -> int:
+    path = Path(__file__).parent.parent / "scripts" / "11c_h2_exploratory.py"
+    spec = importlib.util.spec_from_file_location("h2_exploratory_script", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(sys, "argv", ["11c_h2_exploratory.py", "--config", str(config)])
+    return module.main()
+
+
+def with_exploratory(config: Path) -> Path:
+    values = yaml.safe_load(config.read_text(encoding="utf-8"))
+    values["h2"]["exploratory"] = {
+        "neighbours": 2, "table": "reports/explore.csv", "summary": "reports/explore.md",
+    }  # fmt: skip
+    config.write_text(yaml.safe_dump(values), encoding="utf-8")
+    return config
+
+
+def test_exploratory_script_writes_its_table_and_summary(tmp_path, monkeypatch):
+    config = with_exploratory(make_project(tmp_path, confirmed=True))
+    assert run_exploratory(monkeypatch, config) == 0
+    table = pd.read_csv(tmp_path / "reports" / "explore.csv")
+    assert list(table["doc_id"]) == ["mp_c", "mp_f", "mp_g"]
+    summary = (tmp_path / "reports" / "explore.md").read_text(encoding="utf-8")
+    assert "Neighbours: 2 before and 2 after" in summary
+    assert sorted(p.name for p in (tmp_path / "reports").iterdir()) == ["explore.csv", "explore.md"]
+
+
+def test_exploratory_script_refuses_unconfirmed_shock_lists(tmp_path, monkeypatch, capsys):
+    config = with_exploratory(make_project(tmp_path, confirmed=False, frame=scores()[["doc_id"]]))
+    assert run_exploratory(monkeypatch, config) == 1
+    assert "periods.confirmed is not true" in capsys.readouterr().err
     assert not (tmp_path / "reports").exists()

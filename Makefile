@@ -37,6 +37,7 @@ all:
 	$(PY) scripts/10_h1.py
 	$(PY) scripts/11_h2.py
 	$(PY) scripts/11b_h2_excluding_risk.py
+	$(PY) scripts/11c_h2_exploratory.py
 	$(PY) scripts/12_agreement.py
 	$(PY) scripts/14_sensitivity.py
 	$(PY) scripts/15_thesis_outputs.py
