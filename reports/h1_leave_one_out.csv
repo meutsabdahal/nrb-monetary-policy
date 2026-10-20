@@ -1,0 +1,361 @@
+analysis,target,group,pooled_rate_types,measure,version,secondary,dropped,n,spearman_rho,pearson_r,spearman_sign_flip,pearson_sign_flip
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2066_67,15,0.3782324609595166,0.3792624799324343,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2067_68,15,0.4069042099889731,0.40836657548944977,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2068_69,15,0.39369240446294246,0.3979585026365082,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2069_70,15,0.6153098670739855,0.5222053653936657,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2070_71,15,0.3248981304018979,0.3409508081050325,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2071_72,15,0.3140076902766946,0.27567601668891323,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2072_73,15,0.384642004360346,0.36952342227737767,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2074_75,15,0.3575694507775078,0.35171424240743854,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2075_76,15,0.36482974419430997,0.36582410933763776,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2076_77,15,0.39242901029679805,0.3656963738925716,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2077_78,15,0.3294395916961958,0.3261843975176459,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2078_79,15,0.496889549906417,0.5085329911496345,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2079_80,15,0.36292104411411474,0.35681305606944314,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2080_81,15,0.41823781740715776,0.39449641797710994,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2081_82,15,0.36482974419430997,0.36761019311617665,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity,all_terms,False,mp_2082_83,15,0.36459427126145716,0.3596589892200835,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2066_67,15,-0.18184252930745992,-0.0045749112740388325,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2067_68,15,-0.15657192177491733,-0.00916460158845352,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2068_69,15,-0.15657192177491733,-0.01745140005795281,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2069_70,15,-0.1579113818154476,-0.01521349819037858,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2070_71,15,-0.35938452413170835,-0.19759110496483068,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2071_72,15,-0.02722610031300821,0.16440660634642693,False,True
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2072_73,15,-0.15657192177491733,-0.012030328865952927,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2074_75,15,-0.23051431598346953,-0.04643958433149468,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2075_76,15,-0.13431542821084047,-0.028892340940900492,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2076_77,15,-0.12274370728253543,0.043755991723436666,False,True
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2077_78,15,-0.07644454613944876,0.023425558499333747,False,True
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2078_79,15,-0.33489991642044215,-0.14970356923853864,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2079_80,15,-0.15914475768457617,-0.024411417322424005,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2080_81,15,-0.18184252930745992,-0.10580408303914036,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2081_82,15,-0.13431542821084047,-0.025575307200157854,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity,all_terms,False,mp_2082_83,15,-0.1435272769141067,-0.030913939962588982,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2066_67,15,0.43342952293848397,0.48646116226362784,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2067_68,15,0.4245566826392531,0.49101524469314894,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2068_69,15,0.4196325488942392,0.48020102241293944,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2069_70,15,0.6390476249996592,0.6155932987496994,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2070_71,15,0.5309520953823571,0.5451013076120353,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2071_72,15,0.36373752121949215,0.384523358284092,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2072_73,15,0.41546553311806994,0.4685578331153685,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2074_75,15,0.414788401390649,0.4773424610723612,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2075_76,15,0.4327623243184965,0.4893812984021185,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2076_77,15,0.4283406901972903,0.4809702327842297,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2077_78,15,0.3428068644728738,0.43320945149750584,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2078_79,15,0.5187701377191275,0.5466662499790333,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2079_80,15,0.4405233467829134,0.496302785413621,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2080_81,15,0.43290722207572624,0.49632222317128266,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2081_82,15,0.42937436715383653,0.47862969770704517,False,False
+primary (H1),policy_rate,all_documents,True,net_stance,all_terms,True,mp_2082_83,15,0.45086754366237125,0.49267658186573465,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2066_67,15,0.3003089062131113,0.31674887302349913,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2067_68,15,0.28870776327282444,0.33925911021451155,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2068_69,15,0.2753785869597467,0.32824154216438445,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2069_70,15,0.5068590310412416,0.44964573700667076,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2070_71,15,0.18348660263500144,0.24339201735981258,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2071_72,15,0.18348660263500144,0.15878965092328196,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2072_73,15,0.26632008080975506,0.29875905942188397,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2074_75,15,0.2815883505784676,0.2855625392157469,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2075_76,15,0.3142889332262896,0.31396683659776664,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2076_77,15,0.3464100183307111,0.3191847396128222,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2077_78,15,0.22589556565891714,0.277741348064585,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2078_79,15,0.45179113131783427,0.5162311223927444,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2079_80,15,0.3520605639909991,0.34646029020677227,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2080_81,15,0.3203294999606521,0.3375396807147188,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2081_82,15,0.3142889332262896,0.31657839701635165,False,False
+primary (H1),policy_rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2082_83,15,0.30458623658999534,0.31105165500999515,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2066_67,15,0.1991175695916686,0.24139327491322904,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2067_68,15,0.20544408232893777,0.2239917537216567,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2068_69,15,0.16924248191855226,0.21471150163328467,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2069_70,15,0.14157572162764268,0.2046556303810515,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2070_71,15,0.049006980563414765,0.013798057936214414,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2071_72,15,0.3826383780898964,0.43467636566721474,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2072_73,15,0.16924248191855226,0.22071124733638925,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2074_75,15,0.1787847253887539,0.22531831733286145,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2075_76,15,0.24775751284837472,0.24744533850099965,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2076_77,15,0.2927664721850105,0.2746784013685974,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2077_78,15,0.21932304309056128,0.26767090192708126,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2078_79,15,0.09737579091572639,0.17103058048754177,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2079_80,15,0.24164568273932324,0.25693679672094183,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2080_81,15,0.1936622937124448,0.2062333793686116,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2081_82,15,0.1787847253887539,0.20476783049368336,False,False
+primary (H1),policy_rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2082_83,15,0.09629045160060323,0.13485978798965964,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2066_67,15,0.17516286424753336,0.2006575697182002,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2067_68,15,0.15513001049025177,0.20859320144612192,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2068_69,15,0.1503730988180011,0.19682156601631906,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2069_70,15,0.3552304418890183,0.307017030209142,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2070_71,15,0.2486255273217028,0.2529038215498631,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2071_72,15,0.07123110423295419,0.01910072496264445,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2072_73,15,0.14589608129440343,0.172614882782011,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2074_75,15,0.1453726137922147,0.15404349693485134,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2075_76,15,0.1871572235189202,0.19393840638982887,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2076_77,15,0.1829071930708897,0.18927430074744933,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2077_78,15,0.05287578673457726,0.1112545184231662,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2078_79,15,0.22005656402802157,0.21281603135449007,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2079_80,15,0.21317483761961975,0.22597182031382954,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2080_81,15,0.18367473384275887,0.22114507934026978,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2081_82,15,0.1871572235189202,0.19393840638982882,False,False
+primary (H1),policy_rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2082_83,15,0.34291142736289604,0.43105945192260237,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2066_67,6,0.29277002188455997,0.30872725755300395,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2067_68,6,0.2777460299317655,0.20273826623475605,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2068_69,6,0.2777460299317655,0.22259722522007164,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2069_70,6,0.6789347398332044,0.7648548754936821,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2070_71,6,-0.06172133998483677,0.15717926301177418,True,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2071_72,6,-0.06172133998483677,-0.1276748804217733,True,True
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2072_73,6,0.18516401995451032,0.304907442616412,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2066_67,6,0.29277002188455997,0.09372973787941113,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2067_68,6,0.37032803990902063,0.2348896759501005,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2068_69,6,0.37032803990902063,0.25520755889332664,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2069_70,6,0.18516401995451032,0.22439503741902886,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2070_71,6,0.18516401995451032,-0.2657927180770843,False,True
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2071_72,6,0.9258200997725515,0.7690974163253501,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2072_73,6,0.37032803990902063,0.24173848652798358,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2066_67,6,-0.29277002188455997,-0.04006453453944607,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2067_68,6,-0.2348341091569311,-0.05395415843971625,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2068_69,6,-0.2777460299317655,-0.02158981846097552,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2069_70,6,0.0,0.3121472367904246,False,True
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2070_71,6,0.0,0.15394687858433354,False,True
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2071_72,6,-0.7514691493021796,-0.7640377611181571,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2072_73,6,-0.3287677528197035,0.05424319883777001,False,True
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2066_67,6,0.29277002188455997,0.30872725755300395,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2067_68,6,0.2777460299317655,0.20273826623475605,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2068_69,6,0.2777460299317655,0.22259722522007164,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2069_70,6,0.6789347398332044,0.7648548754936821,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2070_71,6,-0.06172133998483677,0.15717926301177418,True,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2071_72,6,-0.06172133998483677,-0.1276748804217733,True,True
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2072_73,6,0.18516401995451032,0.304907442616412,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2066_67,6,0.29277002188455997,0.09372973787941113,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2067_68,6,0.37032803990902063,0.2348896759501005,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2068_69,6,0.37032803990902063,0.25520755889332664,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2069_70,6,0.18516401995451032,0.22439503741902886,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2070_71,6,0.18516401995451032,-0.2657927180770843,False,True
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2071_72,6,0.9258200997725515,0.7690974163253501,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2072_73,6,0.37032803990902063,0.24173848652798358,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2066_67,6,-0.29277002188455997,-0.04006453453944607,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2067_68,6,-0.2348341091569311,-0.05395415843971625,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2068_69,6,-0.2777460299317655,-0.02158981846097552,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2069_70,6,0.0,0.3121472367904246,False,True
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2070_71,6,0.0,0.15394687858433354,False,True
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2071_72,6,-0.7514691493021796,-0.7640377611181571,False,False
+primary (H1),policy_rate,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2072_73,6,-0.3287677528197035,0.05424319883777001,False,True
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2074_75,8,0.6265515005254438,0.6171833302762697,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2075_76,8,0.46991362539408293,0.4877167280932169,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2076_77,8,0.5611425419454067,0.472534495458621,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2077_78,8,0.33144431589465956,0.44115093382249126,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2078_79,8,0.6015100547717896,0.6759169299012329,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2079_80,8,0.23323859266661226,0.37922238611564585,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2080_81,8,0.23323859266661226,0.2307600551512214,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2081_82,8,0.46991362539408293,0.4858351901502555,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2082_83,8,0.46355253465055324,0.47031959355356245,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2074_75,8,0.11515363002180838,0.4274060455944314,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2075_76,8,0.1272750647609461,0.409123027605623,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2076_77,8,0.15953622544399018,0.46372338538917585,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2077_78,8,0.35195915647522236,0.5147902598570312,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2078_79,8,-0.15436805108562385,0.2586685054486825,True,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2079_80,8,0.27006573887713003,0.6125868356619095,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2080_81,8,-0.16671749517247372,0.019378358406470057,True,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2081_82,8,0.1272750647609461,0.40690635088896465,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2082_83,8,0.048795003647426664,0.39429394165801457,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2074_75,8,0.43902439024390244,0.5534664187019852,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2075_76,8,0.2545501295218922,0.2911211354772738,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2076_77,8,0.32101211891111664,0.29600701526855866,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2077_78,8,0.09318388040070494,0.13649966647791112,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2078_79,8,0.5989480382122204,0.5065945412789865,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2079_80,8,0.055572498390824586,0.10625929748044609,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2080_81,8,0.13045743256098694,0.20962543742427991,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2081_82,8,0.32926829268292684,0.296975422844703,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2082_83,8,0.3436164855716712,0.3155649487831801,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2074_75,8,-0.13939649950008384,-0.32222633984609944,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2075_76,8,-0.20000367319577247,-0.2352555669551651,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2076_77,8,-0.0859041213929178,-0.22763326933589087,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2077_78,8,-0.6359963704727702,-0.36706965699886096,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2078_79,8,-0.043223054303974676,0.09901440157847556,False,True
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2079_80,8,-0.23323859266661226,-0.3124505881513466,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2080_81,8,-0.17906693925932363,-0.25407828208875505,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2081_82,8,-0.20000367319577247,-0.236650398087157,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2082_83,8,-0.2439750182371333,-0.23426968066304088,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2074_75,8,0.24098134635593993,0.22814241817811928,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2075_76,8,0.13253974049576697,0.22807831394403805,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2076_77,8,0.26837252006084666,0.28091736270561113,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2077_78,8,0.3682714621051773,0.3306820743790856,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2078_79,8,0.0,0.15131666033152733,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2079_80,8,0.4173743237192009,0.4726797398091201,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2080_81,8,-0.01227571540350591,-0.09739549766576747,True,True
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2081_82,8,0.24098134635593993,0.239861361391018,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2082_83,8,0.07319250547113999,0.20560510848322522,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2074_75,8,-0.09628053111808066,-0.07177956011513809,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2075_76,8,-0.16050605945555832,-0.07750797695303953,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2076_77,8,-0.15000000000000002,-0.08304928408694223,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2077_78,8,-0.6212468563439794,-0.2491406760861377,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2078_79,8,-0.03269720296547259,-0.059580938325666674,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2079_80,8,-0.26415616784897955,-0.07334875866783519,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2080_81,8,-0.16348601482736297,-0.03499328193474089,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2081_82,8,-0.16050605945555832,-0.07750797695303953,False,False
+primary (H1),policy_rate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2082_83,8,-0.06498440561375454,0.05672266938154868,False,True
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2066_67,13,-0.31734797549329663,-0.20829627589867594,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2067_68,13,-0.276134832499401,-0.19904139156314804,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2068_69,13,-0.33220529851337466,-0.18623842830368414,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2069_70,13,-0.23375488244683326,-0.20614951630426404,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2070_71,13,-0.22235220525430482,-0.20150449053234265,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2071_72,13,-0.0560866088399204,-0.011482313540196788,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2074_75,13,-0.23375488244683326,-0.23134680856804007,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2075_76,13,-0.2975698503218078,-0.2370361007607574,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2076_77,13,-0.2858404072385109,-0.2298164344392721,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2077_78,13,-0.18811124339195412,-0.15922942357485742,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2078_79,13,-0.3408340075656701,-0.41807713415873343,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2079_80,13,-0.11052594440524291,-0.15839090674351056,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2080_81,13,-0.12469593727770993,-0.10219574282411484,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity,all_terms,False,mp_2081_82,13,-0.2975698503218078,-0.23295678599374064,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2066_67,13,-0.2036265595280067,-0.1444561841693359,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2067_68,13,-0.2590543273963453,-0.19288796099891342,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2068_69,13,-0.22403805523403875,-0.1826915664963516,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2069_70,13,-0.23628032059227097,-0.19187699495634186,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2070_71,13,-0.31314259355602175,-0.21130150249520468,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2071_72,13,-0.6117962277544905,-0.510359938098239,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2074_75,13,-0.2590543273963453,-0.19326526674540928,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2075_76,13,-0.27168989202868365,-0.2005177093682526,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2076_77,13,-0.23206844944116728,-0.14237720104101456,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2077_78,13,-0.36136544366942036,-0.21635261788296878,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2078_79,13,-0.16372011728641292,-0.028014390530199666,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2079_80,13,-0.27168989202868365,-0.20091416965949888,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2080_81,13,-0.20942762510544363,-0.07688958654182663,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity,all_terms,False,mp_2081_82,13,-0.27168989202868365,-0.19599744961333998,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2066_67,13,-0.11359771009710502,-0.23532414864713544,True,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2067_68,13,-0.027156272329678422,-0.1919726296074487,True,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2068_69,13,-0.1425702124990047,-0.2934688933966273,True,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2069_70,13,0.058600377132463966,-0.1959670482062932,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2070_71,13,0.0014273019856118926,-0.19160887477177785,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2071_72,13,0.28265089045482483,0.2742614664991311,False,True
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2074_75,13,0.0443076022221069,-0.21664486429811758,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2075_76,13,0.01135164095041445,-0.20579558926543298,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2076_77,13,0.0,-0.21992478657328465,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2077_78,13,0.11663481070613475,-0.14509906317018795,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2078_79,13,-0.08640618939333616,-0.28090330627168275,True,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2079_80,13,0.04966342915806322,-0.1873797838748986,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2080_81,13,0.022734705143412165,-0.1972481521386335,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance,all_terms,True,mp_2081_82,13,0.0,-0.23117623778141333,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2066_67,13,-0.03589909225037292,-0.011027416937557393,True,True
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2067_68,13,0.01992725595356502,0.016540460963927354,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2068_69,13,-0.0560866088399204,0.013952686879590543,True,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2069_70,13,0.1083254333290203,0.017087198725519857,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2070_71,13,0.07411740175143493,0.01753005428421479,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2071_72,13,0.3523389529687307,0.41432355150234546,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2074_75,13,0.1083254333290203,0.01970583153918318,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2075_76,13,0.062347968638854966,-0.00229468421256571,False,True
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2076_77,13,0.07358267909110182,0.0054014412333214,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2077_78,13,0.17375160649180493,0.054728143553827324,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2078_79,13,-0.06471531789221585,-0.26067610024840054,True,True
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2079_80,13,0.062347968638854966,-0.0026702514020902172,False,True
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2080_81,13,0.062347968638854966,-0.007658734101804506,False,True
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2081_82,13,0.062347968638854966,0.002024541438572943,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2066_67,13,0.020075857981634464,0.05284253157127425,True,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2067_68,13,-0.09678952891731582,0.005495088851354871,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2068_69,13,-0.10340217933878712,-0.016140777973908255,False,True
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2069_70,13,-0.05978176786069507,0.00550861415378906,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2070_71,13,-0.12810378827291802,0.007475602755198013,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2071_72,13,-0.37914132424221947,-0.2755943330425955,False,True
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2074_75,13,-0.09678952891731582,0.005498158431203069,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2075_76,13,-0.025470927377689093,0.02810864676479892,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2076_77,13,-0.025470927377689093,0.03883213689881578,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2077_78,13,-0.08890737106152406,0.007503406930014084,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2078_79,13,0.06893478622585807,0.19438945839510643,True,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2079_80,13,-0.1811265946857891,-0.04040709173205875,False,True
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2080_81,13,-0.025470927377689093,0.0905236458757345,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2081_82,13,-0.1811265946857891,-0.03704543363873554,False,True
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2066_67,13,-0.06943006452103377,-0.22686796516925845,True,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2067_68,13,0.017621316359737748,-0.18348722985624555,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2068_69,13,-0.09764382037161715,-0.28464503705693744,True,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2069_70,13,0.09824215895982737,-0.1875561454380458,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2070_71,13,0.03473842028541289,-0.183167946129639,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2071_72,13,0.3422526460318767,0.3090590805286003,False,True
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2074_75,13,0.09104346785864502,-0.20839137183630488,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2075_76,13,0.05899775272328677,-0.1977326742033804,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2076_77,13,0.05899775272328677,-0.1977326742033804,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2077_78,13,0.15954142485684356,-0.14302912778450744,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2078_79,13,-0.06667259338283313,-0.2690327265259005,True,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2079_80,13,0.05899775272328677,-0.19773267420338042,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2080_81,13,0.04817523381667589,-0.21212765648003354,False,False
+"exploratory, not a test of H1",next_rate_change_bp,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2081_82,13,0.05899775272328677,-0.19773267420338042,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2066_67,5,-0.4472135954999579,-0.6316782609922311,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2067_68,5,-0.5642880936468347,-0.6507109316324784,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2068_69,5,-0.4472135954999579,-0.6541258998065382,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2069_70,5,-0.5642880936468347,-0.8059669614862024,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2070_71,5,-0.15389675281277312,-0.6163976115051405,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,False,mp_2071_72,5,0.22360679774997896,0.062186709641574744,True,True
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2066_67,5,0.4472135954999579,0.4702332074043853,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2067_68,5,0.15389675281277312,0.3451112749368933,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2068_69,5,0.22360679774997896,0.4259761155904159,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2069_70,5,0.4103913408340617,0.3527367593768267,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2070_71,5,0.4103913408340617,0.7144884004147114,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,False,mp_2071_72,5,-0.4472135954999579,-0.38335390126098695,True,True
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2066_67,5,-0.22360679774997896,-0.5792148132540178,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2067_68,5,-0.10526315789473685,-0.5597355057789278,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2068_69,5,-0.22360679774997896,-0.7534603512681897,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2069_70,5,-0.10526315789473685,-0.6837944603882029,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2070_71,5,-0.10526315789473685,-0.591427660308538,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,True,mp_2071_72,5,0.8603090020146066,0.7080716942666857,False,True
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2066_67,5,-0.4472135954999579,-0.6316782609922311,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2067_68,5,-0.5642880936468347,-0.6507109316324784,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2068_69,5,-0.4472135954999579,-0.6541258998065382,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2069_70,5,-0.5642880936468347,-0.8059669614862024,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2070_71,5,-0.15389675281277312,-0.6163976115051405,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2071_72,5,0.22360679774997896,0.062186709641574744,True,True
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2066_67,5,0.4472135954999579,0.4702332074043853,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2067_68,5,0.15389675281277312,0.3451112749368933,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2068_69,5,0.22360679774997896,0.4259761155904159,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2069_70,5,0.4103913408340617,0.3527367593768267,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2070_71,5,0.4103913408340617,0.7144884004147114,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2071_72,5,-0.4472135954999579,-0.38335390126098695,True,True
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2066_67,5,-0.22360679774997896,-0.5792148132540178,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2067_68,5,-0.10526315789473685,-0.5597355057789278,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2068_69,5,-0.22360679774997896,-0.7534603512681897,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2069_70,5,-0.10526315789473685,-0.6837944603882029,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2070_71,5,-0.10526315789473685,-0.591427660308538,False,False
+"exploratory, not a test of H1",next_rate_change_bp,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2071_72,5,0.8603090020146066,0.7080716942666857,False,True
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2074_75,7,-0.222717701593687,0.01594482320159612,False,True
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2075_76,7,-0.39405520311955033,-0.04849838267932407,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2076_77,7,-0.39405520311955033,-0.039214259969666806,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2077_78,7,-0.222717701593687,0.07093904557676192,False,True
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2078_79,7,-0.7572401854185358,-0.49397378484442,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2079_80,7,-0.21673036171575272,0.07031015828517118,False,True
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2080_81,7,-0.21673036171575272,0.2298071536272391,False,True
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,False,mp_2081_82,7,-0.39405520311955033,-0.043274719415230645,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2074_75,7,-0.40089186286863665,-0.5516147301650057,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2075_76,7,-0.5910828046793255,-0.5922451092532887,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2076_77,7,-0.4531634835874829,-0.5025470849129782,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2077_78,7,-0.8017837257372733,-0.57589753039817,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2078_79,7,-0.222717701593687,-0.24778941097719107,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2079_80,7,-0.5910828046793255,-0.5931205923853227,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2080_81,7,-0.4531634835874829,-0.6133465520928011,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,False,mp_2081_82,7,-0.5910828046793255,-0.5825026987038563,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2074_75,7,0.044946657497549475,0.059427731230666796,True,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2075_76,7,-0.12922695052922592,0.050541532348512656,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2076_77,7,-0.12922695052922592,0.014573661340795952,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2077_78,7,0.044946657497549475,0.11803038315515792,True,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2078_79,7,-0.7572401854185358,-0.6766058448337611,False,True
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2079_80,7,-0.03940552031195503,0.10665113668802613,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2080_81,7,-0.12922695052922592,0.0748130341445372,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,True,mp_2081_82,7,-0.12922695052922592,-0.011877376194174352,False,True
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2074_75,7,0.1336306209562122,0.7624185132273749,True,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2075_76,7,-0.03940552031195503,0.48523412130682136,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2076_77,7,-0.03940552031195503,0.5020006023191133,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2077_78,7,0.1336306209562122,0.5335561328548382,True,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2078_79,7,-0.7572401854185358,-0.49185655913061094,False,True
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2079_80,7,-0.03940552031195503,0.4844667675365671,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2080_81,7,-0.03940552031195503,0.47470164671749,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2081_82,7,-0.03940552031195503,0.4943946508217742,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2074_75,7,-0.5345224838248488,-0.4254334321398954,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2075_76,7,-0.39405520311955033,-0.3950970036642587,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2076_77,7,-0.39405520311955033,-0.38094540957415224,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2077_78,7,-0.5345224838248488,-0.44745979218546483,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2078_79,7,-0.1336306209562122,-0.13368414767915898,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2079_80,7,-0.6304883249912805,-0.5866713936562572,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2080_81,7,-0.39405520311955033,-0.3752897107613951,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,mp_2081_82,7,-0.6304883249912805,-0.5714380940820791,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2074_75,7,0.14744195615489716,0.16896381511084557,True,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2075_76,7,-0.040893041005476534,0.0933859209547035,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2076_77,7,-0.040893041005476534,0.0933859209547035,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2077_78,7,0.14744195615489716,0.13373359594333278,True,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2078_79,7,-0.8355044182110838,-0.6445704630145689,False,True
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2079_80,7,-0.040893041005476534,0.09338592095470352,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2080_81,7,-0.043478260869565216,0.05360562674188976,False,False
+"exploratory, not a test of H1",next_rate_change_bp,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,True,mp_2081_82,7,-0.040893041005476534,0.09338592095470351,False,False
