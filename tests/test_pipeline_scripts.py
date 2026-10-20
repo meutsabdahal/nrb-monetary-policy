@@ -130,6 +130,27 @@ def test_make_all_runs_every_script_except_the_two_checks():
     assert targets["may-check"] == ["06b_lm_may_check.py"]
     assert targets["r6-purity"] == ["07c_r6_purity.py"]
     assert targets["oos-summary"] == ["09b_stance_oos_summary.py"]
+    # The document scope: the scoring and analysis scripts again, before 14 in make all.
+    assert targets["document-scope"] == [
+        "06_score_lm.py", "08_score_finbert.py", "09_stance_oos.py", "10_h1.py", "11_h2.py",
+    ]  # fmt: skip
+    all_lines = (ROOT / "Makefile").read_text(encoding="utf-8").split("\nall:\n")[1]
+    assert all_lines.index("$(MAKE) document-scope") < all_lines.index("14_sensitivity.py")
+
+
+def test_the_document_scope_config_differs_from_the_config_in_its_scope_only(tmp_path):
+    import subprocess
+
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    command = next(line.strip() for line in makefile.splitlines() if line.startswith("\tsed "))
+    command = command.replace("$$", "$").replace("$(DOCUMENT_CONFIG)", str(tmp_path / "d.yaml"))
+    subprocess.run(command, shell=True, check=True, cwd=ROOT)
+    body = yaml.safe_load((ROOT / "config" / "config.yaml").read_text(encoding="utf-8"))
+    document = yaml.safe_load((tmp_path / "d.yaml").read_text(encoding="utf-8"))
+    assert body["scoring_scope"] == "body" and document["scoring_scope"] == "document"
+    assert {k: v for k, v in document.items() if k != "scoring_scope"} == {
+        k: v for k, v in body.items() if k != "scoring_scope"
+    }
 
 
 LEXICON = """rules:
