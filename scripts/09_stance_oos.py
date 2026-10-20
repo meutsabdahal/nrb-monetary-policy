@@ -17,7 +17,8 @@ Documents are scored on the prose segments in the configured scoring_scope
 (nrbnlp.scope). The primary scope is the body. A run in the document scope is the step
 4.2 check: its outputs are named for the scope, and it refuses unless the primary scores
 exist and were made with this lexicon, so the held-out statements' one primary scoring
-always comes first.
+always comes first. scripts/09b_stance_oos_summary.py rewrites the summary alone from
+the saved table, scoring nothing.
 """
 
 import argparse
@@ -37,7 +38,13 @@ from nrbnlp.stance import (
     guard_replacement,
     load_lexicon,
 )
-from nrbnlp.stance_oos import MEASURES, oos_table, rate_table, summary_markdown
+from nrbnlp.stance_oos import (
+    MEASURES,
+    oos_table,
+    rate_table,
+    summary_context,
+    summary_markdown,
+)
 
 
 def main() -> int:
@@ -136,21 +143,15 @@ def main() -> int:
     report.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(report, index=False, lineterminator="\n")
 
-    counts = documents.groupby(["split", "rate_type"]).size()
-    context = [
+    context = summary_context(
+        table,
         f"Written {datetime.now().astimezone():%Y-%m-%d %H:%M %z} by scripts/09_stance_oos.py; "
         f"config `{config.digest()}`, lexicon sha256 `{lexicon.digest}` (frozen).",
-        "Documents: "
-        + ", ".join(f"{split} {rate_type} {n}" for (split, rate_type), n in counts.items())
-        + (f"; {unavailable_line(unavailable)}" if unavailable else "")
-        + (f". Not segmented, left out: {', '.join(missing)}." if missing else "."),
-        "Each measure is fitted against policy_rate; residuals are observed minus "
-        "predicted measure, in residual SDs of the fit that predicted them.",
-        f"Scoring scope: {scope} (nrbnlp.scope; scoring_scope in config).",
-        "Every measure is reported in two versions (S12): all terms, and excluding rate "
-        "terms (names ending in _excluding_rate_terms), scored again without the rate_term "
-        f"entries ({', '.join(e.term for e in lexicon.entries if e.rate_term) or 'none'}).",
-    ]
+        scope,
+        [entry.term for entry in lexicon.entries if entry.rate_term],
+        unavailable_line(unavailable) if unavailable else "",
+        missing,
+    )
     summary = config.path(outputs["oos_summary"])
     summary.write_text(summary_markdown(table, context), encoding="utf-8")
 

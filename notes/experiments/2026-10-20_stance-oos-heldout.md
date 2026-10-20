@@ -124,5 +124,6 @@ The full tables are in `reports/stance_oos_heldout.md`. **Every p-value is diagn
   - The re-paired hit has never been judged.
   - It is raised here for the user. Changing the engine or the lexicon after this result is not allowed without the user's decision (AGENTS.md section 1).
 - **The generated summary's counts.** `reports/stance_oos.md` counts mp_2073_74 (no level) in "lexicon_dev repo_rate 2" and in its leave-one-out "documents" column: 10 repo_rate and 17 pooled, of which 9 and 16 have a residual. Fixing this in `summary_markdown` would need a rerun of 09 to take effect, so it is left for the user.
+  - **Fixed on 2026-10-20 at 08:52, without rerunning 09:** the summary now counts only statements with a level, and was rewritten from the saved table by `scripts/09b_stance_oos_summary.py` (`2026-10-20_stance-oos-summary-counts.md`).
 - **mp_2066_67** is in the development fit but took no part in deriving the lexicon.
 - **Pooled rows** mix two instruments, bank_rate and repo_rate.

@@ -19,6 +19,8 @@ from nrbnlp.stance_oos import (
     fit,
     oos_table,
     rate_table,
+    read_oos_table,
+    summary_context,
     summary_markdown,
 )
 from test_stance import SETTINGS, TERMS
@@ -168,6 +170,40 @@ def test_summary_labels_p_values_and_pooling():
     assert "| mp_t | repo_rate |" in text
 
 
+def with_no_level() -> pd.DataFrame:
+    """documents() and a lexicon_dev document whose policy_rate is undefined."""
+    frame = documents()
+    row = {"doc_id": "mp_n", "split": "lexicon_dev", "rate_type": "bank_rate"}
+    row.update({"policy_rate": math.nan, **dict.fromkeys(MEASURES, 1.0)})
+    return pd.concat([frame, pd.DataFrame([row])], ignore_index=True)
+
+
+def test_summary_counts_only_documents_with_a_level():
+    table = oos_table(with_no_level())
+    context = summary_context(table, "written", "body", ["policy rate"])
+    assert context[1] == (
+        "Documents with a level: lexicon_dev bank_rate 4, lexicon_test bank_rate 1; "
+        "no level, so in no fit and without a residual: mp_n."
+    )
+    assert "(policy rate)" in context[-1]
+    text = summary_markdown(table, context)
+    # Leave-one-out has a row for mp_n, but only the five documents with a level count.
+    assert len(pick(table, design="loo", rate_group="bank_rate", measure="net_stance")) == 6
+    assert "| bank_rate | net_stance | 5 |" in text
+    assert pick(table, design="dev_to_test", role="fitted")["fit_n"].max() == len(X)
+
+
+def test_summary_from_the_saved_table_is_the_summary_of_the_table(tmp_path):
+    table = oos_table(with_no_level())
+    path = tmp_path / "stance_oos.csv"
+    table.to_csv(path, index=False, lineterminator="\n")
+    saved = read_oos_table(path)
+    assert "nan" not in set(saved["fit_note"]) | set(saved["document_note"])
+    context = summary_context(table, "written", "body", ["policy rate"], "", ["mp_gone"])
+    assert summary_context(saved, "written", "body", ["policy rate"], "", ["mp_gone"]) == context
+    assert summary_markdown(saved, context) == summary_markdown(table, context)
+
+
 def test_rate_table_reports_blank_and_invalid_cells_never_fills_them():
     registry = [
         {"doc_id": "mp_a", "policy_rate": "6.5", "rate_type": "bank_rate"},
@@ -215,9 +251,9 @@ TEXTS = {
 }
 
 
-def load_script():
-    path = Path(__file__).parent.parent / "scripts" / "09_stance_oos.py"
-    spec = importlib.util.spec_from_file_location("stance_oos_script", path)
+def load_script(name: str = "09_stance_oos.py"):
+    path = Path(__file__).parent.parent / "scripts" / name
+    spec = importlib.util.spec_from_file_location(Path(name).stem, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -332,6 +368,44 @@ def test_script_never_replaces_held_out_scores_from_another_lexicon(tmp_path, mo
     scores.write_text("doc_id,lexicon_sha256\nmp_t1,0123456789ab\n", encoding="utf-8")
     assert run(monkeypatch, config) == 1
     assert scores.read_text(encoding="utf-8") == "doc_id,lexicon_sha256\nmp_t1,0123456789ab\n"
+
+
+def rewrite_summary(monkeypatch, config: Path) -> int:
+    monkeypatch.setattr(sys, "argv", ["09b_stance_oos_summary.py", "--config", str(config)])
+    return load_script("09b_stance_oos_summary.py").main()
+
+
+def test_summary_is_rewritten_from_the_saved_table_scoring_nothing(tmp_path, monkeypatch):
+    config = make_project(tmp_path, frozen=True, rates=True)
+    assert run(monkeypatch, config) == 0
+    saved = [tmp_path / "processed" / "stance_scores.csv", tmp_path / "reports" / "stance_oos.csv"]
+    before = [path.read_bytes() for path in saved]
+    summary = tmp_path / "reports" / "stance_oos.md"
+    written = summary.read_text(encoding="utf-8").splitlines()
+    summary.unlink()
+    assert rewrite_summary(monkeypatch, config) == 0
+    assert [path.read_bytes() for path in saved] == before
+    rewritten = summary.read_text(encoding="utf-8").splitlines()
+    assert "by scripts/09b_stance_oos_summary.py" in rewritten[2]
+    # Only the line naming who wrote it differs from the summary the scoring run wrote.
+    assert rewritten[:2] + rewritten[3:] == written[:2] + written[3:]
+    assert "Not segmented, left out: mp_gone." in rewritten[3]
+
+
+def test_summary_is_not_rewritten_for_scores_of_another_lexicon(tmp_path, monkeypatch, capsys):
+    config = make_project(tmp_path, frozen=True, rates=True)
+    assert rewrite_summary(monkeypatch, config) == 1
+    assert "run scripts/09_stance_oos.py first" in capsys.readouterr().err
+    assert run(monkeypatch, config) == 0
+    scores = tmp_path / "processed" / "stance_scores.csv"
+    frame = pd.read_csv(scores, dtype=str)
+    frame["lexicon_sha256"] = "0123456789ab"
+    frame.to_csv(scores, index=False, lineterminator="\n")
+    summary = tmp_path / "reports" / "stance_oos.md"
+    before = summary.read_bytes()
+    assert rewrite_summary(monkeypatch, config) == 1
+    assert "made with lexicon 0123456789ab" in capsys.readouterr().err
+    assert summary.read_bytes() == before
 
 
 def with_scope(config: Path, scope: str) -> None:

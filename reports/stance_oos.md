@@ -1,7 +1,7 @@
 # Stance against the policy rate
 
-- Written 2026-10-20 08:36 +0545 by scripts/09_stance_oos.py; config `5e80cc3a207a`, lexicon sha256 `40b1dd07b762` (frozen).
-- Documents: lexicon_dev bank_rate 6, lexicon_dev repo_rate 2, lexicon_test bank_rate 1, lexicon_test repo_rate 8.
+- Rewritten 2026-10-20 08:52 +0545 by scripts/09b_stance_oos_summary.py from reports/stance_oos.csv, as scripts/09_stance_oos.py wrote it; nothing was scored again. Config `5e80cc3a207a`, lexicon sha256 `40b1dd07b762` (frozen).
+- Documents with a level: lexicon_dev bank_rate 6, lexicon_dev repo_rate 1, lexicon_test bank_rate 1, lexicon_test repo_rate 8; no level, so in no fit and without a residual: mp_2073_74.
 - Each measure is fitted against policy_rate; residuals are observed minus predicted measure, in residual SDs of the fit that predicted them.
 - Scoring scope: body (nrbnlp.scope; scoring_scope in config).
 - Every measure is reported in two versions (S12): all terms, and excluding rate terms (names ending in _excluding_rate_terms), scored again without the rate_term entries (bank rate, policy rate).
@@ -75,7 +75,7 @@
 
 ## Leave-one-out
 
-| rate group | measure | documents | slope, lowest to highest | largest absolute residual (SDs) |
+| rate group | measure | documents with a level | slope, lowest to highest | largest absolute residual (SDs) |
 |---|---|---|---|---|
 | bank_rate | hawkish_intensity | 7 | -0.036 to 0.261 | 3.89 |
 | bank_rate | dovish_intensity | 7 | -0.120 to 0.464 | 4.15 |
@@ -83,15 +83,15 @@
 | bank_rate | hawkish_intensity_excluding_rate_terms | 7 | -0.036 to 0.261 | 3.89 |
 | bank_rate | dovish_intensity_excluding_rate_terms | 7 | -0.120 to 0.464 | 4.15 |
 | bank_rate | net_stance_excluding_rate_terms | 7 | -0.399 to 0.241 | 6.17 |
-| repo_rate | hawkish_intensity | 10 | 0.046 to 0.175 | 2.48 |
-| repo_rate | dovish_intensity | 10 | 0.004 to 0.253 | 3.77 |
-| repo_rate | net_stance | 10 | 0.026 to 0.106 | 4.47 |
-| repo_rate | hawkish_intensity_excluding_rate_terms | 10 | -0.063 to 0.011 | 3.17 |
-| repo_rate | dovish_intensity_excluding_rate_terms | 10 | -0.021 to 0.146 | 2.28 |
-| repo_rate | net_stance_excluding_rate_terms | 10 | -0.124 to 0.011 | 5.35 |
-| all_rate_types **pooled** | hawkish_intensity | 17 | 0.045 to 0.094 | 2.37 |
-| all_rate_types **pooled** | dovish_intensity | 17 | -0.050 to 0.040 | 3.08 |
-| all_rate_types **pooled** | net_stance | 17 | 0.077 to 0.177 | 3.78 |
-| all_rate_types **pooled** | hawkish_intensity_excluding_rate_terms | 17 | 0.019 to 0.076 | 2.72 |
-| all_rate_types **pooled** | dovish_intensity_excluding_rate_terms | 17 | 0.003 to 0.093 | 3.05 |
-| all_rate_types **pooled** | net_stance_excluding_rate_terms | 17 | 0.006 to 0.121 | 3.31 |
+| repo_rate | hawkish_intensity | 9 | 0.046 to 0.175 | 2.48 |
+| repo_rate | dovish_intensity | 9 | 0.004 to 0.253 | 3.77 |
+| repo_rate | net_stance | 9 | 0.026 to 0.106 | 4.47 |
+| repo_rate | hawkish_intensity_excluding_rate_terms | 9 | -0.063 to 0.011 | 3.17 |
+| repo_rate | dovish_intensity_excluding_rate_terms | 9 | -0.021 to 0.146 | 2.28 |
+| repo_rate | net_stance_excluding_rate_terms | 9 | -0.124 to 0.011 | 5.35 |
+| all_rate_types **pooled** | hawkish_intensity | 16 | 0.045 to 0.094 | 2.37 |
+| all_rate_types **pooled** | dovish_intensity | 16 | -0.050 to 0.040 | 3.08 |
+| all_rate_types **pooled** | net_stance | 16 | 0.077 to 0.177 | 3.78 |
+| all_rate_types **pooled** | hawkish_intensity_excluding_rate_terms | 16 | 0.019 to 0.076 | 2.72 |
+| all_rate_types **pooled** | dovish_intensity_excluding_rate_terms | 16 | 0.003 to 0.093 | 3.05 |
+| all_rate_types **pooled** | net_stance_excluding_rate_terms | 16 | 0.006 to 0.121 | 3.31 |

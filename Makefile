@@ -1,4 +1,4 @@
-.PHONY: install test lint all mt-check may-check r6-purity
+.PHONY: install test lint all mt-check may-check r6-purity oos-summary
 
 # The interpreter that runs each pipeline script. Override it to use an existing
 # environment, for example: make all PY="env PYTHONPATH=src /path/to/.venv/bin/python"
@@ -53,3 +53,8 @@ may-check:
 # R6 purity from the judged worksheet (07b writes it, the user fills its judgements).
 r6-purity:
 	$(PY) scripts/07c_r6_purity.py
+
+# The stance summary rewritten from the saved table, scoring nothing. 09 writes it on
+# every run; this is for a change to the summary alone.
+oos-summary:
+	$(PY) scripts/09b_stance_oos_summary.py

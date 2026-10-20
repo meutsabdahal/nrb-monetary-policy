@@ -40,9 +40,7 @@ No stance scores and no `stance_oos` output existed before the run.
 - Its rate_status is `no_fixed_rate`. The registry gives the reason: "The statement names the two-week repo rate as its policy rate but sets it as the interbank rate plus 200 basis points, with no level (p. 11)."
 - It was scored, and its stance figures are below, but no fit uses it and it has no residual.
 - It still has rows in `reports/stance_oos.csv`, with document_note "no fixed policy rate".
-- `reports/stance_oos.md` counts it in two places:
-  - in "lexicon_dev repo_rate 2";
-  - in its leave-one-out "documents" column (10 repo_rate, 17 pooled), although only 9 and 16 statements there have a residual.
+- As 09 first wrote it, `reports/stance_oos.md` counted it in "lexicon_dev repo_rate 2" and in its leave-one-out "documents" column (10 repo_rate, 17 pooled). On 2026-10-20 the summary was rewritten from the saved table, without rescoring, and now counts only statements with a level: lexicon_dev repo_rate 1, and 9 and 16 in leave-one-out. It names mp_2073_74 apart (`notes/experiments/2026-10-20_stance-oos-summary-counts.md`).
 
 **Other statements:**
 - None was unavailable or unsegmented.
@@ -224,7 +222,7 @@ Each statement is predicted by a fit on all the others in its rate group. "Slope
   - The same statement says the refinance rate was reduced to 7 percent (segment 381, an R6 row judged y as dovish).
   - The R6 worksheet holds the all-terms hit in segment 367; the excluding-version hit is not a worksheet row and has not been judged.
   - Nothing was changed: the lexicon is frozen, and this is for the user to decide.
-- **Counts that include mp_2073_74.** The generated `reports/stance_oos.md` counts mp_2073_74 (no level) in its documents line and its leave-one-out "documents" column.
+- **Counts that included mp_2073_74.** The generated `reports/stance_oos.md` first counted mp_2073_74 (no level) in its documents line and its leave-one-out "documents" column. Fixed on 2026-10-20 without rescoring (`notes/experiments/2026-10-20_stance-oos-summary-counts.md`).
 - **Held out once.** The lexicon_test statements were scored once, with the frozen lexicon. No other analysis script was run. These have not been run:
   - the step 4.2 document-scope run of 09;
   - 10_h1.py;

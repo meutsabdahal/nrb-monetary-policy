@@ -26,6 +26,7 @@ statements, which are not independent of each other.
 import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -70,6 +71,8 @@ COLUMNS = (
     "fit_note",
     "document_note",
 )
+# Text columns that are empty when there is nothing to note.
+NOTES = ("fit_note", "document_note")
 
 
 @dataclass(frozen=True)
@@ -246,6 +249,58 @@ def oos_table(documents: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=list(COLUMNS))
 
 
+def read_oos_table(path: Path) -> pd.DataFrame:
+    """oos_table output as saved to stance.oos_report, with its empty notes restored."""
+    table = pd.read_csv(path, dtype=dict.fromkeys(NOTES, str))
+    table[list(NOTES)] = table[list(NOTES)].fillna("")
+    return table
+
+
+def documents_line(table: pd.DataFrame) -> str:
+    """The documents of oos_table output by split and rate_type, counting only those with a level.
+
+    A document whose policy_rate is undefined (no_fixed_rate) is in no fit and has no
+    residual, so it is named, not counted.
+    """
+    documents = table.drop_duplicates("doc_id")
+    level = documents["policy_rate"].notna()
+    counts = documents[level].groupby(["split", "rate_type"]).size()
+    line = "Documents with a level: " + ", ".join(
+        f"{split} {rate_type} {n}" for (split, rate_type), n in counts.items()
+    )
+    without = list(documents.loc[~level, "doc_id"])
+    if without:
+        line += f"; no level, so in no fit and without a residual: {', '.join(without)}"
+    return line
+
+
+def summary_context(
+    table: pd.DataFrame,
+    written: str,
+    scope: str,
+    rate_terms: Sequence[str],
+    unavailable: str = "",
+    missing: Sequence[str] = (),
+) -> list[str]:
+    """The lines that head the summary: who wrote it, the documents and how they were scored.
+
+    unavailable is the registry's unavailable_line, and missing the documents left out
+    for having no segments.
+    """
+    return [
+        written,
+        documents_line(table)
+        + (f"; {unavailable}" if unavailable else "")
+        + (f". Not segmented, left out: {', '.join(missing)}." if missing else "."),
+        "Each measure is fitted against policy_rate; residuals are observed minus "
+        "predicted measure, in residual SDs of the fit that predicted them.",
+        f"Scoring scope: {scope} (nrbnlp.scope; scoring_scope in config).",
+        "Every measure is reported in two versions (S12): all terms, and excluding rate "
+        "terms (names ending in _excluding_rate_terms), scored again without the rate_term "
+        f"entries ({', '.join(rate_terms) or 'none'}).",
+    ]
+
+
 def _number(value: float, digits: int = 3) -> str:
     return f"{value:.{digits}f}" if math.isfinite(value) else "n/a"
 
@@ -304,7 +359,7 @@ def summary_markdown(table: pd.DataFrame, context: Sequence[str]) -> str:
         "",
         "## Leave-one-out",
         "",
-        "| rate group | measure | documents | slope, lowest to highest "
+        "| rate group | measure | documents with a level | slope, lowest to highest "
         "| largest absolute residual (SDs) |",
         "|---|---|---|---|---|",
     ]
@@ -314,7 +369,8 @@ def summary_markdown(table: pd.DataFrame, context: Sequence[str]) -> str:
         slopes = rows["fit_slope"].dropna()
         spread = f"{_number(slopes.min())} to {_number(slopes.max())}" if len(slopes) else "n/a"
         largest = rows["residual_sd_units"].abs().max()
+        level = int(rows["policy_rate"].notna().sum())
         lines.append(
-            f"| {group}{pooled} | {measure} | {len(rows)} | {spread} | {_number(largest, 2)} |"
+            f"| {group}{pooled} | {measure} | {level} | {spread} | {_number(largest, 2)} |"
         )
     return "\n".join(lines) + "\n"
