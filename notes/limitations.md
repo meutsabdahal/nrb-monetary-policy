@@ -68,3 +68,18 @@ This is the single list of limitations the thesis states. Started on 2026-10-18 
 ## Held-out stance test
 
 19. **The held-out test is informative for the bank_rate era only.** The development set holds only one repo_rate statement with a level (mp_2075_76). So 8 of the 9 held-out statements have no within-era prediction; only the flagged pooled fit predicts them. (`2026-10-20_stance-oos-heldout.md`, `reports/stance_oos_heldout.md`.)
+
+## H1 and H2 results
+
+20. **The H1 primary correlations are not robust.** Their sign reverses with the scoring scope, with the R4 window and with single direction words. Spearman's rho with the policy rate (`reports/sensitivity.md`, `reports/sensitivity.csv`; `2026-10-20_sensitivity-and-document-scope.md`):
+    - **Document scope instead of body:**
+      - pooled hawkish 0.393 to -0.279;
+      - bank_rate hawkish 0.231 to -0.579;
+      - repo_rate hawkish 0.451 to -0.094;
+      - repo_rate net stance 0.288 to -0.139.
+    - **Window 8 instead of 12:** repo_rate net stance 0.288 to -0.270, and repo_rate hawkish 0.451 to 0.090.
+    - **One direction word or term dropped:**
+      - without "increase", repo_rate hawkish 0.451 to -0.222;
+      - without "reduce", bank_rate dovish 0.386 to -0.270;
+      - without "outright sale", bank_rate hawkish 0.231 to -0.309.
+21. **The H2 contrast is confounded with a downward time trend in LM uncertainty.** Uncertainty falls over the period: Spearman's rho with the fiscal year is -0.456 over the 17 statements. The shock statements show no consistent rise against their neighbours (the two statements before and the two after, other shocks skipped): mp_2072_73 -0.00146, mp_2077_78 -0.00006, mp_2078_79 +0.00122. These figures are exploratory, conceived after the H2 result, with no p-value. (`2026-10-20_exploratory-uncertainty.md`, `reports/h2_exploratory.md`.)
