@@ -15,9 +15,11 @@ from nrbnlp.h1 import associations, direction_means, registry_facts
 from nrbnlp.h2 import comparisons
 from nrbnlp.registry import write_registry
 from nrbnlp.sensitivity import (
+    SCOPE_LABEL,
     baseline,
     drop_variants,
     primary,
+    scope_rows,
     score_documents,
     window_variants,
     with_changes,
@@ -86,6 +88,17 @@ def sensitivity_table(lexicon, facts) -> pd.DataFrame:
         tables.append(with_changes(rows, base_rows).assign(label=v.label, kind=v.kind,
                                                            detail=v.detail))  # fmt: skip
     return pd.concat(tables, ignore_index=True)
+
+
+def test_robustness_table_puts_the_document_scope_after_the_frozen_lexicon(tmp_path):
+    lexicon = load_lexicon_values(tmp_path)
+    facts, _ = registry_facts(registry_rows(), list(segments()))
+    sensitivity = sensitivity_table(lexicon, facts)
+    scores = score_documents(segments(), lexicon)
+    scope = scope_rows(scores, facts, primary(scores, facts), "document")
+    table = robustness_table(pd.concat([sensitivity, scope], ignore_index=True), 2, VERSIONS[0])
+    assert list(table["variant"][:3]) == ["frozen lexicon", SCOPE_LABEL, "window 8"]
+    assert len(table) == 7
 
 
 def test_robustness_table_has_the_summary_rows(tmp_path):

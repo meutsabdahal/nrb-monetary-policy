@@ -18,6 +18,11 @@ each group with replacement, within the group, from a generator seeded with the
 configured seed, so every comparison is reproducible on its own. A draw whose pooled
 SD is 0 has no d; such draws are counted, not used. Leave-one-out recomputes d without
 each statement in turn and names any whose removal reverses its sign.
+
+The declared variant (fifth amendment of the decision log; sensitivity.variants lists
+uncertainty_excluding_risk) is uncertainty_prop without the words of
+sensitivity.risk_family, compared in the same way and reported next to the H2 primary
+result only.
 """
 
 import math
@@ -33,11 +38,16 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
+from nrbnlp.lm_scoring import MayMonth, word_hits, words  # noqa: E402
+
 MEASURES = ("uncertainty_prop", "modal_confidence")
 # H2 tests this measure; the role of the other comes from config (measure_roles).
 TESTED = "uncertainty_prop"
 ROLES = ("tested", "descriptive")
 ALL_SHOCKS = "all_shocks"
+# The declared H2 variant: its name in sensitivity.variants, and its measure.
+VARIANT_NAME = "uncertainty_excluding_risk"
+VARIANT = "uncertainty_excluding_risk_prop"
 EFFECT_COLUMNS = [
     "measure", "role", "comparison", "n_shock", "n_stable", "mean_shock", "mean_stable",
     "sd_shock", "sd_stable", "cohens_d", "ci_low", "ci_high", "ci_level", "bootstrap_draws",
@@ -148,19 +158,20 @@ def comparisons(
     shocks: Mapping[str, Sequence[str]],
     bootstrap: Mapping[str, Any],
     roles: Mapping[str, str],
+    measures: Sequence[str] = MEASURES,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Every measure and comparison, and every leave-one-out d of a tested measure.
+    """Every measure and comparison, and every leave-one-out d of a measure not descriptive.
 
-    scores has one row per LM-scored statement with doc_id and each of MEASURES.
-    bootstrap holds bootstrap_seed, bootstrap_draws and interval. roles is
-    measure_roles(): a descriptive measure's rows have its group means and SDs, and no
-    d, interval or leave-one-out.
+    scores has one row per LM-scored statement with doc_id and each of measures.
+    bootstrap holds bootstrap_seed, bootstrap_draws and interval. roles gives each
+    measure's role, as measure_roles() does: a descriptive measure's rows have its group
+    means and SDs, and no d, interval or leave-one-out.
     """
     every_shock = {doc_id for doc_ids in shocks.values() for doc_id in doc_ids}
     stable = scores[~scores["doc_id"].isin(every_shock)]
     groups = {ALL_SHOCKS: sorted(every_shock), **{k: list(v) for k, v in shocks.items()}}
     effects, details = [], []
-    for measure in MEASURES:
+    for measure in measures:
         for comparison, doc_ids in groups.items():
             shock = scores[scores["doc_id"].isin(doc_ids)]
             a = shock[measure].astype(float).dropna()
@@ -237,8 +248,66 @@ def comparisons(
     return pd.DataFrame(effects, columns=EFFECT_COLUMNS), pd.DataFrame(details)
 
 
+def without_words(
+    texts: Iterable[str],
+    uncertainty: frozenset[str],
+    family: Sequence[str],
+    may_month: MayMonth | None,
+) -> dict[str, float]:
+    """Words and uncertainty words of texts, those in family, and VARIANT.
+
+    Counted as nrbnlp.lm_scoring.score counts them (every word, the month "may" in no
+    list), so total_words and uncertainty_count reproduce the LM scores of the same
+    texts. VARIANT is the uncertainty words outside family over all words.
+    """
+    texts = list(texts)
+    hits = word_hits(texts, uncertainty, may_month)
+    total = sum(len(words(text)) for text in texts)
+    count = sum(hits.values())
+    in_family = sum(hits[word] for word in family)
+    return {
+        "total_words": total,
+        "uncertainty_count": count,
+        "risk_family_count": in_family,
+        VARIANT: (count - in_family) / total if total else math.nan,
+    }
+
+
 def _cell(value: float, digits: int = 3) -> str:
     return f"{value:.{digits}f}" if math.isfinite(value) else "n/a"
+
+
+def _digits(measure: str) -> int:
+    return 5 if measure.endswith("_prop") else 3
+
+
+def _effect_lines(rows: pd.DataFrame, heading: str) -> list[str]:
+    """The table of one measure that is compared, with d, its interval and leave-one-out."""
+    lines = [
+        "",
+        f"## {heading}",
+        "",
+        "| comparison | n shock | n stable | mean shock | mean stable | d "
+        "| interval | leave-one-out d | flipped by | note |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for row in rows.itertuples():
+        digits = _digits(row.measure)
+        lines.append(
+            f"| {row.comparison} | {row.n_shock} | {row.n_stable} "
+            f"| {_cell(row.mean_shock, digits)} | {_cell(row.mean_stable, digits)} "
+            f"| {_cell(row.cohens_d, 2)} | {_cell(row.ci_low, 2)} to {_cell(row.ci_high, 2)} "
+            f"| {_cell(row.loo_d_min, 2)} to {_cell(row.loo_d_max, 2)} "
+            f"| {row.loo_sign_flipped_by or 'none'} | {row.note} |"
+        )
+    return lines
+
+
+_EFFECT_NOTES = [
+    "- Cohen's d is (mean shock - mean stable) / pooled SD. The interval is a "
+    "percentile bootstrap, resampling each group within itself.",
+    "- *Flipped by* names each statement whose removal reverses the sign of d.",
+]
 
 
 def summary_markdown(effects: pd.DataFrame, context: Sequence[str], figure: str) -> str:
@@ -251,14 +320,12 @@ def summary_markdown(effects: pd.DataFrame, context: Sequence[str], figure: str)
     lines += [
         f"- Tested in H2: {', '.join(tested)}. A measure marked descriptive is reported "
         "with each group's mean and SD only.",
-        "- Cohen's d is (mean shock - mean stable) / pooled SD. The interval is a "
-        "percentile bootstrap, resampling each group within itself.",
-        "- *Flipped by* names each statement whose removal reverses the sign of d.",
+        *_EFFECT_NOTES,
         f"- Figure: `{figure}`.",
     ]
     for measure in MEASURES:
         rows = effects[effects["measure"] == measure]
-        digits = 5 if measure == "uncertainty_prop" else 3
+        digits = _digits(measure)
         if (rows["role"] == "descriptive").all():
             lines += [
                 "",
@@ -275,22 +342,20 @@ def summary_markdown(effects: pd.DataFrame, context: Sequence[str], figure: str)
                     f"| {_cell(row.sd_shock, digits)} | {_cell(row.sd_stable, digits)} |"
                 )
             continue
-        lines += [
-            "",
-            f"## {measure}",
-            "",
-            "| comparison | n shock | n stable | mean shock | mean stable | d "
-            "| interval | leave-one-out d | flipped by | note |",
-            "|---|---|---|---|---|---|---|---|---|---|",
-        ]
-        for row in rows.itertuples():
-            lines.append(
-                f"| {row.comparison} | {row.n_shock} | {row.n_stable} "
-                f"| {_cell(row.mean_shock, digits)} | {_cell(row.mean_stable, digits)} "
-                f"| {_cell(row.cohens_d, 2)} | {_cell(row.ci_low, 2)} to {_cell(row.ci_high, 2)} "
-                f"| {_cell(row.loo_d_min, 2)} to {_cell(row.loo_d_max, 2)} "
-                f"| {row.loo_sign_flipped_by or 'none'} | {row.note} |"
-            )
+        lines += _effect_lines(rows, measure)
+    return "\n".join(lines) + "\n"
+
+
+def variant_markdown(effects: pd.DataFrame, context: Sequence[str]) -> str:
+    """A short Markdown summary of comparisons() output for VARIANT."""
+    lines = ["# H2 variant: uncertainty excluding the risk family", ""]
+    lines += [f"- {line}" for line in context]
+    lines += [
+        "- A sensitivity variant, declared before any H2 result (fifth amendment of the "
+        "decision log). It is reported next to the H2 primary result and replaces nothing.",
+        *_EFFECT_NOTES,
+    ]
+    lines += _effect_lines(effects[effects["measure"] == VARIANT], VARIANT)
     return "\n".join(lines) + "\n"
 
 

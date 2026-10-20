@@ -15,6 +15,7 @@ import yaml
 from nrbnlp.h1 import registry_facts
 from nrbnlp.registry import COLUMNS, write_registry
 from nrbnlp.sensitivity import (
+    SCOPE_LABEL,
     baseline,
     build_variants,
     drop_variants,
@@ -289,6 +290,7 @@ def test_script_reports_every_variant_and_never_edits_the_lexicon(tmp_path, monk
     variant_rows = [line for line in rows if not line.startswith("| variant")]
     # One table per version, each with a row per variant shown.
     assert len(variant_rows) == len(VERSIONS) * (1 + 3 + 5)
+    assert f"{SCOPE_LABEL}: not shown, because `processed/stance_scores_document.csv`" in summary
     assert "file unchanged" in capsys.readouterr().out
 
 
@@ -314,4 +316,42 @@ def test_script_refuses_an_unknown_variant(tmp_path, monkeypatch, capsys):
     config = make_project(tmp_path, variants=["window", "add_back"])
     assert run(monkeypatch, config) == 1
     assert "unknown variants: add_back" in capsys.readouterr().err
+    assert not (tmp_path / "reports").exists()
+
+
+def write_document_scores(root: Path, extra_hit: bool = False) -> None:
+    """The document-scope scores 09 would save; every segment here is in the body too."""
+    lexicon = load_lexicon(root / "lexicon.yaml", SETTINGS)
+    rows = [
+        {"doc_id": doc_id, "split": "lexicon_test", "scoring_scope": "document",
+         **document_scores(segs, lexicon)}
+        for doc_id, segs in segments().items()
+    ]  # fmt: skip
+    frame = pd.DataFrame(rows)
+    if extra_hit:
+        frame.loc[0, "hawkish_hits"] += 1
+    frame.to_csv(root / "processed" / "stance_scores_document.csv", index=False)
+
+
+def test_script_shows_the_document_scope_beside_the_body(tmp_path, monkeypatch):
+    config = make_project(tmp_path)
+    write_document_scores(tmp_path)
+    assert run(monkeypatch, config) == 0
+    table = pd.read_csv(tmp_path / "reports" / "sensitivity.csv")
+    scope = table[table["kind"] == "scope"]
+    assert set(scope["label"]) == {SCOPE_LABEL}
+    assert len(scope) == len(table[table["kind"] == "baseline"])
+    # The same segments in both scopes, so the document scope changes no correlation.
+    assert (scope["spearman_change"].dropna() == 0).all()
+    summary = (tmp_path / "reports" / "sensitivity.md").read_text(encoding="utf-8")
+    rows = [line for line in summary.splitlines() if line.startswith(f"| {SCOPE_LABEL} |")]
+    assert len(rows) == len(VERSIONS)
+    assert "rescoring reproduces them" in summary
+
+
+def test_script_refuses_document_scores_it_cannot_reproduce(tmp_path, monkeypatch, capsys):
+    config = make_project(tmp_path)
+    write_document_scores(tmp_path, extra_hit=True)
+    assert run(monkeypatch, config, refusing_registry(monkeypatch)) == 1
+    assert "rerun 09 with scoring_scope document" in capsys.readouterr().err
     assert not (tmp_path / "reports").exists()

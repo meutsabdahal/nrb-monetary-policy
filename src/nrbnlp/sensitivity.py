@@ -11,7 +11,7 @@ sensitivity.variants in config lists which are built: window and drop_one (decis
 of notes/experiments/2026-10-18_decisions-before-freeze.md, which dropped the variant
 that added the withheld_by_r1 terms back). It may also list uncertainty_excluding_risk,
 an H2 variant (the fifth amendment of that log), which is no lexicon and is not built
-here: it runs next to the H2 primary result.
+here: scripts/11b_h2_excluding_risk.py runs it next to the H2 primary result.
 
 Each variant scores every document and gives the H1 primary associations (Spearman and
 Pearson of each measure with the policy rate, overall and within each rate_type era), for
@@ -38,7 +38,7 @@ PRIMARY_COLUMNS = [
 @dataclass(frozen=True)
 class Variant:
     label: str
-    kind: str  # baseline, window or drop
+    kind: str  # baseline, window or drop (a table row may also be kind scope)
     detail: str
     lexicon: Lexicon
 
@@ -125,6 +125,23 @@ def with_changes(rows: pd.DataFrame, base: pd.DataFrame) -> pd.DataFrame:
     merged["spearman_change"] = merged["spearman_rho"] - merged["spearman_rho_baseline"]
     merged["pearson_change"] = merged["pearson_r"] - merged["pearson_r_baseline"]
     return merged.drop(columns=["spearman_rho_baseline", "pearson_r_baseline"])
+
+
+# The step 4.2 check in the sensitivity table: H1's primary result in the other scope.
+SCOPE_LABEL = "document scope"
+
+
+def scope_rows(
+    scores: pd.DataFrame, facts: pd.DataFrame, base: pd.DataFrame, scope: str
+) -> pd.DataFrame:
+    """The H1 primary rows of the frozen lexicon's scores in another scope, kind scope.
+
+    scores are those 09 saved in that scope; changes are from base, the primary scope's
+    rows. Not a lexicon variant: the lexicon is the frozen one, the segments differ.
+    """
+    return with_changes(primary(scores, facts), base).assign(
+        label=SCOPE_LABEL, kind="scope", detail=f"every prose segment (scoring_scope {scope})"
+    )
 
 
 def largest_drops(table: pd.DataFrame, k: int) -> list[str]:

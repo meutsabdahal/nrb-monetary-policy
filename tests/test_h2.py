@@ -1,5 +1,6 @@
 """Tests for H2: shock list checks, Cohen's d, the seeded bootstrap, leave-one-out, the
-summary, the figure and the script's refusals, on synthetic scores only."""
+summary, the figure and the script's refusals, and the declared variant without the risk
+family (scripts/11b_h2_excluding_risk.py), on synthetic scores and texts only."""
 
 import importlib.util
 import math
@@ -13,6 +14,9 @@ import yaml
 from nrbnlp.h2 import (
     ALL_SHOCKS,
     MEASURES,
+    TESTED,
+    VARIANT,
+    VARIANT_NAME,
     bootstrap_interval,
     cohens_d,
     comparisons,
@@ -20,7 +24,10 @@ from nrbnlp.h2 import (
     plot_uncertainty,
     shock_problems,
     summary_markdown,
+    variant_markdown,
+    without_words,
 )
+from nrbnlp.lm_scoring import score
 from nrbnlp.registry import COLUMNS, write_registry
 
 BOOTSTRAP = {"bootstrap_seed": 7, "bootstrap_draws": 2000, "interval": 0.95}
@@ -313,3 +320,140 @@ def test_script_reads_the_role_of_modal_confidence_from_config(tmp_path, monkeyp
     assert ("modal_confidence" in set(loo["measure"])) == (role == "tested")
     summary = (tmp_path / "reports" / "h2_summary.md").read_text(encoding="utf-8")
     assert f"modal_confidence {role}" in summary
+
+
+# The declared variant: uncertainty without the risk family.
+
+UNCERTAINTY_WORDS = frozenset({"RISK", "RISKS", "RISKY", "UNCERTAIN", "PERHAPS", "MAY"})
+FAMILY = ["RISK", "RISKS", "RISKY"]
+
+
+def test_without_words_counts_as_lm_does_and_leaves_out_the_family():
+    texts = ["The risk is uncertain.", "Risks may rise, risky as it is."]
+    row = without_words(texts, UNCERTAINTY_WORDS, FAMILY, None)
+    # 4 + 7 words; RISK, UNCERTAIN, RISKS, MAY and RISKY are uncertainty, 3 in the family.
+    assert row["total_words"] == 11 and row["uncertainty_count"] == 5
+    assert row["risk_family_count"] == 3
+    assert row[VARIANT] == pytest.approx(2 / 11)
+    dictionary = {"Uncertainty": UNCERTAINTY_WORDS}
+    scored = score(texts, dictionary, may_month=None)
+    assert (scored["total_words"], scored["uncertainty_count"]) == (11, 5)
+    assert math.isnan(without_words([], UNCERTAINTY_WORDS, FAMILY, None)[VARIANT])
+
+
+def test_comparisons_run_only_the_measures_asked_for():
+    frame = scores().assign(**{VARIANT: lambda f: f["uncertainty_prop"] / 2})
+    effects, loo = comparisons(frame, SHOCKS, BOOTSTRAP, {VARIANT: "variant"}, measures=(VARIANT,))
+    assert set(effects["measure"]) == {VARIANT} and set(effects["role"]) == {"variant"}
+    assert len(effects) == 3 and set(loo["measure"]) == {VARIANT}
+    # Halving every value leaves d as it was for uncertainty_prop.
+    primary, _ = comparisons(frame, SHOCKS, BOOTSTRAP, ROLES)
+    tested = pick(primary, measure=TESTED).set_index("comparison")["cohens_d"]
+    assert effects.set_index("comparison")["cohens_d"].to_dict() == pytest.approx(tested.to_dict())
+    text = variant_markdown(effects, ["context line"])
+    assert text.startswith("# H2 variant: uncertainty excluding the risk family")
+    assert f"## {VARIANT}" in text and "replaces nothing" in text and "- context line" in text
+
+
+DICTIONARY = "Word,Uncertainty,Negative\n" + "".join(
+    f"{word},2009,0\n" for word in sorted(UNCERTAINTY_WORDS)
+)
+
+
+def variant_texts(i: int) -> list[str]:
+    risks = ["Credit risk rose."] * (i % 3) + ["Risky loans grew."] * (i % 2)
+    return ["The outlook is uncertain and perhaps weak.", *risks, "Growth was steady."]
+
+
+def make_variant_project(root: Path, confirmed: bool = True, declared: bool = True) -> Path:
+    (root / "config").mkdir()
+    (root / "interim").mkdir()
+    (root / "processed").mkdir()
+    (root / "lm.csv").write_text(DICTIONARY, encoding="utf-8")
+    rows = []
+    for i, (doc_id, fy) in enumerate(zip(scores()["doc_id"], scores()["fy_bs"], strict=True)):
+        texts = variant_texts(i)
+        pd.DataFrame({"doc_id": doc_id, "seg_id": range(1, len(texts) + 1),
+                      "para_id": pd.array([1] * len(texts), dtype="Int64"), "text": texts,
+                      "is_prose": True, "section_id": pd.array([1] * len(texts), dtype="Int64"),
+                      "section": "Monetary Policy Stance"}).to_parquet(
+            root / "interim" / f"{doc_id}.segments.parquet", index=False)  # fmt: skip
+        found = score(texts, {"Uncertainty": UNCERTAINTY_WORDS}, may_month=None)
+        rows.append({"doc_id": doc_id, "fy_bs": fy, **found})
+    pd.DataFrame(rows).to_csv(root / "processed" / "lm_scores.csv", index=False)
+    write_registry(registry_rows(), root / "registry.csv")
+    values = {
+        "scoring_scope": "body",
+        "paths": {"interim": "interim"},
+        "segmentation": {"segments_name": "{doc_id}.segments.parquet"},
+        "registry": {"path": "registry.csv"},
+        "lm": {"path": "processed/lm_scores.csv", "dictionary": "lm.csv",
+               "positive_years_only": True, "exclude_may_month": False},
+        "periods": {"shock": SHOCKS, "confirmed": confirmed},
+        "h2": {**BOOTSTRAP, "summary": "reports/h2_summary.md"},
+        "sensitivity": {
+            "variants": ["window", *([VARIANT_NAME] if declared else [])],
+            "risk_family": FAMILY,
+            "risk_variant": {
+                "scores": "reports/variant_scores.csv",
+                "effects": "reports/variant_effects.csv",
+                "leave_one_out": "reports/variant_loo.csv",
+                "summary": "reports/variant.md",
+            },
+        },
+    }  # fmt: skip
+    config = root / "config" / "config.yaml"
+    config.write_text(yaml.safe_dump(values), encoding="utf-8")
+    return config
+
+
+def run_variant(monkeypatch, config: Path) -> int:
+    path = Path(__file__).parent.parent / "scripts" / "11b_h2_excluding_risk.py"
+    spec = importlib.util.spec_from_file_location("h2_variant_script", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(sys, "argv", ["11b_h2_excluding_risk.py", "--config", str(config)])
+    return module.main()
+
+
+def test_variant_script_writes_its_own_outputs_only(tmp_path, monkeypatch):
+    config = make_variant_project(tmp_path)
+    assert run_variant(monkeypatch, config) == 0
+    reports = tmp_path / "reports"
+    assert sorted(p.name for p in reports.iterdir()) == [
+        "variant.md", "variant_effects.csv", "variant_loo.csv", "variant_scores.csv",
+    ]  # fmt: skip
+    table = pd.read_csv(reports / "variant_scores.csv")
+    expected = [i % 3 + i % 2 for i in range(len(table))]
+    assert list(table["risk_family_count"]) == expected
+    kept = (table["uncertainty_count"] - table["risk_family_count"]) / table["total_words"]
+    assert list(table[VARIANT]) == pytest.approx(list(kept))
+    effects = pd.read_csv(reports / "variant_effects.csv")
+    assert set(effects["measure"]) == {VARIANT} and len(effects) == 3
+    summary = (reports / "variant.md").read_text(encoding="utf-8")
+    assert "without RISK, RISKS, RISKY" in summary and "reproduces" in summary
+
+
+def test_variant_script_runs_only_when_declared(tmp_path, monkeypatch, capsys):
+    config = make_variant_project(tmp_path, declared=False)
+    assert run_variant(monkeypatch, config) == 0
+    assert "does not list uncertainty_excluding_risk" in capsys.readouterr().out
+    assert not (tmp_path / "reports").exists()
+
+
+def test_variant_script_refuses_unconfirmed_shock_lists(tmp_path, monkeypatch, capsys):
+    config = make_variant_project(tmp_path, confirmed=False)
+    assert run_variant(monkeypatch, config) == 1
+    assert "periods.confirmed is not true" in capsys.readouterr().err
+    assert not (tmp_path / "reports").exists()
+
+
+def test_variant_script_refuses_lm_counts_it_cannot_reproduce(tmp_path, monkeypatch, capsys):
+    config = make_variant_project(tmp_path)
+    path = tmp_path / "processed" / "lm_scores.csv"
+    frame = pd.read_csv(path)
+    frame.loc[0, "uncertainty_count"] += 1
+    frame.to_csv(path, index=False)
+    assert run_variant(monkeypatch, config) == 1
+    assert "does not reproduce" in capsys.readouterr().err
+    assert not (tmp_path / "reports").exists()

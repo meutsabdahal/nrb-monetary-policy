@@ -293,16 +293,27 @@ sensitivity:
   # term left out in turn). The variant adding the withheld terms back is dropped.
   # uncertainty_excluding_risk (fifth amendment of that log, 2026-10-19, declared before
   # any H2 result): LM uncertainty without the words in risk_family, run next to the H2
-  # primary result in step 8.12. It is not a lexicon variant, so 14 does not build it.
+  # primary result in step 8.12. It is not a lexicon variant, so 14 does not build it;
+  # scripts/11b_h2_excluding_risk.py runs it.
   variants: [window, drop_one, uncertainty_excluding_risk]
   risk_family: ["RISK", "RISKS", "RISKY"]
   # The variants score lexicon_test documents with lexicons other than the frozen one,
   # an exception to AGENTS.md section 6 ("scored once, with the frozen lexicon") that
   # only the user can allow, by setting this to true. Decision 11: allowed only after
-  # 09_stance_oos.py has run and its run is logged.
-  allow_held_out_variants: false
+  # 09_stance_oos.py has run and its run is logged. Set to true by the user on
+  # 2026-10-20 for step 8.12, as decision 11 decided on 2026-10-18, before the freeze:
+  # 09 ran once and is logged (notes/experiments/2026-10-20_stance-oos-heldout.md).
+  allow_held_out_variants: true
   table: reports/sensitivity.csv
   summary: reports/sensitivity.md
+  # The H2 variant uncertainty_excluding_risk (scripts/11b_h2_excluding_risk.py; the
+  # fifth amendment): per-statement values, effects, leave-one-out d and a summary,
+  # written beside the H2 primary outputs, which it never touches.
+  risk_variant:
+    scores: reports/h2_excluding_risk_scores.csv
+    effects: reports/h2_excluding_risk_effects.csv
+    leave_one_out: reports/h2_excluding_risk_leave_one_out.csv
+    summary: reports/h2_excluding_risk.md
 
 mt:
   # IndicTrans2 on the Nepali originals: an optional robustness check only, never an

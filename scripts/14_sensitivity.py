@@ -15,6 +15,11 @@ only then, unless the registry's rate facts are filled in. Statements marked
 unavailable in the registry are skipped and named once. Documents are scored on the
 prose segments in the configured scoring_scope (nrbnlp.scope), and the outputs of that
 scope are read and written, named for it when it is not the primary one.
+
+In the primary scope, the table also has the step 4.2 check: the H1 primary result on the
+document-scope stance scores that scripts/09_stance_oos.py saved, with its change from
+the body. They must have been made with the frozen lexicon, and rescoring must reproduce
+them, or the script refuses; without them the row is left out and the summary says so.
 """
 
 import argparse
@@ -28,14 +33,16 @@ import pandas as pd
 from nrbnlp.config import load_config
 from nrbnlp.h1 import registry_facts
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
-from nrbnlp.scope import SCOPE_COLUMNS, in_scope, scope_of, scoped
+from nrbnlp.scope import PRIMARY_SCOPE, SCOPE_COLUMNS, SCOPES, in_scope, scope_of, scoped
 from nrbnlp.sensitivity import (
     LEXICON_KINDS,
+    SCOPE_LABEL,
     VARIANT_KINDS,
     baseline,
     build_variants,
     largest_drops,
     primary,
+    scope_rows,
     score_documents,
     summary_markdown,
     with_changes,
@@ -48,6 +55,13 @@ CHECKED = ["prose_segments"] + [
     for version in VERSIONS
     for name in ("hawkish_hits", "dovish_hits", "negated_hits")
 ]
+
+
+def unreproduced(rescored: pd.DataFrame, saved: pd.DataFrame) -> list[str]:
+    """The CHECKED columns that rescoring does not reproduce, or ["documents"]."""
+    merged = rescored.merge(saved, on="doc_id", suffixes=("", "_saved"))
+    differ = [c for c in CHECKED if not (merged[c] == merged[f"{c}_saved"]).all()]
+    return differ if len(merged) == len(saved) else differ or ["documents"]
 
 
 def main() -> int:
@@ -94,21 +108,53 @@ def main() -> int:
 
     interim = config.path(config.values["paths"]["interim"])
     name = config.values["segmentation"]["segments_name"]
-    segments = {}
-    for doc_id in saved["doc_id"]:
-        frame = pd.read_parquet(interim / name.format(doc_id=doc_id), columns=SCOPE_COLUMNS)
-        segments[doc_id] = list(zip(frame["text"], in_scope(frame, scope), strict=True))
+    frames = {
+        doc_id: pd.read_parquet(interim / name.format(doc_id=doc_id), columns=SCOPE_COLUMNS)
+        for doc_id in saved["doc_id"]
+    }
+    segments = {
+        doc_id: list(zip(frame["text"], in_scope(frame, scope), strict=True))
+        for doc_id, frame in frames.items()
+    }
     base = baseline(lexicon)
     base_scores = score_documents(segments, lexicon)
-    merged = base_scores.merge(saved, on="doc_id", suffixes=("", "_saved"))
-    differ = [c for c in CHECKED if not (merged[c] == merged[f"{c}_saved"]).all()]
-    if len(merged) != len(saved) or differ:
+    differ = unreproduced(base_scores, saved)
+    if differ:
         print(
             f"rescoring with the frozen lexicon does not reproduce {scores_name} "
-            f"({', '.join(differ) or 'documents'}); rerun 09 or the segmentation",
+            f"({', '.join(differ)}); rerun 09 or the segmentation",
             file=sys.stderr,
         )
         return 1
+
+    # The step 4.2 check beside the primary scope: the other scope's saved scores, if any.
+    other, other_scope, other_name = None, "", ""
+    if scope == PRIMARY_SCOPE:
+        other_scope = next(s for s in SCOPES if s != PRIMARY_SCOPE)
+        other_name = scoped(stance["scores"], other_scope)
+        if config.path(other_name).is_file():
+            other = pd.read_csv(config.path(other_name), dtype={"lexicon_sha256": str})
+            rescored = score_documents(
+                {
+                    doc_id: list(zip(frame["text"], in_scope(frame, other_scope), strict=True))
+                    for doc_id, frame in frames.items()
+                },
+                lexicon,
+            )
+            problems = unreproduced(rescored, other)
+            if (other["lexicon_sha256"] != lexicon.digest).any():
+                problems.append(f"lexicon other than {lexicon.digest}")
+            if set(other["scoring_scope"]) != {other_scope}:
+                problems.append(f"scoring_scope other than {other_scope}")
+            if set(other["doc_id"]) != set(saved["doc_id"]):
+                problems.append(f"documents other than those of {scores_name}")
+            if problems:
+                print(
+                    f"{other_name} does not match the frozen lexicon in the {other_scope} "
+                    f"scope ({', '.join(problems)}); rerun 09 with scoring_scope {other_scope}",
+                    file=sys.stderr,
+                )
+                return 1
 
     _, registry = read_registry(config.path(config.values["registry"]["path"]))
     unavailable = unavailable_statements(registry)
@@ -133,6 +179,8 @@ def main() -> int:
                 label=variant.label, kind=variant.kind, detail=variant.detail
             )
         )
+    if other is not None:
+        tables.append(scope_rows(other, facts, base_rows, other_scope))
     table = pd.concat(tables, ignore_index=True)
     first = ["label", "kind", "detail"]
     table = table[first + [c for c in table.columns if c not in first]]
@@ -141,7 +189,7 @@ def main() -> int:
     table.to_csv(out, index=False, lineterminator="\n")
 
     drops = largest_drops(table, settings["top_drops"])
-    chosen = [base.label]
+    chosen = [base.label] + ([SCOPE_LABEL] if other is not None else [])
     chosen += [v.label for v in variants if v.kind == "window"]
     chosen += drops
     context = [
@@ -159,6 +207,18 @@ def main() -> int:
         "added the withheld_by_r1 terms back was dropped (decision 11).",
         "The window variants also move the anchor window, which shares R4's window_tokens.",
         f"Scoring scope: {scope} (nrbnlp.scope; scoring_scope in config).",
+        *(
+            [
+                f"{SCOPE_LABEL}: the H1 primary result on `{other_name}`, the frozen lexicon's "
+                f"scores of every prose segment (09 with scoring_scope {other_scope}, the step "
+                "4.2 check), with its change from the body; rescoring reproduces them."
+                if other is not None
+                else f"{SCOPE_LABEL}: not shown, because `{other_name}` does not exist (run 09 "
+                f"with scoring_scope {other_scope})."
+            ]
+            if scope == PRIMARY_SCOPE
+            else []
+        ),
         "Every measure is reported in two versions (S12): all terms, and excluding rate "
         "terms (names ending in _excluding_rate_terms), scored again without the rate_term "
         f"entries ({', '.join(e.term for e in lexicon.entries if e.rate_term) or 'none'}).",

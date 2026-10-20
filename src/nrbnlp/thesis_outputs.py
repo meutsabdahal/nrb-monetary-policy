@@ -90,14 +90,16 @@ def save_figure(plot: Callable[[Path], None], stem: str, folder: Path) -> list[P
 def robustness_table(sensitivity: pd.DataFrame, top_drops: int, version: str) -> pd.DataFrame:
     """The sensitivity summary for one stance version (S12): rho per group and measure.
 
-    Rows are the frozen lexicon, every window variant and the top_drops drops with the
-    largest change, as scripts/14_sensitivity.py ranks them over both versions. Each
+    Rows are the frozen lexicon, the document scope when the table has it (the step 4.2
+    check, kind scope), every window variant and the top_drops drops with the largest
+    change, as scripts/14_sensitivity.py ranks them over both versions. Each
     group and measure has a rho column and a change column, the measure named without
     its version suffix so that both versions share one layout; a group that mixes rate
     types is named with "(pooled)".
     """
     pooled = set(sensitivity.loc[sensitivity["pooled_rate_types"].astype(bool), "group"])
     chosen = list(dict.fromkeys(sensitivity.loc[sensitivity["kind"] == "baseline", "label"]))
+    chosen += list(dict.fromkeys(sensitivity.loc[sensitivity["kind"] == "scope", "label"]))
     chosen += list(dict.fromkeys(sensitivity.loc[sensitivity["kind"] == "window", "label"]))
     chosen += largest_drops(sensitivity, top_drops)
     versions = [version_of(measure) for measure in sensitivity["measure"]]
