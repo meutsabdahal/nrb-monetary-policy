@@ -1,0 +1,631 @@
+label,kind,detail,group,pooled_rate_types,measure,version,n,spearman_rho,pearson_r,spearman_change,pearson_change
+frozen lexicon,baseline,window 12,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+frozen lexicon,baseline,window 12,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+frozen lexicon,baseline,window 12,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+frozen lexicon,baseline,window 12,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+frozen lexicon,baseline,window 12,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+frozen lexicon,baseline,window 12,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+frozen lexicon,baseline,window 12,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+frozen lexicon,baseline,window 12,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+frozen lexicon,baseline,window 12,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+frozen lexicon,baseline,window 12,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+frozen lexicon,baseline,window 12,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+frozen lexicon,baseline,window 12,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+frozen lexicon,baseline,window 12,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+frozen lexicon,baseline,window 12,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+frozen lexicon,baseline,window 12,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+frozen lexicon,baseline,window 12,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+frozen lexicon,baseline,window 12,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+frozen lexicon,baseline,window 12,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+window 8,window,8,all_documents,True,hawkish_intensity,all_terms,16,0.29748581471725155,0.3278785194277941,-0.09538420945518084,-0.05237465687132015
+window 8,window,8,all_documents,True,dovish_intensity,all_terms,16,-0.18672529665990137,-0.048512858083368145,-0.016431826106071357,-0.022010342929043795
+window 8,window,8,all_documents,True,net_stance,all_terms,16,0.3273212753319851,0.4486958464526947,-0.11873027587276558,-0.04332216471859379
+window 8,window,8,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.15908995275423593,0.18767245532214194,-0.14886018710382343,-0.13590684769263578
+window 8,window,8,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.14415192902144386,0.19601129012985355,-0.0478016759449347,-0.02713592973929735
+window 8,window,8,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.04072439881050006,0.11639336259750488,-0.14834215093445513,-0.08926301448542168
+window 8,window,8,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+window 8,window,8,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.28147731481172344,0.0,0.0467846425858196
+window 8,window,8,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.23145502494313788,-0.04954399352578713,0.041019605513395146,-0.036555510674406086
+window 8,window,8,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.34718253741470684,0.3017795763028557,0.11572751247156896,0.03853625262159993
+window 8,window,8,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.28147731481172344,0.0,0.0467846425858196
+window 8,window,8,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.17516226243634267,-0.01417667427106302,0.09731236802019036,-0.0011881914196819748
+window 8,window,8,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.08975670439947499,0.23851166540742555,-0.3614092569026618,-0.24002571395691805
+window 8,window,8,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+window 8,window,8,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,-0.26956521739130435,-0.044349766522033374,-0.5571427036652534,-0.3369385988559007
+window 8,window,8,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.44450939321644756,-0.5509386759524693,-0.22652882538915114,-0.31645814400001004
+window 8,window,8,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+window 8,window,8,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.6164022151333137,-0.37315501726726097,-0.42524389860932726,-0.29461591732290837
+window 12 (frozen),window,12,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+window 12 (frozen),window,12,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+window 12 (frozen),window,12,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+window 12 (frozen),window,12,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+window 12 (frozen),window,12,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+window 12 (frozen),window,12,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+window 12 (frozen),window,12,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+window 12 (frozen),window,12,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+window 12 (frozen),window,12,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+window 12 (frozen),window,12,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+window 12 (frozen),window,12,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+window 12 (frozen),window,12,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+window 12 (frozen),window,12,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+window 12 (frozen),window,12,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+window 12 (frozen),window,12,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+window 12 (frozen),window,12,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+window 12 (frozen),window,12,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+window 12 (frozen),window,12,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+window 16,window,16,all_documents,True,hawkish_intensity,all_terms,16,0.4107956526517829,0.4011911057094133,0.01792562847935053,0.02093792941029904
+window 16,window,16,all_documents,True,dovish_intensity,all_terms,16,-0.3612342675860519,-0.25060193870317626,-0.19094079703222192,-0.22409942354885193
+window 16,window,16,all_documents,True,net_stance,all_terms,16,0.5461625075225788,0.5686675978451468,0.10011095631782813,0.07664958667385824
+window 16,window,16,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.32588898295658714,0.3399822546341126,0.01793884309852778,0.01640295161933486
+window 16,window,16,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.1477776549215667,0.2185710818098236,-0.04417595004481187,-0.0045761380593273004
+window 16,window,16,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.2205656280379645,0.18668882182837615,0.031499078293009325,-0.018967555254550406
+window 16,window,16,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.11572751247156894,0.11740448102506265,-0.11572751247156894,-0.1458388426561931
+window 16,window,16,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.42741563548329725,0.0,0.1927229632573934
+window 16,window,16,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.20253496917437858,0.0,-0.18954648632299753
+window 16,window,16,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.11572751247156894,0.11740448102506265,-0.11572751247156894,-0.1458388426561931
+window 16,window,16,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.42741563548329725,0.0,0.1927229632573934
+window 16,window,16,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.20253496917437858,0.0,-0.18954648632299753
+window 16,window,16,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+window 16,window,16,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.1957890020745122,0.23051071116937033,0.09748404011318244,-0.17193709341525287
+window 16,window,16,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.38629811589037927,0.4110276252214193,0.09872062961643024,0.11843879288755194
+window 16,window,16,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+window 16,window,16,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.28942722045797453,0.22195141204425284,0.09363821838346234,-0.007156921789400084
+window 16,window,16,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.10730503219177202,-0.08397253876653317,0.08385328433221444,-0.005433438822180572
+without bank rate (two_way),drop,bank rate,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without bank rate (two_way),drop,bank rate,all_documents,True,dovish_intensity,all_terms,16,-0.15087403970120028,-0.05074320770406953,0.019419430852629732,-0.02424069254974518
+without bank rate (two_way),drop,bank rate,all_documents,True,net_stance,all_terms,16,0.45230695699339346,0.49567734650311057,0.006255405788642809,0.0036593353318220556
+without bank rate (two_way),drop,bank rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without bank rate (two_way),drop,bank rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without bank rate (two_way),drop,bank rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without bank rate (two_way),drop,bank rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without bank rate (two_way),drop,bank rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without bank rate (two_way),drop,bank rate,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without bank rate (two_way),drop,bank rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without bank rate (two_way),drop,bank rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without bank rate (two_way),drop,bank rate,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without bank rate (two_way),drop,bank rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without bank rate (two_way),drop,bank rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.33999170807301404,0.0,-0.06245609651160916
+without bank rate (two_way),drop,bank rate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.33478260869565224,0.3285466886635922,0.047205122421703216,0.03595785632972487
+without bank rate (two_way),drop,bank rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without bank rate (two_way),drop,bank rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without bank rate (two_way),drop,bank rate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without cash reserve ratio (two_way),drop,cash reserve ratio,all_documents,True,hawkish_intensity,all_terms,16,0.03438278260551149,0.09489914711091578,-0.3584872415669209,-0.28535402918819847
+without cash reserve ratio (two_way),drop,cash reserve ratio,all_documents,True,dovish_intensity,all_terms,16,-0.2210827512453232,-0.12756514258643092,-0.05078928069149319,-0.10106262743210657
+without cash reserve ratio (two_way),drop,cash reserve ratio,all_documents,True,net_stance,all_terms,16,0.24455037812159808,0.41028628620266994,-0.20150117308315257,-0.08173172496861858
+without cash reserve ratio (two_way),drop,cash reserve ratio,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,-0.0037372589788599443,-0.04149473062102041,-0.3116873988369193,-0.36507403363579816
+without cash reserve ratio (two_way),drop,cash reserve ratio,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.29353216634936485,0.247682227415173,0.1015785613829863,0.024535007546022114
+without cash reserve ratio (two_way),drop,cash reserve ratio,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,-0.018045622869521088,0.09071832089823101,-0.20711217261447626,-0.11493805618469555
+without cash reserve ratio (two_way),drop,cash reserve ratio,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.1658207235373542,0.0,-0.09742260014390156
+without cash reserve ratio (two_way),drop,cash reserve ratio,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.18654529957215973,0.0,-0.04814737265374411
+without cash reserve ratio (two_way),drop,cash reserve ratio,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.058387420812114225,0.10290159133028395,0.2140872096444188,0.115890074181665
+without cash reserve ratio (two_way),drop,cash reserve ratio,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.1658207235373542,0.0,-0.09742260014390156
+without cash reserve ratio (two_way),drop,cash reserve ratio,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.18654529957215973,0.0,-0.04814737265374411
+without cash reserve ratio (two_way),drop,cash reserve ratio,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.058387420812114225,0.10290159133028395,0.2140872096444188,0.115890074181665
+without cash reserve ratio (two_way),drop,cash reserve ratio,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.08975670439947499,0.23851166540742555,-0.3614092569026618,-0.24002571395691805
+without cash reserve ratio (two_way),drop,cash reserve ratio,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without cash reserve ratio (two_way),drop,cash reserve ratio,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,-0.05579861673972145,0.0545887904148547,-0.3433761030136705,-0.23800004191901264
+without cash reserve ratio (two_way),drop,cash reserve ratio,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.44450939321644756,-0.5509386759524693,-0.22652882538915114,-0.31645814400001004
+without cash reserve ratio (two_way),drop,cash reserve ratio,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.5192664837628367,0.4020090114754526,0.32347748168832446,0.17290067764179967
+without cash reserve ratio (two_way),drop,cash reserve ratio,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.4695652173913044,-0.34183843739811276,-0.27840690086731795,-0.26329933745376016
+without policy rate (two_way),drop,policy rate,all_documents,True,hawkish_intensity,all_terms,16,0.4033266407853869,0.37696860473293936,0.010456616612954495,-0.0032845715661748986
+without policy rate (two_way),drop,policy rate,all_documents,True,dovish_intensity,all_terms,16,0.19195360496637856,0.22019461836113438,0.3622470755202086,0.24669713351545874
+without policy rate (two_way),drop,policy rate,all_documents,True,net_stance,all_terms,16,0.24471410773298038,0.2285034054925992,-0.20133744347177027,-0.26351460567868934
+without policy rate (two_way),drop,policy rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without policy rate (two_way),drop,policy rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without policy rate (two_way),drop,policy rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without policy rate (two_way),drop,policy rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without policy rate (two_way),drop,policy rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without policy rate (two_way),drop,policy rate,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without policy rate (two_way),drop,policy rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without policy rate (two_way),drop,policy rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without policy rate (two_way),drop,policy rate,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without policy rate (two_way),drop,policy rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.14471361022898727,0.1595521739964931,-0.3064523510731495,-0.31898520536785047
+without policy rate (two_way),drop,policy rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.1957890020745122,0.3224975821828283,0.09748404011318244,-0.07995022240179489
+without policy rate (two_way),drop,policy rate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.0346323591435824,0.028994433603071038,-0.25294512713036665,-0.2635943987307963
+without policy rate (two_way),drop,policy rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without policy rate (two_way),drop,policy rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without policy rate (two_way),drop,policy rate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without refinance rate (two_way),drop,refinance rate,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without refinance rate (two_way),drop,refinance rate,all_documents,True,dovish_intensity,all_terms,16,-0.45411592147688,-0.21301493843492791,-0.28382245092305003,-0.18651242328060358
+without refinance rate (two_way),drop,refinance rate,all_documents,True,net_stance,all_terms,16,0.5827232384949518,0.5598612146724933,0.13667168729020113,0.06784320350120476
+without refinance rate (two_way),drop,refinance rate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.2091323322590895,0.27516984906745445,-0.09881780759896985,-0.04840945394732327
+without refinance rate (two_way),drop,refinance rate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.026160812852019613,0.008651295440872231,-0.16579279211435893,-0.21449592442827867
+without refinance rate (two_way),drop,refinance rate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.2795818853592863,0.2699452406043097,0.09051533561433112,0.06428886352138313
+without refinance rate (two_way),drop,refinance rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without refinance rate (two_way),drop,refinance rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.07715167498104596,-0.12622868324860698,-0.3086066999241838,-0.3609213554745108
+without refinance rate (two_way),drop,refinance rate,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,0.0,0.0841268407796485,0.27247463045653303,0.09711532363102955
+without refinance rate (two_way),drop,refinance rate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.34718253741470684,0.3017795763028557,0.11572751247156896,0.03853625262159993
+without refinance rate (two_way),drop,refinance rate,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.1928791874526149,-0.05189360556844237,-0.1928791874526149,-0.2865862777943462
+without refinance rate (two_way),drop,refinance rate,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,0.0,0.09390006658343403,0.27247463045653303,0.10688854943481507
+without refinance rate (two_way),drop,refinance rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without refinance rate (two_way),drop,refinance rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.055563674152055945,0.46296778764281366,-0.042741287809273804,0.06051998305819045
+without refinance rate (two_way),drop,refinance rate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.26956521739130435,0.27598559292258945,-0.018012268882644678,-0.016603239411277892
+without refinance rate (two_way),drop,refinance rate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without refinance rate (two_way),drop,refinance rate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.2383518286124496,0.2913101972198857,0.042562826537937415,0.06220186338623279
+without refinance rate (two_way),drop,refinance rate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.26521739130434785,-0.08801088130494562,-0.07405907478036139,-0.009471781360593026
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,all_documents,True,hawkish_intensity,all_terms,16,0.29129146278944607,0.33358300627662596,-0.10157856138298632,-0.0466701700224883
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,all_documents,True,dovish_intensity,all_terms,16,-0.085146735276915,0.008554486162662689,0.085146735276915,0.03505700131698704
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,all_documents,True,net_stance,all_terms,16,0.36883590452560894,0.44414760911855344,-0.07721564667914171,-0.04787040205273507
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19732727408380507,0.27225727157143126,-0.11062286577425429,-0.05132203144334646
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.2531995022708262,0.26413111868885175,0.061245897304447655,0.040983898819700854
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.12594397409913907,0.165562462187975,-0.06312257564581611,-0.040093914894951566
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.34718253741470684,0.31263469596155385,0.11572751247156896,0.04939137228029811
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.3086066999241838,0.023512043348092142,-0.036132069467650796,0.036500526199473186
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.34718253741470684,0.31263469596155385,0.11572751247156896,0.04939137228029811
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.3086066999241838,0.023512043348092142,-0.036132069467650796,0.036500526199473186
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.10685321952318451,0.3637654085173095,0.00854825756185476,-0.03868239606731372
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.29064075710306186,0.26752881959119545,0.0030632708291128408,-0.02506001274267189
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.11066334899863732,0.21960001700029785,-0.08512565307587487,-0.009508316833355068
+without statutory liquidity requirement (two_way),drop,statutory liquidity requirement,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.12121325700253838,-0.0707221785949638,0.06994505952144808,0.0078169213493888
+without deposit collection (one_way),drop,deposit collection,all_documents,True,hawkish_intensity,all_terms,16,0.44320053142652693,0.4541508838053685,0.05033050725409455,0.07389770750625424
+without deposit collection (one_way),drop,deposit collection,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without deposit collection (one_way),drop,deposit collection,all_documents,True,net_stance,all_terms,16,0.5810178803558214,0.5778260872076151,0.1349663291510707,0.08580807603632656
+without deposit collection (one_way),drop,deposit collection,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.4326660535997504,0.4311890735788106,0.12471591374169105,0.10760977056403287
+without deposit collection (one_way),drop,deposit collection,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without deposit collection (one_way),drop,deposit collection,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,15,0.49039248818864833,0.5004965295169773,0.30132593844369315,0.29484015243405076
+without deposit collection (one_way),drop,deposit collection,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without deposit collection (one_way),drop,deposit collection,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without deposit collection (one_way),drop,deposit collection,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without deposit collection (one_way),drop,deposit collection,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without deposit collection (one_way),drop,deposit collection,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without deposit collection (one_way),drop,deposit collection,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without deposit collection (one_way),drop,deposit collection,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.2267226544819374,0.3822332817364483,-0.22444330682019936,-0.09630409762789527
+without deposit collection (one_way),drop,deposit collection,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without deposit collection (one_way),drop,deposit collection,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.05383819020581655,0.22449164327629983,-0.23373929606813248,-0.06809718905756751
+without deposit collection (one_way),drop,deposit collection,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.1644850630555232,-0.1432662557287978,0.0534955047717732,0.09121427622366138
+without deposit collection (one_way),drop,deposit collection,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without deposit collection (one_way),drop,deposit collection,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,8,-0.25157730271331386,-0.06991095590685475,-0.060418986189327395,0.008628144037497842
+without nrb bonds (one_way),drop,nrb bonds,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without nrb bonds (one_way),drop,nrb bonds,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,all_documents,True,net_stance,all_terms,16,0.4578396328165665,0.5056600673203263,0.011788081611815826,0.013642056149037796
+without outright purchase (one_way),drop,outright purchase,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.1971004304755576,0.22161697452789694,0.008033880730602405,0.015960597444970387
+without outright purchase (one_way),drop,outright purchase,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.2401922307076307,-0.039740546367219215,0.03228239974890232,-0.02675206351583817
+without outright purchase (one_way),drop,outright purchase,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.2401922307076307,-0.039740546367219215,0.03228239974890232,-0.02675206351583817
+without outright purchase (one_way),drop,outright purchase,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.33478260869565224,0.3285466886635922,0.047205122421703216,0.03595785632972487
+without outright purchase (one_way),drop,outright purchase,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without outright purchase (one_way),drop,outright purchase,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.13055067315364394,-0.05056381449851437,0.06060764337034252,0.02797528544583823
+without outright sale (one_way),drop,outright sale,all_documents,True,hawkish_intensity,all_terms,16,0.16742920225292549,0.18549473645261738,-0.2254408219195069,-0.19475843984649688
+without outright sale (one_way),drop,outright sale,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without outright sale (one_way),drop,outright sale,all_documents,True,net_stance,all_terms,16,0.21805127634004645,0.29168649548722064,-0.2280002748647042,-0.20033151568406787
+without outright sale (one_way),drop,outright sale,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.07180834794388444,0.09693686323083578,-0.23614179191417492,-0.22664243978394194
+without outright sale (one_way),drop,outright sale,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without outright sale (one_way),drop,outright sale,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,-0.018251082501904527,0.042056270059166956,-0.2073176322468597,-0.1636001070237596
+without outright sale (one_way),drop,outright sale,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,-0.3086066999241838,-0.13380075122913887,-0.5400617248673217,-0.3970440749103946
+without outright sale (one_way),drop,outright sale,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without outright sale (one_way),drop,outright sale,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.35032452487268534,-0.08335192968124215,-0.07784989441615231,-0.0703634468298611
+without outright sale (one_way),drop,outright sale,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,-0.3086066999241838,-0.13380075122913887,-0.5400617248673217,-0.3970440749103946
+without outright sale (one_way),drop,outright sale,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without outright sale (one_way),drop,outright sale,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.35032452487268534,-0.08335192968124215,-0.07784989441615231,-0.0703634468298611
+without outright sale (one_way),drop,outright sale,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without outright sale (one_way),drop,outright sale,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without outright sale (one_way),drop,outright sale,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without outright sale (one_way),drop,outright sale,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without outright sale (one_way),drop,outright sale,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without outright sale (one_way),drop,outright sale,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without repo (one_way),drop,repo,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without repo (one_way),drop,repo,all_documents,True,dovish_intensity,all_terms,16,-0.2599216129505827,-0.11713273324258991,-0.08962814239675268,-0.09063021808826556
+without repo (one_way),drop,repo,all_documents,True,net_stance,all_terms,16,0.44637665947589944,0.4969294671504529,0.0003251082711487885,0.00491145597916437
+without repo (one_way),drop,repo,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without repo (one_way),drop,repo,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.029129146278944612,0.10310802998605216,-0.16282445868743395,-0.12003918988309874
+without repo (one_way),drop,repo,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.20332629749579362,0.22983519035853694,0.014259747750838436,0.02417881327561039
+without repo (one_way),drop,repo,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without repo (one_way),drop,repo,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.2700308624336608,0.31398115079662803,-0.11572751247156898,0.07928847857072419
+without repo (one_way),drop,repo,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.2401922307076307,-0.1783328156631251,0.03228239974890232,-0.16534433281174404
+without repo (one_way),drop,repo,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without repo (one_way),drop,repo,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.2700308624336608,0.31398115079662803,-0.11572751247156898,0.07928847857072419
+without repo (one_way),drop,repo,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.2401922307076307,-0.1783328156631251,0.03228239974890232,-0.16534433281174404
+without repo (one_way),drop,repo,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without repo (one_way),drop,repo,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without repo (one_way),drop,repo,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.26956521739130435,0.27451178151880445,-0.018012268882644678,-0.01807705081506289
+without repo (one_way),drop,repo,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without repo (one_way),drop,repo,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without repo (one_way),drop,repo,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.034782608695652174,-0.016317969492099613,0.1563757078283343,0.062221130452252985
+without reverse repo (one_way),drop,reverse repo,all_documents,True,hawkish_intensity,all_terms,16,0.5531143288712718,0.5865455422438245,0.16024430469883938,0.20629236594471023
+without reverse repo (one_way),drop,reverse repo,all_documents,True,dovish_intensity,all_terms,16,-0.17925628479350528,-0.10068188658730422,-0.008962814239675265,-0.07417937143297987
+without reverse repo (one_way),drop,reverse repo,all_documents,True,net_stance,all_terms,16,0.5695035759434655,0.61616302029327,0.1234520247387148,0.12414500912198145
+without reverse repo (one_way),drop,reverse repo,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.5056504501048529,0.6029536369279436,0.19770031024679352,0.27937433391316585
+without reverse repo (one_way),drop,reverse repo,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.010448925095464313,0.12895036225901235,-0.18150467987091426,-0.09419685761013855
+without reverse repo (one_way),drop,reverse repo,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.37145806916135804,0.21964096662580226,0.18239151941640286,0.013984589542875708
+without reverse repo (one_way),drop,reverse repo,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.3857583749052298,0.4185078842332267,0.1543033499620919,0.15526456055197096
+without reverse repo (one_way),drop,reverse repo,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.1543033499620919,0.08470505920819069,-0.23145502494313788,-0.14998761301771316
+without reverse repo (one_way),drop,reverse repo,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,0.021281413268968714,0.3009943055317299,0.29375604372550174,0.31398278838311094
+without reverse repo (one_way),drop,reverse repo,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.4185078842332267,0.1543033499620919,0.15526456055197096
+without reverse repo (one_way),drop,reverse repo,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.1543033499620919,0.08470505920819069,-0.23145502494313788,-0.14998761301771316
+without reverse repo (one_way),drop,reverse repo,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,0.021281413268968714,0.3009943055317299,0.29375604372550174,0.31398278838311094
+without reverse repo (one_way),drop,reverse repo,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.6838606049483809,0.7640012143534368,0.2326946436462441,0.2854638349890932
+without reverse repo (one_way),drop,reverse repo,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.029918901466491662,0.09822505233053387,-0.06838606049483809,-0.30422275225408935
+without reverse repo (one_way),drop,reverse repo,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.5880315764109106,0.6079546232949401,0.3004540901369616,0.31536579096107276
+without reverse repo (one_way),drop,reverse repo,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1330582399177973,0.38284480178848235,0.3510388077450937,0.6173253337409416
+without reverse repo (one_way),drop,reverse repo,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.22132669799727464,-0.13316812422602253,-0.41711570007178683,-0.36227645805967545
+without reverse repo (one_way),drop,reverse repo,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,0.2086956521739131,0.09063923055915071,0.3998539686978996,0.1691783305035033
+without standing liquidity facility (one_way),drop,standing liquidity facility,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without standing liquidity facility (one_way),drop,standing liquidity facility,all_documents,True,dovish_intensity,all_terms,16,-0.13294841122184975,-0.1756273783814956,0.03734505933198026,-0.14912486322717128
+without standing liquidity facility (one_way),drop,standing liquidity facility,all_documents,True,net_stance,all_terms,16,0.29669213047652493,0.37642064919620766,-0.14935942072822572,-0.11559736197508086
+without standing liquidity facility (one_way),drop,standing liquidity facility,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without standing liquidity facility (one_way),drop,standing liquidity facility,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.08234123447862261,0.10142253454736759,-0.10961237048775595,-0.12172468532178331
+without standing liquidity facility (one_way),drop,standing liquidity facility,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,-0.04603806363992549,0.04378941107795283,-0.23510461338488067,-0.16186696600497372
+without standing liquidity facility (one_way),drop,standing liquidity facility,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without standing liquidity facility (one_way),drop,standing liquidity facility,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.2700308624336608,0.2706618518119115,-0.11572751247156898,0.03596917958600765
+without standing liquidity facility (one_way),drop,standing liquidity facility,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.3086066999241838,-0.19684352994788623,-0.036132069467650796,-0.1838550470965052
+without standing liquidity facility (one_way),drop,standing liquidity facility,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without standing liquidity facility (one_way),drop,standing liquidity facility,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.2700308624336608,0.2706618518119115,-0.11572751247156898,0.03596917958600765
+without standing liquidity facility (one_way),drop,standing liquidity facility,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.3086066999241838,-0.19684352994788623,-0.036132069467650796,-0.1838550470965052
+without standing liquidity facility (one_way),drop,standing liquidity facility,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without standing liquidity facility (one_way),drop,standing liquidity facility,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,-0.029918901466491662,0.11811568711732531,-0.1282238634278214,-0.2843321174672979
+without standing liquidity facility (one_way),drop,standing liquidity facility,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.24895036570565676,0.14746092585020304,-0.03862712056829226,-0.1451279064836643
+without standing liquidity facility (one_way),drop,standing liquidity facility,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without standing liquidity facility (one_way),drop,standing liquidity facility,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2607218556365702,-0.20582657727319914,-0.45651085771108235,-0.43493491110685206
+without standing liquidity facility (one_way),drop,standing liquidity facility,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.05359065698566091,-0.035093120317179836,0.13756765953832556,0.04344597962717276
+without tightening (one_way),drop,tightening,all_documents,True,hawkish_intensity,all_terms,16,0.5198432259011654,0.462603167160392,0.126973201728733,0.08234999086127776
+without tightening (one_way),drop,tightening,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without tightening (one_way),drop,tightening,all_documents,True,net_stance,all_terms,16,0.5457571920622832,0.5540666538827187,0.09970564085753258,0.06204864271143018
+without tightening (one_way),drop,tightening,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.4738844385194409,0.4772441974787235,0.16593429866138154,0.15366489446394577
+without tightening (one_way),drop,tightening,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without tightening (one_way),drop,tightening,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.3059992752900278,0.25915392305047497,0.11693272554507261,0.05349754596754841
+without tightening (one_way),drop,tightening,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.04378602063702036,0.0,-0.21945730304423539
+without tightening (one_way),drop,tightening,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without tightening (one_way),drop,tightening,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without tightening (one_way),drop,tightening,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.04378602063702036,0.0,-0.21945730304423539
+without tightening (one_way),drop,tightening,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without tightening (one_way),drop,tightening,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without tightening (one_way),drop,tightening,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.6384423980690616,0.6585065671548996,0.1872764367669248,0.17996918779055604
+without tightening (one_way),drop,tightening,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without tightening (one_way),drop,tightening,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.6052003815615943,0.4801766476866659,0.31762289528764526,0.18758781535279856
+without tightening (one_way),drop,tightening,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.08975670439947499,0.051805564373564546,0.3077372722267714,0.28628609632602375
+without tightening (one_way),drop,tightening,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without tightening (one_way),drop,tightening,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,0.2089404855029619,-0.001980099439224295,0.40009880202694836,0.0765590005051283
+without expand (direction),drop,expand,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without expand (direction),drop,expand,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without expand (direction),drop,expand,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+without expand (direction),drop,expand,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without expand (direction),drop,expand,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without expand (direction),drop,expand,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without expand (direction),drop,expand,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without expand (direction),drop,expand,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without expand (direction),drop,expand,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without expand (direction),drop,expand,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without expand (direction),drop,expand,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without expand (direction),drop,expand,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without expand (direction),drop,expand,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without expand (direction),drop,expand,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without expand (direction),drop,expand,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without expand (direction),drop,expand,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without expand (direction),drop,expand,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without expand (direction),drop,expand,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without high (direction),drop,high,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without high (direction),drop,high,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without high (direction),drop,high,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+without high (direction),drop,high,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without high (direction),drop,high,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without high (direction),drop,high,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without high (direction),drop,high,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without high (direction),drop,high,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without high (direction),drop,high,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without high (direction),drop,high,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without high (direction),drop,high,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without high (direction),drop,high,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without high (direction),drop,high,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without high (direction),drop,high,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without high (direction),drop,high,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without high (direction),drop,high,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without high (direction),drop,high,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without high (direction),drop,high,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without increase (direction),drop,increase,all_documents,True,hawkish_intensity,all_terms,16,0.1561023480076775,0.17647348275534536,-0.2367676761647549,-0.2037796935437689
+without increase (direction),drop,increase,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without increase (direction),drop,increase,all_documents,True,net_stance,all_terms,16,0.2500045363406251,0.3412655047114378,-0.19604701486412557,-0.15075250645985072
+without increase (direction),drop,increase,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.12921390528865173,0.1543221737070305,-0.17873623456940763,-0.16925712930774722
+without increase (direction),drop,increase,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without increase (direction),drop,increase,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.05770705935990599,0.10837443255343909,-0.13135949038504918,-0.09728194452948746
+without increase (direction),drop,increase,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.6943650748294137,0.5485930634345122,0.4629100498862758,0.28534973975325645
+without increase (direction),drop,increase,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without increase (direction),drop,increase,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,0.09731236802019037,0.2218031127783483,0.3697869984767234,0.23479159562972934
+without increase (direction),drop,increase,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.6943650748294137,0.5485930634345122,0.4629100498862758,0.28534973975325645
+without increase (direction),drop,increase,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without increase (direction),drop,increase,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,0.09731236802019037,0.2218031127783483,0.3697869984767234,0.23479159562972934
+without increase (direction),drop,increase,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,-0.22225469660822378,-0.25170988713455195,-0.6734206579103605,-0.7302472664988955
+without increase (direction),drop,increase,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without increase (direction),drop,increase,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,-0.35625270687668315,-0.382040989604381,-0.6438301931506322,-0.6746298219382483
+without increase (direction),drop,increase,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.44450939321644756,-0.5509386759524693,-0.22652882538915114,-0.31645814400001004
+without increase (direction),drop,increase,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without increase (direction),drop,increase,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.4695652173913044,-0.30771438143689317,-0.27840690086731795,-0.22917528149254057
+without increasing (direction),drop,increasing,all_documents,True,hawkish_intensity,all_terms,16,0.04033266407853869,0.14766308768378833,-0.3525373600938937,-0.23259008861532593
+without increasing (direction),drop,increasing,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without increasing (direction),drop,increasing,all_documents,True,net_stance,all_terms,16,0.3351009132580228,0.41901370044968766,-0.11095063794672783,-0.07300431072160085
+without increasing (direction),drop,increasing,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,-0.0538165292955832,0.03361162336407897,-0.36176666915364253,-0.28996767965069875
+without increasing (direction),drop,increasing,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without increasing (direction),drop,increasing,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.07855020742046284,0.14569875793581377,-0.11051634232449234,-0.059957619147112784
+without increasing (direction),drop,increasing,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,-0.07715167498104596,-0.1856818716222084,-0.3086066999241838,-0.44892519530346414
+without increasing (direction),drop,increasing,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without increasing (direction),drop,increasing,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.3113995776646092,-0.0593776920883843,-0.038924947208076155,-0.04638920923700326
+without increasing (direction),drop,increasing,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,-0.07715167498104596,-0.1856818716222084,-0.3086066999241838,-0.44892519530346414
+without increasing (direction),drop,increasing,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without increasing (direction),drop,increasing,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.3113995776646092,-0.0593776920883843,-0.038924947208076155,-0.04638920923700326
+without increasing (direction),drop,increasing,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without increasing (direction),drop,increasing,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without increasing (direction),drop,increasing,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without increasing (direction),drop,increasing,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without increasing (direction),drop,increasing,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without increasing (direction),drop,increasing,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without raise (direction),drop,raise,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without raise (direction),drop,raise,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without raise (direction),drop,raise,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+without raise (direction),drop,raise,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without raise (direction),drop,raise,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without raise (direction),drop,raise,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without raise (direction),drop,raise,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without raise (direction),drop,raise,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without raise (direction),drop,raise,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without raise (direction),drop,raise,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without raise (direction),drop,raise,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without raise (direction),drop,raise,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without raise (direction),drop,raise,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without raise (direction),drop,raise,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without raise (direction),drop,raise,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without raise (direction),drop,raise,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without raise (direction),drop,raise,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without raise (direction),drop,raise,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without rise (direction),drop,rise,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without rise (direction),drop,rise,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without rise (direction),drop,rise,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+without rise (direction),drop,rise,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without rise (direction),drop,rise,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without rise (direction),drop,rise,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without rise (direction),drop,rise,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without rise (direction),drop,rise,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without rise (direction),drop,rise,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without rise (direction),drop,rise,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without rise (direction),drop,rise,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without rise (direction),drop,rise,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without rise (direction),drop,rise,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without rise (direction),drop,rise,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without rise (direction),drop,rise,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without rise (direction),drop,rise,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without rise (direction),drop,rise,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without rise (direction),drop,rise,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without rising (direction),drop,rising,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without rising (direction),drop,rising,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without rising (direction),drop,rising,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+without rising (direction),drop,rising,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without rising (direction),drop,rising,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without rising (direction),drop,rising,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without rising (direction),drop,rising,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without rising (direction),drop,rising,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without rising (direction),drop,rising,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without rising (direction),drop,rising,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without rising (direction),drop,rising,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without rising (direction),drop,rising,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without rising (direction),drop,rising,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without rising (direction),drop,rising,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without rising (direction),drop,rising,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without rising (direction),drop,rising,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without rising (direction),drop,rising,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without rising (direction),drop,rising,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without upward (direction),drop,upward,all_documents,True,hawkish_intensity,all_terms,16,0.42125226926473747,0.40257586465283546,0.02838224509230508,0.0223226883537212
+without upward (direction),drop,upward,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without upward (direction),drop,upward,all_documents,True,net_stance,all_terms,16,0.4430528853142986,0.48370705907139183,-0.002998665890452057,-0.008310952099896685
+without upward (direction),drop,upward,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without upward (direction),drop,upward,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without upward (direction),drop,upward,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without upward (direction),drop,upward,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without upward (direction),drop,upward,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without upward (direction),drop,upward,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without upward (direction),drop,upward,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without upward (direction),drop,upward,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without upward (direction),drop,upward,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without upward (direction),drop,upward,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.36604030822626193,0.3795974255070564,-0.08512565307587483,-0.09893995385728721
+without upward (direction),drop,upward,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without upward (direction),drop,upward,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.17598025279450613,0.22020184440375845,-0.11159723347944289,-0.07238698793010889
+without upward (direction),drop,upward,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without upward (direction),drop,upward,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without upward (direction),drop,upward,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without decelerate (direction),drop,decelerate,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without decelerate (direction),drop,decelerate,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without decelerate (direction),drop,decelerate,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+without decelerate (direction),drop,decelerate,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without decelerate (direction),drop,decelerate,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without decelerate (direction),drop,decelerate,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without decelerate (direction),drop,decelerate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without decelerate (direction),drop,decelerate,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without decelerate (direction),drop,decelerate,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without decelerate (direction),drop,decelerate,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without decelerate (direction),drop,decelerate,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without decelerate (direction),drop,decelerate,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without decelerate (direction),drop,decelerate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without decelerate (direction),drop,decelerate,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without decelerate (direction),drop,decelerate,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without decelerate (direction),drop,decelerate,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without decelerate (direction),drop,decelerate,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without decelerate (direction),drop,decelerate,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without decline (direction),drop,decline,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without decline (direction),drop,decline,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without decline (direction),drop,decline,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+without decline (direction),drop,decline,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without decline (direction),drop,decline,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without decline (direction),drop,decline,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without decline (direction),drop,decline,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without decline (direction),drop,decline,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without decline (direction),drop,decline,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without decline (direction),drop,decline,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without decline (direction),drop,decline,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without decline (direction),drop,decline,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without decline (direction),drop,decline,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without decline (direction),drop,decline,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without decline (direction),drop,decline,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without decline (direction),drop,decline,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without decline (direction),drop,decline,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without decline (direction),drop,decline,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without decrease (direction),drop,decrease,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without decrease (direction),drop,decrease,all_documents,True,dovish_intensity,all_terms,16,-0.13135791548583706,-0.006611231716900937,0.038935555067992955,0.019891283437423413
+without decrease (direction),drop,decrease,all_documents,True,net_stance,all_terms,16,0.4447935523921744,0.49024029688772675,-0.0012579988125762664,-0.001777714283561771
+without decrease (direction),drop,decrease,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without decrease (direction),drop,decrease,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.2397552809113133,0.28150680675941897,0.04780167594493473,0.05835958689026807
+without decrease (direction),drop,decrease,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.16767849350833908,0.1985908120916094,-0.021388056236616104,-0.007065564991317164
+without decrease (direction),drop,decrease,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without decrease (direction),drop,decrease,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3086066999241838,0.2925858843905611,-0.07715167498104597,0.05789321216465726
+without decrease (direction),drop,decrease,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.058256611628258584,0.0,-0.04526812877687754
+without decrease (direction),drop,decrease,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without decrease (direction),drop,decrease,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3086066999241838,0.2925858843905611,-0.07715167498104597,0.05789321216465726
+without decrease (direction),drop,decrease,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.058256611628258584,0.0,-0.04526812877687754
+without decrease (direction),drop,decrease,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without decrease (direction),drop,decrease,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.21281413268968716,0.32350257633102997,0.11450917072835741,-0.07894522825359324
+without decrease (direction),drop,decrease,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.3462044312551178,0.371911847789174,0.05862694498116877,0.07932301545530668
+without decrease (direction),drop,decrease,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without decrease (direction),drop,decrease,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.5192664837628367,0.4020090114754526,0.32347748168832446,0.17290067764179967
+without decrease (direction),drop,decrease,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.11459865656084209,0.0,-0.03605955661648949
+without decreasing (direction),drop,decreasing,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without decreasing (direction),drop,decreasing,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without decreasing (direction),drop,decreasing,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+without decreasing (direction),drop,decreasing,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without decreasing (direction),drop,decreasing,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without decreasing (direction),drop,decreasing,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without decreasing (direction),drop,decreasing,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without decreasing (direction),drop,decreasing,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without decreasing (direction),drop,decreasing,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without decreasing (direction),drop,decreasing,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without decreasing (direction),drop,decreasing,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without decreasing (direction),drop,decreasing,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without decreasing (direction),drop,decreasing,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without decreasing (direction),drop,decreasing,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without decreasing (direction),drop,decreasing,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without decreasing (direction),drop,decreasing,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without decreasing (direction),drop,decreasing,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without decreasing (direction),drop,decreasing,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without drop (direction),drop,drop,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without drop (direction),drop,drop,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without drop (direction),drop,drop,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+without drop (direction),drop,drop,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without drop (direction),drop,drop,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without drop (direction),drop,drop,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without drop (direction),drop,drop,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without drop (direction),drop,drop,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without drop (direction),drop,drop,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without drop (direction),drop,drop,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without drop (direction),drop,drop,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without drop (direction),drop,drop,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without drop (direction),drop,drop,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without drop (direction),drop,drop,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without drop (direction),drop,drop,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without drop (direction),drop,drop,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without drop (direction),drop,drop,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without drop (direction),drop,drop,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without fall (direction),drop,fall,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without fall (direction),drop,fall,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without fall (direction),drop,fall,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+without fall (direction),drop,fall,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without fall (direction),drop,fall,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without fall (direction),drop,fall,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without fall (direction),drop,fall,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without fall (direction),drop,fall,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without fall (direction),drop,fall,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without fall (direction),drop,fall,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without fall (direction),drop,fall,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without fall (direction),drop,fall,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without fall (direction),drop,fall,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without fall (direction),drop,fall,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without fall (direction),drop,fall,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without fall (direction),drop,fall,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without fall (direction),drop,fall,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without fall (direction),drop,fall,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without low (direction),drop,low,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.33996121312439564,0.0,-0.040291963174718615
+without low (direction),drop,low,all_documents,True,dovish_intensity,all_terms,16,-0.025375960946127613,0.009320724924038903,0.1449175096077024,0.03582324007836325
+without low (direction),drop,low,all_documents,True,net_stance,all_terms,16,0.3485949097650573,0.45264828126155215,-0.09745664143969335,-0.03936972990973636
+without low (direction),drop,low,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without low (direction),drop,low,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without low (direction),drop,low,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without low (direction),drop,low,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without low (direction),drop,low,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without low (direction),drop,low,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without low (direction),drop,low,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without low (direction),drop,low,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without low (direction),drop,low,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without low (direction),drop,low,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.5092270133405752,0.0,0.03068963397623159
+without low (direction),drop,low,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.1872764367669247,0.34645213895316734,0.08897147480559496,-0.05599566563145586
+without low (direction),drop,low,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.20515818148451428,0.2940476724150685,-0.08241930478943474,0.0014588400812011737
+without low (direction),drop,low,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without low (direction),drop,low,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without low (direction),drop,low,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+without reduce (direction),drop,reduce,all_documents,True,hawkish_intensity,all_terms,16,0.42274607163801664,0.44108330194667233,0.029876047465584255,0.060830125647558075
+without reduce (direction),drop,reduce,all_documents,True,dovish_intensity,all_terms,16,-0.11941628680530642,-0.10703473591340565,0.0508771837485236,-0.0805322207590813
+without reduce (direction),drop,reduce,all_documents,True,net_stance,all_terms,16,0.5403812060030598,0.5607971158675115,0.09432965479830918,0.06877910469622295
+without reduce (direction),drop,reduce,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3848860974595821,0.0,0.06130679444480436
+without reduce (direction),drop,reduce,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,-0.0336353308097395,-0.037560499043858886,-0.22558893577611805,-0.2607077189130098
+without reduce (direction),drop,reduce,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.33835067430313603,0.33209272541174234,0.14928412455818085,0.12643634832881578
+without reduce (direction),drop,reduce,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.4059608379373742,0.0,0.14271751425611845
+without reduce (direction),drop,reduce,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,-0.2700308624336608,-0.42873127710778147,-0.6557892373388906,-0.6634239493336853
+without reduce (direction),drop,reduce,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,0.35032452487268534,0.25692665853320285,0.6227991553292184,0.2699151413845839
+without reduce (direction),drop,reduce,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.4059608379373742,0.0,0.14271751425611845
+without reduce (direction),drop,reduce,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,-0.2700308624336608,-0.42873127710778147,-0.6557892373388906,-0.6634239493336853
+without reduce (direction),drop,reduce,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,0.35032452487268534,0.25692665853320285,0.6227991553292184,0.2699151413845839
+without reduce (direction),drop,reduce,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without reduce (direction),drop,reduce,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.4256282653793743,0.5467597424134639,0.32732330341804455,0.14431193782884072
+without reduce (direction),drop,reduce,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.19214156997850898,0.203231335434245,-0.09543591629544004,-0.08935749689962236
+without reduce (direction),drop,reduce,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without reduce (direction),drop,reduce,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.11066334899863732,0.28996000990262405,-0.08512565307587487,0.06085167606897113
+without reduce (direction),drop,reduce,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.17598025279450613,-0.08023321714479457,0.015178063729480329,-0.0016941172004419774
+without slow (direction),drop,slow,all_documents,True,hawkish_intensity,all_terms,16,0.3928700241724324,0.38025317629911426,0.0,0.0
+without slow (direction),drop,slow,all_documents,True,dovish_intensity,all_terms,16,-0.17029347055383,-0.02650251515432435,0.0,0.0
+without slow (direction),drop,slow,all_documents,True,net_stance,all_terms,16,0.44605155120475065,0.4920180111712885,0.0,0.0
+without slow (direction),drop,slow,all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.30795013985805936,0.3235793030147777,0.0,0.0
+without slow (direction),drop,slow,all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.19195360496637856,0.2231472198691509,0.0,0.0
+without slow (direction),drop,slow,all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.18906654974495518,0.20565637708292656,0.0,0.0
+without slow (direction),drop,slow,bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without slow (direction),drop,slow,bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without slow (direction),drop,slow,bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without slow (direction),drop,slow,bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.26324332368125575,0.0,0.0
+without slow (direction),drop,slow,bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.3857583749052298,0.23469267222590384,0.0,0.0
+without slow (direction),drop,slow,bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.27247463045653303,-0.012988482851381045,0.0,0.0
+without slow (direction),drop,slow,repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,0.45116596130213676,0.4785373793643436,0.0,0.0
+without slow (direction),drop,slow,repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.09830496196132975,0.4024478045846232,0.0,0.0
+without slow (direction),drop,slow,repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,0.287577486273949,0.29258883233386734,0.0,0.0
+without slow (direction),drop,slow,repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.2179805678272964,-0.2344805319524592,0.0,0.0
+without slow (direction),drop,slow,repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.1957890020745122,0.22910833383365292,0.0,0.0
+without slow (direction),drop,slow,repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.19115831652398646,-0.0785390999443526,0.0,0.0
+document scope,scope,every prose segment (scoring_scope document),all_documents,True,hawkish_intensity,all_terms,16,-0.2791355704074038,-0.22892698447065102,-0.6720055945798362,-0.6091801607697653
+document scope,scope,every prose segment (scoring_scope document),all_documents,True,dovish_intensity,all_terms,16,-0.1477776549215667,-0.09664401037013527,0.02251581563226332,-0.07014149521581092
+document scope,scope,every prose segment (scoring_scope document),all_documents,True,net_stance,all_terms,16,0.00898268012494065,0.16190707322480558,-0.43706887107981,-0.33011093794648294
+document scope,scope,every prose segment (scoring_scope document),all_documents,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,-0.31048234569379674,-0.3291594032396453,-0.6184324855518561,-0.652738706254423
+document scope,scope,every prose segment (scoring_scope document),all_documents,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.2671939417268731,0.259099535986401,0.07524033676049455,0.03595231611725011
+document scope,scope,every prose segment (scoring_scope document),all_documents,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,-0.332861612864881,-0.2242731624321876,-0.5219281626098362,-0.42992953951511415
+document scope,scope,every prose segment (scoring_scope document),bank_rate 2066/67 to 2072/73,False,hawkish_intensity,all_terms,7,-0.5786375623578447,-0.6395741133334358,-0.8100925873009825,-0.9028174370146915
+document scope,scope,every prose segment (scoring_scope document),bank_rate 2066/67 to 2072/73,False,dovish_intensity,all_terms,7,0.23145502494313788,0.27779013168692124,-0.1543033499620919,0.043097459461017396
+document scope,scope,every prose segment (scoring_scope document),bank_rate 2066/67 to 2072/73,False,net_stance,all_terms,7,-0.4243342123957528,-0.33327805148716455,-0.15185958193921978,-0.3202895686357835
+document scope,scope,every prose segment (scoring_scope document),bank_rate 2066/67 to 2072/73,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,-0.5014858873767988,-0.4741724440868841,-0.7329409123199366,-0.7374157677681399
+document scope,scope,every prose segment (scoring_scope document),bank_rate 2066/67 to 2072/73,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.23145502494313788,0.27779013168692124,-0.1543033499620919,0.043097459461017396
+document scope,scope,every prose segment (scoring_scope document),bank_rate 2066/67 to 2072/73,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.42817441928883765,-0.27050835992146466,-0.15569978883230462,-0.2575198770700836
+document scope,scope,every prose segment (scoring_scope document),repo_rate 2073/74 to 2082/83,False,hawkish_intensity,all_terms,9,-0.09363821838346235,-0.12067292579495031,-0.5448041796855991,-0.5992103051592939
+document scope,scope,every prose segment (scoring_scope document),repo_rate 2073/74 to 2082/83,False,dovish_intensity,all_terms,9,0.13620104492139978,0.14866094052670104,0.037896082960070035,-0.25378686405792217
+document scope,scope,every prose segment (scoring_scope document),repo_rate 2073/74 to 2082/83,False,net_stance,all_terms,9,-0.1385294365743296,-0.058544384525233674,-0.4261069228482786,-0.35113321685910104
+document scope,scope,every prose segment (scoring_scope document),repo_rate 2073/74 to 2082/83,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.4937287878400742,-0.5056711086396017,-0.27574822001277777,-0.2711905766871425
+document scope,scope,every prose segment (scoring_scope document),repo_rate 2073/74 to 2082/83,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.13620104492139978,0.012883366401538247,-0.05958795715311241,-0.21622496743211467
+document scope,scope,every prose segment (scoring_scope document),repo_rate 2073/74 to 2082/83,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.6009081802739233,-0.33371735511895906,-0.4097498637499369,-0.25517825517460646

@@ -1,0 +1,55 @@
+analysis,group,pooled_rate_types,rate_direction,measure,version,secondary,n,mean,sd,doc_ids
+"exploratory, not a test of H1",all_documents,True,hike,hawkish_intensity,all_terms,False,4,0.45803577472530177,0.09509366992554266,mp_2067_68;mp_2069_70;mp_2078_79;mp_2079_80
+"exploratory, not a test of H1",all_documents,True,hike,dovish_intensity,all_terms,False,4,0.6280161380046342,0.22932971051589568,mp_2067_68;mp_2069_70;mp_2078_79;mp_2079_80
+"exploratory, not a test of H1",all_documents,True,hike,net_stance,all_terms,True,4,-0.2713286713286713,0.12300273245993051,mp_2067_68;mp_2069_70;mp_2078_79;mp_2079_80
+"exploratory, not a test of H1",all_documents,True,hike,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,4,0.41530073199025896,0.17200298815506018,mp_2067_68;mp_2069_70;mp_2078_79;mp_2079_80
+"exploratory, not a test of H1",all_documents,True,hike,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,4,0.5495157161565728,0.3144283325818022,mp_2067_68;mp_2069_70;mp_2078_79;mp_2079_80
+"exploratory, not a test of H1",all_documents,True,hike,net_stance_excluding_rate_terms,excluding_rate_terms,True,4,-0.2824397824397824,0.14632597789716698,mp_2067_68;mp_2069_70;mp_2078_79;mp_2079_80
+"exploratory, not a test of H1",all_documents,True,cut,hawkish_intensity,all_terms,False,6,0.7543482106926382,0.3787263931756961,mp_2072_73;mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+"exploratory, not a test of H1",all_documents,True,cut,dovish_intensity,all_terms,False,6,1.0556178240682816,0.5455310539780313,mp_2072_73;mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+"exploratory, not a test of H1",all_documents,True,cut,net_stance,all_terms,True,6,-0.1819023569023569,0.4257621189911409,mp_2072_73;mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+"exploratory, not a test of H1",all_documents,True,cut,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,6,0.63900795694408,0.38041708435849636,mp_2072_73;mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+"exploratory, not a test of H1",all_documents,True,cut,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,6,0.531929169258249,0.39442051556468205,mp_2072_73;mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+"exploratory, not a test of H1",all_documents,True,cut,net_stance_excluding_rate_terms,excluding_rate_terms,True,6,0.11375661375661378,0.5546402134320275,mp_2072_73;mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+"exploratory, not a test of H1",all_documents,True,hold,hawkish_intensity,all_terms,False,5,0.7574355790106798,0.21703929856333756,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72;mp_2075_76
+"exploratory, not a test of H1",all_documents,True,hold,dovish_intensity,all_terms,False,5,0.8409344646574782,0.2631425242500833,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72;mp_2075_76
+"exploratory, not a test of H1",all_documents,True,hold,net_stance,all_terms,True,5,-0.030000000000000006,0.2543699699898812,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72;mp_2075_76
+"exploratory, not a test of H1",all_documents,True,hold,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,5,0.7091381432022839,0.226519800598888,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72;mp_2075_76
+"exploratory, not a test of H1",all_documents,True,hold,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,5,0.8409344646574782,0.2631425242500833,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72;mp_2075_76
+"exploratory, not a test of H1",all_documents,True,hold,net_stance_excluding_rate_terms,excluding_rate_terms,True,5,-0.059347123464770536,0.26552420013525685,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72;mp_2075_76
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,hike,hawkish_intensity,all_terms,False,2,0.4590083456062837,0.02429920210263045,mp_2067_68;mp_2069_70
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,hike,dovish_intensity,all_terms,False,2,0.7989690721649485,0.11976035322010743,mp_2067_68;mp_2069_70
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,hike,net_stance,all_terms,True,2,-0.3426573426573426,0.15823368530048615,mp_2067_68;mp_2069_70
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,hike,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,2,0.4590083456062837,0.02429920210263045,mp_2067_68;mp_2069_70
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,hike,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,2,0.7989690721649485,0.11976035322010743,mp_2067_68;mp_2069_70
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,hike,net_stance_excluding_rate_terms,excluding_rate_terms,True,2,-0.3426573426573426,0.15823368530048615,mp_2067_68;mp_2069_70
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,cut,hawkish_intensity,all_terms,False,1,0.8620689655172413,,mp_2072_73
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,cut,dovish_intensity,all_terms,False,1,0.3448275862068966,,mp_2072_73
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,cut,net_stance,all_terms,True,1,0.5555555555555556,,mp_2072_73
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,cut,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,1,0.8620689655172413,,mp_2072_73
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,cut,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,1,0.3448275862068966,,mp_2072_73
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,cut,net_stance_excluding_rate_terms,excluding_rate_terms,True,1,0.5555555555555556,,mp_2072_73
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,hold,hawkish_intensity,all_terms,False,4,0.6794147946189648,0.14908540342310792,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,hold,dovish_intensity,all_terms,False,4,0.8506333214635591,0.3028171042108451,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,hold,net_stance,all_terms,True,4,-0.0732142857142857,0.27170255595331566,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,hold,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,4,0.6190429998584698,0.11958565015724326,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,hold,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,4,0.8506333214635591,0.3028171042108451,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72
+"exploratory, not a test of H1",bank_rate 2066/67 to 2072/73,False,hold,net_stance_excluding_rate_terms,excluding_rate_terms,True,4,-0.10989819004524887,0.2774311907370863,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,hike,hawkish_intensity,all_terms,False,2,0.45706320384431975,0.1628931655424056,mp_2078_79;mp_2079_80
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,hike,dovish_intensity,all_terms,False,2,0.45706320384431975,0.1628931655424056,mp_2078_79;mp_2079_80
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,hike,net_stance,all_terms,True,2,-0.2,0.0,mp_2078_79;mp_2079_80
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,hike,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,2,0.37159311837423425,0.28376611959138814,mp_2078_79;mp_2079_80
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,hike,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,2,0.30006236014819704,0.18260635118129548,mp_2078_79;mp_2079_80
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,hike,net_stance_excluding_rate_terms,excluding_rate_terms,True,2,-0.2222222222222222,0.15713484026367722,mp_2078_79;mp_2079_80
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,cut,hawkish_intensity,all_terms,False,5,0.7328040597277174,0.41929819079486297,mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,cut,dovish_intensity,all_terms,False,5,1.197775871640559,0.46950861003421834,mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,cut,net_stance,all_terms,True,5,-0.32939393939393935,0.2518699578467992,mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,cut,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,5,0.5943957552294478,0.40739364688967766,mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,cut,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,5,0.5693494858685195,0.4289024692850233,mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,cut,net_stance_excluding_rate_terms,excluding_rate_terms,True,5,0.02539682539682544,0.5709433566059832,mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,hold,hawkish_intensity,all_terms,False,1,1.0695187165775402,,mp_2075_76
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,hold,dovish_intensity,all_terms,False,1,0.8021390374331551,,mp_2075_76
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,hold,net_stance,all_terms,True,1,0.1428571428571428,,mp_2075_76
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,hold,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,1,1.0695187165775402,,mp_2075_76
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,hold,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,1,0.8021390374331551,,mp_2075_76
+"exploratory, not a test of H1",repo_rate 2073/74 to 2082/83,False,hold,net_stance_excluding_rate_terms,excluding_rate_terms,True,1,0.1428571428571428,,mp_2075_76
