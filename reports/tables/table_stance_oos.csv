@@ -1,0 +1,37 @@
+design,rate_group,pooled_rate_types,measure,version,fit_n,fit_slope,fit_spearman_rho,fit_spearman_p_diagnostic,fit_residual_sd,fit_note
+dev_to_test,bank_rate,False,hawkish_intensity,all_terms,6,0.08650702358424028,0.2777460299317655,0.5940940162568629,0.2815131508706859,
+all,bank_rate,False,hawkish_intensity,all_terms,7,0.10126090208180921,0.23145502494313788,0.6175095401766969,0.25479911910726366,
+dev_to_test,bank_rate,False,dovish_intensity,all_terms,6,0.18498122234225195,0.37032803990902063,0.4699018628730875,0.5207290817351837,
+all,bank_rate,False,dovish_intensity,all_terms,7,0.16484375762049605,0.3857583749052298,0.39273490937224376,0.4687899546490007,
+dev_to_test,bank_rate,False,net_stance,all_terms,6,-0.018328840970350337,-0.2777460299317655,0.5940940162568629,0.6306480983214687,
+all,bank_rate,False,net_stance,all_terms,7,-0.010678210678210667,-0.27247463045653303,0.5544108085793621,0.5644316699226589,
+dev_to_test,bank_rate,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,6,0.08650702358424028,0.2777460299317655,0.5940940162568629,0.2815131508706859,
+all,bank_rate,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.10126090208180921,0.23145502494313788,0.6175095401766969,0.25479911910726366,
+dev_to_test,bank_rate,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,6,0.18498122234225195,0.37032803990902063,0.4699018628730875,0.5207290817351837,
+all,bank_rate,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.16484375762049605,0.3857583749052298,0.39273490937224376,0.4687899546490007,
+dev_to_test,bank_rate,False,net_stance_excluding_rate_terms,excluding_rate_terms,6,-0.018328840970350337,-0.2777460299317655,0.5940940162568629,0.6306480983214687,
+all,bank_rate,False,net_stance_excluding_rate_terms,excluding_rate_terms,7,-0.010678210678210667,-0.27247463045653303,0.5544108085793621,0.5644316699226589,
+dev_to_test,repo_rate,False,hawkish_intensity,all_terms,1,,,,,fewer than 3 documents with a value
+all,repo_rate,False,hawkish_intensity,all_terms,9,0.11768073515077898,0.45116596130213676,0.22286923675650122,0.2930056341780736,
+dev_to_test,repo_rate,False,dovish_intensity,all_terms,1,,,,,fewer than 3 documents with a value
+all,repo_rate,False,dovish_intensity,all_terms,9,0.13087514796496616,0.09830496196132975,0.8013405506604883,0.40395930805766034,
+dev_to_test,repo_rate,False,net_stance,all_terms,1,,,,,fewer than 3 documents with a value
+all,repo_rate,False,net_stance,all_terms,9,0.059587251828631144,0.287577486273949,0.45303938687944983,0.2642533403493216,
+dev_to_test,repo_rate,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,1,,,,,fewer than 3 documents with a value
+all,repo_rate,False,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,9,-0.033733717898614395,-0.2179805678272964,0.5731431760687145,0.18977385533978586,
+dev_to_test,repo_rate,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,1,,,,,fewer than 3 documents with a value
+all,repo_rate,False,dovish_intensity_excluding_rate_terms,excluding_rate_terms,9,0.056653169494259956,0.1957890020745122,0.6136644393368814,0.32661325189901175,
+dev_to_test,repo_rate,False,net_stance_excluding_rate_terms,excluding_rate_terms,1,,,,,fewer than 3 documents with a value
+all,repo_rate,False,net_stance_excluding_rate_terms,excluding_rate_terms,9,-0.03316912972085386,-0.19115831652398646,0.622239794121981,0.5712987576373485,
+dev_to_test,all_rate_types,True,hawkish_intensity,all_terms,7,0.0880413782875433,0.3742405942825599,0.40820942711033764,0.2517959923764539,
+all,all_rate_types,True,hawkish_intensity,all_terms,16,0.06524889223900215,0.3928700241724324,0.1322463163730751,0.26567835669515494,
+dev_to_test,all_rate_types,True,dovish_intensity,all_terms,7,0.021090939042334576,0.018712029714127994,0.9682390328158418,0.48375979465291435,
+all,all_rate_types,True,dovish_intensity,all_terms,16,-0.007024563833896958,-0.17029347055383,0.5283340578188934,0.4435566034783942,
+dev_to_test,all_rate_types,True,net_stance,all_terms,7,0.1024045261669024,-0.05664411840370208,0.9039921543417068,0.5722339130876269,
+all,all_rate_types,True,net_stance,all_terms,16,0.13632725962475065,0.44605155120475065,0.08331470677206755,0.4038148122517197,
+dev_to_test,all_rate_types,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.0880413782875433,0.3742405942825599,0.40820942711033764,0.2517959923764539,
+all,all_rate_types,True,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.045623874224669514,0.30795013985805936,0.24590493720569864,0.2233388137808022,
+dev_to_test,all_rate_types,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,7,0.021090939042334576,0.018712029714127994,0.9682390328158418,0.48375979465291435,
+all,all_rate_types,True,dovish_intensity_excluding_rate_terms,excluding_rate_terms,16,0.050141689835987734,0.19195360496637856,0.47634293524136206,0.3666786009156639,
+dev_to_test,all_rate_types,True,net_stance_excluding_rate_terms,excluding_rate_terms,7,0.1024045261669024,-0.05664411840370208,0.9039921543417068,0.5722339130876269,
+all,all_rate_types,True,net_stance_excluding_rate_terms,excluding_rate_terms,16,0.06807380857560069,0.18906654974495518,0.4831252264152702,0.5422795165777026,

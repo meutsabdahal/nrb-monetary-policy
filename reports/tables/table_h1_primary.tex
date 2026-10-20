@@ -1,0 +1,29 @@
+\begin{table}[htbp]
+\centering
+\caption{H1 primary: stance and the policy rate level (p-values diagnostic)}
+\label{tab:table_h1_primary}
+\begin{tabular}{lllllllllllll}
+\toprule
+group & pooled\_rate\_types & measure & version & secondary & n & spearman\_rho & spearman\_p\_diagnostic & pearson\_r & pearson\_p\_diagnostic & loo\_spearman\_min & loo\_spearman\_max & spearman\_sign\_flipped\_by \\
+\midrule
+all\_documents & yes & hawkish\_intensity & all\_terms & no & 16 & 0.393 & 0.132 & 0.380 & 0.146 & 0.314 & 0.615 & -- \\
+all\_documents & yes & dovish\_intensity & all\_terms & no & 16 & -0.170 & 0.528 & -0.027 & 0.922 & -0.359 & -0.027 & -- \\
+all\_documents & yes & net\_stance & all\_terms & yes & 16 & 0.446 & 0.083 & 0.492 & 0.053 & 0.343 & 0.639 & -- \\
+all\_documents & yes & hawkish\_intensity\_excluding\_rate\_terms & excluding\_rate\_terms & no & 16 & 0.308 & 0.246 & 0.324 & 0.221 & 0.183 & 0.507 & -- \\
+all\_documents & yes & dovish\_intensity\_excluding\_rate\_terms & excluding\_rate\_terms & no & 16 & 0.192 & 0.476 & 0.223 & 0.406 & 0.049 & 0.383 & -- \\
+all\_documents & yes & net\_stance\_excluding\_rate\_terms & excluding\_rate\_terms & yes & 16 & 0.189 & 0.483 & 0.206 & 0.445 & 0.053 & 0.355 & -- \\
+bank\_rate 2066/67 to 2072/73 & no & hawkish\_intensity & all\_terms & no & 7 & 0.231 & 0.618 & 0.263 & 0.568 & -0.062 & 0.679 & mp\_2070\_71;mp\_2071\_72 \\
+bank\_rate 2066/67 to 2072/73 & no & dovish\_intensity & all\_terms & no & 7 & 0.386 & 0.393 & 0.235 & 0.612 & 0.185 & 0.926 & -- \\
+bank\_rate 2066/67 to 2072/73 & no & net\_stance & all\_terms & yes & 7 & -0.272 & 0.554 & -0.013 & 0.978 & -0.751 & 0.000 & -- \\
+bank\_rate 2066/67 to 2072/73 & no & hawkish\_intensity\_excluding\_rate\_terms & excluding\_rate\_terms & no & 7 & 0.231 & 0.618 & 0.263 & 0.568 & -0.062 & 0.679 & mp\_2070\_71;mp\_2071\_72 \\
+bank\_rate 2066/67 to 2072/73 & no & dovish\_intensity\_excluding\_rate\_terms & excluding\_rate\_terms & no & 7 & 0.386 & 0.393 & 0.235 & 0.612 & 0.185 & 0.926 & -- \\
+bank\_rate 2066/67 to 2072/73 & no & net\_stance\_excluding\_rate\_terms & excluding\_rate\_terms & yes & 7 & -0.272 & 0.554 & -0.013 & 0.978 & -0.751 & 0.000 & -- \\
+repo\_rate 2073/74 to 2082/83 & no & hawkish\_intensity & all\_terms & no & 9 & 0.451 & 0.223 & 0.479 & 0.193 & 0.233 & 0.627 & -- \\
+repo\_rate 2073/74 to 2082/83 & no & dovish\_intensity & all\_terms & no & 9 & 0.098 & 0.801 & 0.402 & 0.283 & -0.167 & 0.352 & mp\_2078\_79;mp\_2080\_81 \\
+repo\_rate 2073/74 to 2082/83 & no & net\_stance & all\_terms & yes & 9 & 0.288 & 0.453 & 0.293 & 0.445 & 0.056 & 0.599 & -- \\
+repo\_rate 2073/74 to 2082/83 & no & hawkish\_intensity\_excluding\_rate\_terms & excluding\_rate\_terms & no & 9 & -0.218 & 0.573 & -0.234 & 0.544 & -0.636 & -0.043 & -- \\
+repo\_rate 2073/74 to 2082/83 & no & dovish\_intensity\_excluding\_rate\_terms & excluding\_rate\_terms & no & 9 & 0.196 & 0.614 & 0.229 & 0.553 & -0.012 & 0.417 & mp\_2080\_81 \\
+repo\_rate 2073/74 to 2082/83 & no & net\_stance\_excluding\_rate\_terms & excluding\_rate\_terms & yes & 9 & -0.191 & 0.622 & -0.079 & 0.841 & -0.621 & -0.033 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -33,6 +33,7 @@ from nrbnlp.stance import VERSIONS, load_lexicon, versioned
 from nrbnlp.stance_oos import MEASURES
 from nrbnlp.thesis_outputs import (
     plot_table,
+    read_report,
     robustness_display,
     robustness_table,
     save_figure,
@@ -76,7 +77,7 @@ def main() -> int:
             print(f"  {line}", file=sys.stderr)
         return 1
 
-    load = {name: pd.read_csv(config.path(path)) for name, path in reports.items()}
+    load = {name: read_report(config.path(path)) for name, path in reports.items()}
     problems = []
     stance = load["stance scores"]
     if (stance["lexicon_sha256"].astype(str) != lexicon.digest).any():
@@ -237,7 +238,7 @@ def main() -> int:
     if mt_path.is_file():
         built.append(
             (
-                pd.read_csv(mt_path),
+                read_report(mt_path),
                 t["mt_check"],
                 "Translation check, an optional robustness check (p-values diagnostic)",
             )

@@ -1,0 +1,55 @@
+group,pooled_rate_types,rate_direction,measure,version,secondary,n,mean,sd,doc_ids
+all_documents,True,hike,hawkish_intensity,all_terms,False,4,0.531177515141309,0.24927895439270714,mp_2067_68;mp_2069_70;mp_2078_79;mp_2079_80
+all_documents,True,hike,dovish_intensity,all_terms,False,4,0.6118492924619559,0.17786107295736836,mp_2067_68;mp_2069_70;mp_2078_79;mp_2079_80
+all_documents,True,hike,net_stance,all_terms,True,4,-0.2857142857142857,0.21124831440779843,mp_2067_68;mp_2069_70;mp_2078_79;mp_2079_80
+all_documents,True,hike,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,4,0.43683789249979943,0.2037241052458326,mp_2067_68;mp_2069_70;mp_2078_79;mp_2079_80
+all_documents,True,hike,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,4,0.5175096698204464,0.17689788573064577,mp_2067_68;mp_2069_70;mp_2078_79;mp_2079_80
+all_documents,True,hike,net_stance_excluding_rate_terms,excluding_rate_terms,True,4,-0.319047619047619,0.2035957935850662,mp_2067_68;mp_2069_70;mp_2078_79;mp_2079_80
+all_documents,True,cut,hawkish_intensity,all_terms,False,6,0.5342640220110727,0.2875895635482932,mp_2072_73;mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+all_documents,True,cut,dovish_intensity,all_terms,False,6,1.0220816601332212,0.4275439512148153,mp_2072_73;mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+all_documents,True,cut,net_stance,all_terms,True,6,-0.3113275613275613,0.3444332152074417,mp_2072_73;mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+all_documents,True,cut,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,6,0.41478970898837253,0.11500262127838862,mp_2072_73;mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+all_documents,True,cut,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,6,0.5911579855029502,0.3677209500991632,mp_2072_73;mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+all_documents,True,cut,net_stance_excluding_rate_terms,excluding_rate_terms,True,6,-0.06031746031746029,0.6091268548678835,mp_2072_73;mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+all_documents,True,hold,hawkish_intensity,all_terms,False,5,0.6221501552567643,0.2407748713528124,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72;mp_2075_76
+all_documents,True,hold,dovish_intensity,all_terms,False,5,0.6559048846345641,0.5404567757957423,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72;mp_2075_76
+all_documents,True,hold,net_stance,all_terms,True,5,0.06666666666666668,0.5477225575051662,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72;mp_2075_76
+all_documents,True,hold,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,5,0.6221501552567643,0.2407748713528124,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72;mp_2075_76
+all_documents,True,hold,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,5,0.6559048846345641,0.5404567757957423,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72;mp_2075_76
+all_documents,True,hold,net_stance_excluding_rate_terms,excluding_rate_terms,True,5,0.06666666666666668,0.5477225575051662,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72;mp_2075_76
+bank_rate 2066/67 to 2072/73,False,hike,hawkish_intensity,all_terms,False,2,0.3239857093916703,0.1190450412216377,mp_2067_68;mp_2069_70
+bank_rate 2066/67 to 2072/73,False,hike,dovish_intensity,all_terms,False,2,0.6658346791954192,0.07578739542889142,mp_2067_68;mp_2069_70
+bank_rate 2066/67 to 2072/73,False,hike,net_stance,all_terms,True,2,-0.3714285714285714,0.3232488142567075,mp_2067_68;mp_2069_70
+bank_rate 2066/67 to 2072/73,False,hike,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,2,0.3239857093916703,0.1190450412216377,mp_2067_68;mp_2069_70
+bank_rate 2066/67 to 2072/73,False,hike,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,2,0.6658346791954192,0.07578739542889142,mp_2067_68;mp_2069_70
+bank_rate 2066/67 to 2072/73,False,hike,net_stance_excluding_rate_terms,excluding_rate_terms,True,2,-0.3714285714285714,0.3232488142567075,mp_2067_68;mp_2069_70
+bank_rate 2066/67 to 2072/73,False,cut,hawkish_intensity,all_terms,False,1,0.6389776357827476,,mp_2072_73
+bank_rate 2066/67 to 2072/73,False,cut,dovish_intensity,all_terms,False,1,0.6389776357827476,,mp_2072_73
+bank_rate 2066/67 to 2072/73,False,cut,net_stance,all_terms,True,1,0.3333333333333333,,mp_2072_73
+bank_rate 2066/67 to 2072/73,False,cut,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,1,0.6389776357827476,,mp_2072_73
+bank_rate 2066/67 to 2072/73,False,cut,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,1,0.6389776357827476,,mp_2072_73
+bank_rate 2066/67 to 2072/73,False,cut,net_stance_excluding_rate_terms,excluding_rate_terms,True,1,0.3333333333333333,,mp_2072_73
+bank_rate 2066/67 to 2072/73,False,hold,hawkish_intensity,all_terms,False,4,0.6829907243739857,0.2293895214765382,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72
+bank_rate 2066/67 to 2072/73,False,hold,dovish_intensity,all_terms,False,4,0.6304871663992657,0.6206053222481892,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72
+bank_rate 2066/67 to 2072/73,False,hold,net_stance,all_terms,True,4,0.16666666666666669,0.5773502691896257,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72
+bank_rate 2066/67 to 2072/73,False,hold,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,4,0.6829907243739857,0.2293895214765382,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72
+bank_rate 2066/67 to 2072/73,False,hold,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,4,0.6304871663992657,0.6206053222481892,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72
+bank_rate 2066/67 to 2072/73,False,hold,net_stance_excluding_rate_terms,excluding_rate_terms,True,4,0.16666666666666669,0.5773502691896257,mp_2066_67;mp_2068_69;mp_2070_71;mp_2071_72
+repo_rate 2073/74 to 2082/83,False,hike,hawkish_intensity,all_terms,False,2,0.7383693208909475,0.023119082826070628,mp_2078_79;mp_2079_80
+repo_rate 2073/74 to 2082/83,False,hike,dovish_intensity,all_terms,False,2,0.5578639057284926,0.2783922890306005,mp_2078_79;mp_2079_80
+repo_rate 2073/74 to 2082/83,False,hike,net_stance,all_terms,True,2,-0.2,0.0,mp_2078_79;mp_2079_80
+repo_rate 2073/74 to 2082/83,False,hike,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,2,0.5496900756079286,0.24371366479149453,mp_2078_79;mp_2079_80
+repo_rate 2073/74 to 2082/83,False,hike,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,2,0.3691846604454737,0.011559541413035314,mp_2078_79;mp_2079_80
+repo_rate 2073/74 to 2082/83,False,hike,net_stance_excluding_rate_terms,excluding_rate_terms,True,2,-0.26666666666666666,0.09428090415820632,mp_2078_79;mp_2079_80
+repo_rate 2073/74 to 2082/83,False,cut,hawkish_intensity,all_terms,False,5,0.5133212992567378,0.31637827683745157,mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+repo_rate 2073/74 to 2082/83,False,cut,dovish_intensity,all_terms,False,5,1.098702465003316,0.42949002285665727,mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+repo_rate 2073/74 to 2082/83,False,cut,net_stance,all_terms,True,5,-0.44025974025974024,0.15367660505481717,mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+repo_rate 2073/74 to 2082/83,False,cut,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,5,0.36995212362949753,0.038130508389183464,mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+repo_rate 2073/74 to 2082/83,False,cut,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,5,0.5815940554469907,0.4102893561151989,mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+repo_rate 2073/74 to 2082/83,False,cut,net_stance_excluding_rate_terms,excluding_rate_terms,True,5,-0.13904761904761903,0.6459923547914322,mp_2076_77;mp_2077_78;mp_2080_81;mp_2081_82;mp_2082_83
+repo_rate 2073/74 to 2082/83,False,hold,hawkish_intensity,all_terms,False,1,0.3787878787878788,,mp_2075_76
+repo_rate 2073/74 to 2082/83,False,hold,dovish_intensity,all_terms,False,1,0.7575757575757576,,mp_2075_76
+repo_rate 2073/74 to 2082/83,False,hold,net_stance,all_terms,True,1,-0.3333333333333333,,mp_2075_76
+repo_rate 2073/74 to 2082/83,False,hold,hawkish_intensity_excluding_rate_terms,excluding_rate_terms,False,1,0.3787878787878788,,mp_2075_76
+repo_rate 2073/74 to 2082/83,False,hold,dovish_intensity_excluding_rate_terms,excluding_rate_terms,False,1,0.7575757575757576,,mp_2075_76
+repo_rate 2073/74 to 2082/83,False,hold,net_stance_excluding_rate_terms,excluding_rate_terms,True,1,-0.3333333333333333,,mp_2075_76

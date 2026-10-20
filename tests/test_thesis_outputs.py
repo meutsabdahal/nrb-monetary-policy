@@ -30,6 +30,7 @@ from nrbnlp.thesis_outputs import (
     latex_escape,
     latex_table,
     plot_table,
+    read_report,
     robustness_display,
     robustness_table,
     save_figure,
@@ -321,6 +322,16 @@ def test_script_builds_every_figure_and_table(tmp_path, monkeypatch, capsys):
         assert set(pd.read_csv(tables / f"table_{stem}.csv")["version"]) == set(VERSIONS)
     agreement = pd.read_csv(tables / "table_agreement.csv")
     assert set(agreement["version"].dropna()) == set(VERSIONS)
+    # A table copied whole from a report holds the report's values exactly.
+    source = (tmp_path / "reports" / "agreement.csv").read_text(encoding="utf-8")
+    assert (tables / "table_agreement.csv").read_text(encoding="utf-8") == source
+
+
+def test_reports_are_read_with_every_float_exact(tmp_path):
+    path = tmp_path / "report.csv"
+    path.write_text("x\n0.08650702358424028\n", encoding="utf-8")
+    assert pd.read_csv(path)["x"][0] != 0.08650702358424028  # the default parser drifts
+    assert read_report(path)["x"][0] == 0.08650702358424028
 
 
 def test_script_adds_the_translation_check_when_it_has_run(tmp_path, monkeypatch):

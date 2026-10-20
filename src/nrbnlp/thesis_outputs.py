@@ -70,6 +70,15 @@ def latex_table(frame: pd.DataFrame, caption: str, label: str, digits: int = 3) 
     return "\n".join(lines) + "\n"
 
 
+def read_report(path: Path) -> pd.DataFrame:
+    """An earlier script's CSV, every float read back exactly as written.
+
+    pandas' default parser can change a float's last digit; a table copied from a report
+    must hold the report's values, so floats are parsed round trip.
+    """
+    return pd.read_csv(path, float_precision="round_trip")
+
+
 def write_table(frame: pd.DataFrame, stem: str, caption: str, folder: Path) -> list[Path]:
     """frame as folder/stem.csv and folder/stem.tex; returns both paths."""
     folder.mkdir(parents=True, exist_ok=True)

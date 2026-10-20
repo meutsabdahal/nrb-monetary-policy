@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+\centering
+\caption{Agreement between instruments; no instrument is ground truth (p-values diagnostic)}
+\label{tab:table_agreement}
+\begin{tabular}{lllllllllllll}
+\toprule
+comparison & version & instrument\_a & instrument\_b & n & spearman\_rho & spearman\_p\_diagnostic & pearson\_r & pearson\_p\_diagnostic & note & alignment & reference\_a & reference\_b \\
+\midrule
+finbert\_score\_vs\_net\_stance & all\_terms & finbert\_score & net\_stance & 17 & -0.279 & 0.277 & -0.131 & 0.617 & -- & -1 & 0.192 & -0.197 \\
+finbert\_score\_vs\_net\_stance\_excluding\_rate\_terms & excluding\_rate\_terms & finbert\_score & net\_stance\_excluding\_rate\_terms & 17 & -0.006 & 0.981 & 0.147 & 0.573 & -- & -1 & 0.192 & -0.116 \\
+finbert\_neutral\_vs\_lm\_uncertainty & -- & finbert\_neutral\_share & lm\_uncertainty & 17 & -0.767 & 0.000 & -0.759 & 0.000 & -- & -1 & 0.544 & 0.004 \\
+\bottomrule
+\end{tabular}
+\end{table}
