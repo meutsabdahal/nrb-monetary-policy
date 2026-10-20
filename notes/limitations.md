@@ -52,3 +52,11 @@ This is the single list of limitations the thesis states. Started on 2026-10-18 
 
 16. **"cut" and "downward" are withheld by R1.** Each has 1 occurrence in the body of the lexicon_dev prose, below R1's minimum of 2, so neither is a direction word: "the policy rate was cut" scores nothing. (`2026-10-19_r1-body-and-exclusions.md`; decision log, seventh amendment, G5.)
 17. **Most instrument occurrences score nothing, and instrument purities rest on few hits.** On the body of the lexicon_dev prose, 89 of the 111 instrument occurrences (80%) score nothing, because no direction word or hold word falls within the 12-token window. The five two-way instruments have 1 to 7 scored hits each, so each purity rests on 1 to 7 judged rows. (`2026-10-19_r6-worksheet.md`, `reports/r6_summary.csv`.)
+18. **The excluding-rate-terms version re-pairs freed direction words.** Removing the rate terms (S12) lets other instruments take the direction words they held. One development hit is wrong because of this:
+    - In mp_2067_68, segment 367, "refinance rate" takes "increased" and scores hawkish.
+    - The refinance rate was in fact reduced (segment 381 of the same statement).
+    - In the all-terms version the same direction word goes to "bank rate", a correct hit (R6 row judged y). (`2026-10-20_stance-oos-heldout.md`.)
+
+## Held-out stance test
+
+19. **The held-out test is informative for the bank_rate era only.** The development set holds only one repo_rate statement with a level (mp_2075_76). So 8 of the 9 held-out statements have no within-era prediction; only the flagged pooled fit predicts them. (`2026-10-20_stance-oos-heldout.md`, `reports/stance_oos_heldout.md`.)
