@@ -15,7 +15,7 @@ This is the single list of limitations the thesis states. Started on 2026-10-18 
 
 ## Comparability across years
 
-6. **Comparability depends on the length measure.** Measured in prose segments instead of words, mp_2080_81 is 0.498 of the median, just under half. (Summary item 28; `2026-10-16_comparability.md`.)
+6. **Comparability depends on the length measure.** Measured in prose segments instead of words, mp_2080_81 is 0.494 of the median, just under half (289 of 585 segments). This covers all 17 statements; the first figure, 0.498, covered the 15 available before mp_2066_67 and mp_2068_69 were added. (Summary item 28; `2026-10-16_comparability.md`, `reports/comparability.csv`.)
 7. **The statements' structure changes over the years.** Outlook headings appear only from 2077/78, and the stance section shrinks after 2080/81. (Summary item 29; `2026-10-18_section-detection.md`.)
 
 ## Corpus and split
