@@ -38,3 +38,43 @@
 - **Still local:** the folder is still git-ignored (`data/processed/`), so the move changes nothing in git.
 - **Left in place:** `data/processed/` now holds this pipeline's seven outputs and the archive folder.
 - **Decision:** the files are kept, set apart. Nothing was deleted.
+
+## 3. The README rewritten
+
+- **The user's answers** (asked because the repository does not hold them, AGENTS.md section 1):
+  - no programme, university or supervisor line;
+  - licence MIT, copyright Utsab Dahal;
+  - citation year 2026.
+
+  The citation is therefore a `@misc` entry: author, title, year and the repository's URL (the git remote).
+- **`README.md`,** about 175 lines, holds:
+  - the title, the author and a one-paragraph summary;
+  - the hypotheses, as AGENTS.md states them;
+  - the key findings, each with a link to its table or figure;
+  - a ten-step method;
+  - reproducibility: requirements, data to supply, commands, about 21 minutes, and what was verified on one machine;
+  - the human decision points, as a record with dates;
+  - the outputs, the limitations, the layout, the citation and the licence.
+- **Where the findings come from.** Every figure was copied from the committed outputs and logs; none was recomputed:
+  - **H1:** pooled rho 0.39 and -0.17 over 16 statements, with no diagnostic p-value below 0.05 (`table_h1_primary`); signs reversing in `table_robustness`.
+  - **H2:** d -0.73, interval -1.96 to -0.01 (`table_h2`); the same sign in the document scope and the variant, both of whose intervals include zero; the trend rho -0.46 and the neighbour differences (`h2_exploratory.md`).
+  - **Agreement:** -0.77, -0.28 and -0.01 (`table_agreement`).
+- **The decision dates** come from the logs and the commits:
+  - registry facts, `5a02d4d`, 2026-10-19;
+  - the freeze, `fc8ca44`, 2026-10-19;
+  - shocks listed 2026-10-18 and confirmed 2026-10-19;
+  - held-out variants decided 2026-10-18 and set 2026-10-20;
+  - the "may" sample, `d1230f6`, 2026-10-19;
+  - the R6 worksheet, 2026-10-19.
+- **New `docs/methods.md`:** the design choices, the step table, the make targets, the configuration keys by section, the guards each step enforces, reproduction, and where each thesis output comes from. Each guard statement was checked against the scripts; two were corrected while writing (which steps check the digest before reading rates, and 07's refusal).
+- **New `docs/decisions.md`:**
+  - a pointer to the decision log, with its 16 decisions and 13 amendments listed from the log's own headings;
+  - the other logs that record a decision.
+- **New `LICENSE`:** the MIT text.
+- **`tests/test_tracked_folders.py`** now also checks that `docs/` is not git-ignored.
+- **Checks:**
+  - all 33 relative links in the three documents resolve;
+  - no dashes;
+  - 533 tests pass, and ruff is clean.
+- **Decision:** the README is the concise entry point, and the detail is in `docs/`.
+- **Caveat:** "about two screens" depends on the screen; the README is about 175 lines, most of them short.

@@ -9,7 +9,13 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 # The tracked data named in AGENTS.md, and the experiment logs, tracked since
 # notes/experiments/ was un-ignored on 2026-10-18.
-TRACKED = ("data/stance_lexicon", "data/registry", "data/baselines", "notes/experiments")
+TRACKED = (
+    "data/stance_lexicon",
+    "data/registry",
+    "data/baselines",
+    "notes/experiments",
+    "docs",
+)
 
 pytestmark = pytest.mark.skipif(
     shutil.which("git") is None or not (ROOT / ".git").exists(), reason="needs a git checkout"

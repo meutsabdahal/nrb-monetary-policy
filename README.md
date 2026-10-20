@@ -1,218 +1,176 @@
-# NRB monetary policy statements: stance and epistemic uncertainty
+# A Longitudinal Natural Language Processing Analysis of Nepal Rastra Bank Monetary Policy Documents to Quantify Policy Stance and Epistemic Uncertainty
 
-Code for the MSc thesis "A Longitudinal Natural Language Processing Analysis of Nepal
-Rastra Bank Monetary Policy Documents to Quantify Policy Stance and Epistemic
-Uncertainty".
+**Author:** Utsab Dahal · MSc thesis, 2026
 
-## Purpose
+This repository measures two constructs in the 17 annual English monetary policy statements
+of Nepal Rastra Bank (NRB), FY 2066/67 to 2082/83 (2009/10 to 2025/26):
 
-This is a measurement study, not a forecasting one. It builds and checks two text
-measures over NRB's annual English monetary policy statements, FY 2066/67 to 2082/83
-(2009/10 to 2025/26), 17 statements:
+- **Policy stance:** hawkish against dovish, measured with a rule-governed lexicon as
+  hawkish and dovish intensity per 100 prose segments.
+- **Epistemic uncertainty:** the share of words on the Loughran-McDonald Uncertainty
+  list.
 
-- **Policy stance (hawkish against dovish).** A rule-governed lexicon gives hawkish and
-  dovish intensity, each per 100 prose segments, reported separately. Net stance is a
-  secondary figure. The inclusion rules, the scoring spec and the terms are in
-  `data/stance_lexicon/hawkish_dovish.yaml`.
-- **Epistemic uncertainty.** The Loughran-McDonald Uncertainty word list gives the share
-  of prose words, with no stopword removal. A word counts only when its dictionary year
-  is positive, and "may" the month counts in no list (`lm` in config). Modal confidence
-  is reported, as a descriptive figure only.
+FinBERT is run for comparison only. It is a measurement study, not a forecasting one. The
+lexicon was derived blind to rates on seven development statements, then frozen and tested
+once on nine held-out statements. Every result is reported in the primary scope (the
+statement body) and checked against the whole document. Neither construct is treated as
+sentiment or tone.
 
-Neither measure is sentiment or tone. FinBERT (ProsusAI/finbert, inference only) is a
-comparison instrument, never ground truth.
+## Research questions and hypotheses
 
 - **H1 (primary):** text-measured stance relates to the level of the policy rate. Its
-  relation to the next rate change is exploratory only.
-- **H2:** uncertainty is higher in shock statements. The effect size is Cohen's d.
+  relation to the direction of the next policy move is exploratory only.
+- **H2:** epistemic uncertainty is higher in shock periods (the 2015 earthquake; COVID-19,
+  2020/21). The effect size is Cohen's d.
 
-Every p-value in the outputs is labelled diagnostic. The stated limitations are in
-`notes/limitations.md`, and every run is logged in `notes/experiments/`.
+Every p-value is diagnostic, not a test: the statements are a short yearly series.
 
-## Design choices that shape every result
+## Key findings
 
-- **The body is the primary scoring scope.** LM, the stance lexicon and FinBERT score
-  the prose segments in `scoring_scope`.
-  - **`body`, the primary scope:** prose in numbered paragraphs inside the statement
-    body, without headings, the contents or back matter.
-  - **`document`:** every prose segment, the step 4.2 check (decision 7). `make
-    document-scope` runs it, and `make all` includes it.
-  - **Separate outputs:** every output that depends on the scope is written with
-    `_document` in its name, so the body outputs are never replaced.
-- **Two stance versions (S12).** Every stance figure is given twice:
-  - with all terms;
-  - excluding the rate terms ("bank rate", "policy rate", `stance.rate_terms`), with
-    names ending in `_excluding_rate_terms`.
+- **H1 is not supported, and the correlations are not robust.**
+  - **The level relation:** Spearman's rho with the policy rate level is 0.39 for hawkish
+    intensity and -0.17 for dovish intensity, over 16 statements with a fixed rate. No
+    diagnostic p-value is below 0.05, pooled or within either rate era
+    ([table](reports/tables/table_h1_primary.csv),
+    [figure](reports/figures/fig_stance_policy_rate.png)).
+  - **The sign is unstable.** It reverses with the document scope, with a shorter
+    direction window, and with single direction words dropped
+    ([table](reports/tables/table_robustness.csv),
+    [figure](reports/figures/fig_robustness.png)).
+  - **The held-out test** has a within-era prediction for one statement only
+    ([summary](reports/stance_oos_heldout.md)).
+- **H2 is not supported.**
+  - **The contrast:** shock statements carry less LM uncertainty than stable ones:
+    d = -0.73, 95% bootstrap interval -1.96 to -0.01, with 3 shock and 14 stable statements
+    ([table](reports/tables/table_h2.csv),
+    [figure](reports/figures/fig_uncertainty_shocks.png)).
+  - **The same sign holds** in the document scope and without the risk words, where
+    both intervals include zero ([variant](reports/h2_excluding_risk.md)).
+  - **A confound (exploratory):** the contrast is confounded with a downward trend in
+    uncertainty, rho -0.46 with the fiscal year. Against their two neighbours on each
+    side, the shock statements show no consistent rise
+    ([exploratory](reports/h2_exploratory.md)).
+- **Agreement between instruments.**
+  - **FinBERT and LM:** FinBERT's neutral share falls as LM uncertainty rises, rho -0.77
+    over 17 statements.
+  - **FinBERT and net stance:** FinBERT's document score barely tracks net stance: rho
+    -0.28 with all terms, -0.01 without the rate terms
+    ([table](reports/tables/table_agreement.csv),
+    [figure](reports/figures/fig_agreement.png)).
 
-  Without the rate terms, another instrument can take a freed direction word
-  (limitation 18).
-- **A frozen lexicon and a pinned derivation set.**
-  - **The split:** lexicon_dev and lexicon_test (`splits`) were drawn once, on
-    2026-10-16, and are never edited.
-  - **The derivation set:** the lexicon was derived and audited on the 7 lexicon_dev
-    statements in `splits.lexicon_derivation_docs`. mp_2066_67, whose PDF was found
-    after the freeze, is lexicon_dev for the analysis but took no part in deriving the
-    lexicon.
-  - **The freeze:** the lexicon is frozen as `40b1dd07b762`
-    (`stance.frozen_lexicon_sha256`, git tag `lexicon-v1-frozen`).
-  - **The one held-out test:** held-out statements were scored once with it, in step
-    8.10. Any later run of 09 reproduces that scoring with the same frozen lexicon; it
-    is not a new held-out test.
-- **The translation check is dropped.** IndicTrans2 on the Nepali originals was planned
-  as an optional robustness check. The Nepali PDFs use the legacy Preeti font, so their
-  text extracts as Latin letters, not Devanagari, and the audit in `13_mt_check.py`
-  stops there (decision 10). It runs only through `make mt-check`, never in `make all`,
-  and the thesis does not use it.
+## Method in brief
 
-## Data you must supply
+1. **Registry:** one row per statement, with policy facts entered by hand from NRB sources and validated.
+2. **Extraction:** English text from the PDFs with pdfplumber; sideways pages are flagged.
+3. **Segmentation:** sentences, prose against debris, and sections from the statements' own headings.
+4. **Body scope:** prose in the numbered paragraphs of the statement body is the primary scope; every prose segment is the check.
+5. **LM uncertainty:** the Uncertainty word share, with no stopword removal and positive dictionary years only; "may" the month counts in no list.
+6. **Stance lexicon:**
+   - **Derivation:** rules R1 to R6, applied to seven development statements, with no rate data read.
+   - **Audit:** an audit of judged hits.
+   - **Freeze:** sha256 `40b1dd07b762`, tag `lexicon-v1-frozen`.
+   - **Two versions:** every figure is reported with all terms and excluding the rate terms.
+7. **FinBERT:** ProsusAI/finbert at a pinned revision, inference only, as a comparison instrument.
+8. **Held-out test:** nine held-out statements are scored once with the frozen lexicon, against fits on the development set.
+9. **Analyses:** H1 (Spearman and Pearson, leave-one-out), H2 (Cohen's d, seeded bootstrap, leave-one-out), and agreement between instruments.
+10. **Sensitivity:** the direction window (8, 12, 16 tokens), each term dropped, the document scope, and H2 without RISK, RISKS and RISKY.
 
-None of these are in the repository.
+Details, configuration keys and the guards each step enforces are in
+[docs/methods.md](docs/methods.md).
 
-| what | where | notes |
+## Reproducibility
+
+- **Requirements:**
+  - [uv](https://docs.astral.sh/uv/) and Python 3.11 or later (verified with 3.14);
+  - a CPU (PyTorch is installed CPU-only);
+  - internet access for the first `uv sync`, and for FinBERT's one-time download at its
+    pinned revision.
+- **Data you must supply:**
+  - the 17 English statement PDFs in `data/raw/en/`, named as `registry.pdf_name` in
+    [config/config.yaml](config/config.yaml);
+  - the licensed Loughran-McDonald Master Dictionary CSV in `data/lexicons/`.
+- **Run:**
+
+  ```
+  uv sync --locked --all-groups
+  make all PY="uv run --locked python"
+  ```
+
+- **Runtime:** about 21 minutes on one laptop CPU.
+- **Verified on 2026-10-20.** From a fresh clone with an environment built only from
+  `uv.lock`, every CSV, LaTeX table, PNG and PDF that `make all` writes came out byte
+  for byte as committed. The Markdown summaries differ only in their timestamp line
+  ([log](notes/experiments/2026-10-20_clean-rerun.md)). This was checked on one machine
+  only.
+
+## Human decision points
+
+The pipeline stops at these points by design, and runs on only once a person's decision
+is recorded in a tracked file. All are recorded.
+
+| decision | recorded in | status |
 |---|---|---|
-| English statement PDFs | `data/raw/en/` | Named as `registry.pdf_name` in `config/config.yaml`: `Monetary Policy for {ad} ({bs}).pdf`, for example `Monetary Policy for 10-11 (67-68).pdf` for FY 2067/68. Each registry row's `rate_source` cites the statement's URL on nrb.org.np. |
-| Nepali statement PDFs | `data/raw/ne/` | Same names. Needed only for the dropped translation check. |
-| Loughran-McDonald Master Dictionary | `data/lexicons/Loughran-McDonald_MasterDictionary_1993-2025.csv` | Licensed; download it from the authors. The path is `lm.dictionary` in config. |
+| Policy facts entered from NRB sources, and every statement's PDF present | `data/registry/corpus_registry.csv` | recorded 2026-10-19 |
+| Stance lexicon derived, audited and frozen | `frozen: true` in `data/stance_lexicon/hawkish_dovish.yaml` | recorded 2026-10-19 |
+| Shock statements listed, and their release dates confirmed | `periods.shock`, `periods.confirmed` in config | listed 2026-10-18, confirmed 2026-10-19 |
+| Variant lexicons allowed to rescore held-out statements | `sensitivity.allow_held_out_variants` in config | decided 2026-10-18, set 2026-10-20 |
+| Each sampled "may" judged month or modal | `reports/lm_may_check.csv` | recorded 2026-10-19 |
+| Each R6 audit row judged | `reports/r6_worksheet.csv` | recorded 2026-10-19 |
 
-The policy facts (release date, governor, policy rate, rate type, rate change, direction,
-`rate_status` and source) are tracked in `data/registry/corpus_registry.csv`, entered by
-hand from NRB sources; see `data/registry/README.md`.
+The reasoning behind each decision is in [docs/decisions.md](docs/decisions.md).
 
-Models are downloaded on first use from Hugging Face, at the revisions pinned in config,
-into the user's Hugging Face cache:
+## Outputs
 
-- **FinBERT:** `finbert.revision`.
-- **IndicTrans2 distilled:** `mt.revision`. Only the dropped translation check uses it.
-  The repository is gated, so it needs a Hugging Face account with access, logged in on
-  the machine. It runs the model's own code (`trust_remote_code`).
+`scripts/15_thesis_outputs.py` builds every thesis figure and table, in
+`reports/figures/` (PDF and PNG) and `reports/tables/` (CSV and LaTeX). It reads only
+what the scripts below wrote.
 
-## Decisions the pipeline waits for
-
-Several steps refuse to run until a person has made a decision and recorded it in a
-tracked file. This is deliberate.
-
-| decision | where it is recorded | blocks |
-|---|---|---|
-| Policy facts entered and every PDF present, or the statement marked unavailable with a reason | registry; `01b_validate_registry.py` must pass | everything after step 1 |
-| Lexicon terms derived, audited and frozen | `frozen: true` in the lexicon file | 09 to 15 |
-| Shock statements listed and their release dates confirmed | `periods.shock`, `periods.confirmed` (set) | 11, 11b, 11c, 15 |
-| Variant lexicons allowed to rescore held-out statements | `sensitivity.allow_held_out_variants` (set on 2026-10-20, as decision 11 decided before the freeze) | 14, 15 |
-| Each sampled "may" judged month or modal | `judgement` column of `reports/lm_may_check.csv` | 06b's precision and recall (`make may-check`) |
-| Each R6 worksheet row judged | `reports/r6_worksheet.csv` | 07c's purity (`make r6-purity`) |
-
-## How to run
-
-```
-make install         # uv, all dependency groups, CPU-only torch
-make test            # unit tests, all on synthetic data
-make lint            # ruff check and format check
-make all             # every pipeline step in order (below); stops at the first failure
-make document-scope  # 06, 08, 09, 10 and 11 with scoring_scope document (part of make all)
-make oos-summary     # rewrite reports/stance_oos.md from the saved table, scoring nothing
-make may-check       # the "may" sample (06b); run again after judging it
-make r6-purity       # R6 purity (07c) from the judged worksheet
-make mt-check        # the dropped translation check (13) on its own
-```
-
-`make all` runs the scripts with `uv run python`. To use another interpreter, run for
-example `make all PY="uv run --locked python"`. Any script can also be run on its own,
-for example `uv run python scripts/06_score_lm.py`. Every script reads
-`config/config.yaml`, the single source of paths, document lists and thresholds; a
-script given `--config` reads that file instead (`make document-scope` writes a copy
-that differs only in `scoring_scope`).
-
-| script | what it does | main outputs |
-|---|---|---|
-| `01_registry.py` | Generates the registry rows; never replaces an existing registry (`--keep-existing` keeps it and succeeds) | `data/registry/corpus_registry.csv` |
-| `01b_validate_registry.py` | Checks the hand-entered policy facts and the PDF paths | (exit status) |
-| `02_extract.py` | Extracts English text with pdfplumber | `data/interim/*.en.txt` |
-| `02_splits.py` | Checks the lexicon split against its seeded draw | (exit status) |
-| `03_segment.py` | Segments into sentences, flags prose and labels sections from the statements' headings | `data/interim/*.segments.parquet` |
-| `03b_headings.py` | Lists every heading per statement | `reports/headings.csv` |
-| `03c_body_scope.py` | Prose segments, body segments and body share per statement | `reports/body_scope.csv` |
-| `04_baseline.py` | Checks segment counts against the accepted baseline (accepting a new baseline is a separate, manual step) | (exit status) |
-| `05_comparability.py` | Length, pages, prose and translation note per statement | `reports/comparability.csv` |
-| `06_score_lm.py` | Loughran-McDonald proportions per statement | `data/processed/lm_scores.csv` |
-| `06b_lm_may_check.py` | Seeded sample of "may" tokens from the derivation set, to be judged; then the month rule's precision and recall; `make may-check` only | `reports/lm_may_check.csv` |
-| `06c_lm_word_shares.py` | Share of each statement's uncertainty hits that are the configured words (risk words, REVISED), both scopes | `reports/lm_word_shares.csv` |
-| `07_derive_lexicon.py` | R1 counts on the derivation set's body prose; with the lexicon frozen, checks that R1 reproduces its withheld block | `reports/r1_counts.csv` |
-| `07b_audit.py` | R6 worksheet of scored hits and held occurrences on the derivation set, keeping existing judgements, and a per-term summary | `reports/r6_worksheet.csv`, `reports/r6_summary.csv` |
-| `07c_r6_purity.py` | R6 purity per term, direction word and hold word from the judged worksheet; `make r6-purity` only | `reports/r6_purity.csv` |
-| `08_score_finbert.py` | FinBERT probabilities per sentence (cached) and per statement | `data/processed/finbert_*.csv` |
-| `09_stance_oos.py` | Stance scores of every statement with the frozen lexicon, in both versions; fits against the policy rate on lexicon_dev, held-out residuals, all documents and leave-one-out | `data/processed/stance_scores.csv`, `reports/stance_oos.*` |
-| `09b_stance_oos_summary.py` | Rewrites the stance summary from the saved table, scoring nothing; `make oos-summary` only | `reports/stance_oos.md` |
-| `10_h1.py` | H1: primary and exploratory associations, leave-one-out, figures (both versions) | `reports/h1_*` |
-| `11_h2.py` | H2 on uncertainty: Cohen's d with a seeded bootstrap interval, leave-one-out, figure; modal confidence as group means only | `reports/h2_*` |
-| `11b_h2_excluding_risk.py` | The declared H2 variant: uncertainty without RISK, RISKS and RISKY | `reports/h2_excluding_risk*` |
-| `11c_h2_exploratory.py` | Exploratory, not a test of H2: the time trend of uncertainty, and each shock statement against its neighbours | `reports/h2_exploratory.*` |
-| `12_agreement.py` | Agreement between FinBERT, net stance (both versions) and LM uncertainty | `reports/agreement*` |
-| `13_mt_check.py` | Devanagari audit, IndicTrans2 translation and the same measures on it; `make mt-check` only, dropped | `reports/mt_*` |
-| `14_sensitivity.py` | H1 primary result under each R4 window, each term dropped, and the document scope, both versions | `reports/sensitivity.*` |
-| `15_thesis_outputs.py` | Final figures and tables, from the earlier outputs only | `reports/figures/fig_*`, `reports/tables/` |
-
-## How to reproduce
-
-The full pipeline was rerun from a fresh clone on 2026-10-20
-(`notes/experiments/2026-10-20_clean-rerun.md`):
-
-1. **Clone the repository** and check out the branch or commit to reproduce.
-2. **Supply the data:** put the PDFs in `data/raw/en/` and `data/raw/ne/`, and the
-   Loughran-McDonald CSV in `data/lexicons/` (see above). Nothing else is needed: no
-   `data/interim/`, `data/processed/` or `.env`.
-3. **Build the environment from the lock only:** `uv sync --locked --all-groups`.
-4. **Run:** `make all PY="uv run --locked python"`. On the CPU used it took about 21
-   minutes, mostly FinBERT (7 minutes without its cache) and the sensitivity variants.
-
-**What matches.** On the same machine, every CSV, LaTeX table, PNG and PDF that `make
-all` writes under `reports/` came out byte for byte as committed (70 files), and so did
-the scores in `data/processed/`. The Markdown summaries differ only in their "Written"
-line, which records the time and the config hash of the run. The run of 09 inside `make
-all` reproduces the step 8.10 scoring with the same frozen lexicon (the script refuses
-to replace held-out scores made with any other); it is not a new held-out test.
-Byte identity on another machine (other BLAS libraries or fonts) has not been tested.
-
-**Where each output sits:**
-- `data/processed/` holds the per-statement scores. It is local only, so a clone
-  regenerates it.
-- Some files in `reports/` are not `make all` outputs, so a rerun leaves them as
-  committed:
-  - the hand-written `reports/stance_oos_heldout.md`;
-  - the judged inputs `reports/r6_worksheet.csv` and `reports/lm_may_check.csv`;
-  - `reports/r6_purity.csv` (`make r6-purity`) and `reports/mt_audit.csv` (`make
-    mt-check`).
-
-## Where each thesis figure and table comes from
-
-`scripts/15_thesis_outputs.py` builds them all, and only from what the earlier scripts
-wrote: it scores and fits nothing, and reads every report with each float exactly as
-written. It writes nothing at all unless every input exists and is consistent. Each
-figure is written as both PDF and PNG; no text in a figure covers data or other text
-(`nrbnlp.figures.overlaps` checks it in the tests).
-
-| file in `reports/figures/` | shows | built from | written by |
-|---|---|---|---|
-| `fig_stance_policy_rate`, `fig_stance_policy_rate_excluding_rate_terms` | policy rate, hawkish and dovish intensity, and net stance by fiscal year, with each rate_type change marked; one figure per stance version | `data/processed/stance_scores.csv`, registry rate facts | 09, registry |
-| `fig_uncertainty_shocks` | LM uncertainty by fiscal year, with shock statements marked | `data/processed/lm_scores.csv`, `periods.shock` | 06, config |
-| `fig_agreement` | FinBERT against net stance (both versions), and FinBERT neutral share against LM uncertainty, with the largest rank disagreements named | `reports/agreement.csv`, `reports/agreement_documents.csv` | 12 (from 06, 08, 09) |
-| `fig_robustness`, `fig_robustness_excluding_rate_terms` | the H1 primary correlations under the document scope, each window and the drops with the largest change; one figure per stance version | `reports/sensitivity.csv` | 14 |
-
-| file in `reports/tables/` (CSV and LaTeX) | from |
+| output | from |
 |---|---|
-| `table_corpus` | stance scores (09), LM scores (06), registry |
-| `table_stance_oos` | `reports/stance_oos.csv` (09) |
-| `table_h1_primary`, `table_h1_exploratory`, `table_h1_direction_means` | `reports/h1_*.csv` (10) |
-| `table_h2` | `reports/h2_effects.csv` (11) |
-| `table_agreement` | `reports/agreement.csv` (12) |
-| `table_robustness` | `reports/sensitivity.csv` (14) |
-| `table_mt_check` | `reports/mt_check.csv` (13), only if the dropped check is ever run |
+| `fig_stance_policy_rate`, `table_h1_primary`, `table_h1_exploratory`, `table_h1_direction_means` | `10_h1.py` (stance scores from `09_stance_oos.py`) |
+| `table_stance_oos`, `table_corpus` | `09_stance_oos.py`, `06_score_lm.py` |
+| `fig_uncertainty_shocks`, `table_h2` | `11_h2.py` (LM scores from `06_score_lm.py`) |
+| `fig_agreement`, `table_agreement` | `12_agreement.py` |
+| `fig_robustness`, `table_robustness` | `14_sensitivity.py` |
+
+## Limitations
+
+The stated limitations include the small, dependent sample, the two rate instruments
+(bank rate, then repo rate) and the sparse lexicon hits; see
+[notes/limitations.md](notes/limitations.md).
 
 ## Repository layout
 
-- `config/config.yaml`: all settings.
-- `src/nrbnlp/`: the package.
-- `scripts/`: the pipeline steps above.
-- `tests/`: unit tests on synthetic data.
-- `data/registry/`, `data/stance_lexicon/`, `data/baselines/`: tracked inputs.
-- `data/raw/`, `data/lexicons/`, `data/interim/`, `data/processed/`: local only, never committed.
-- `reports/`: tables, figures and reports.
-- `notes/experiments/`: one log per run; `notes/limitations.md`: the stated limitations.
+```
+config/       config.yaml, the single source of paths, splits and thresholds
+data/         registry, stance lexicon, baselines (tracked); raw, lexicons, interim, processed (local)
+docs/         methods and decisions
+notes/        experiment logs and stated limitations
+reports/      reports, tables/ and figures/
+scripts/      pipeline steps 01 to 15
+src/nrbnlp/   the Python package
+tests/        unit tests on synthetic data
+```
+
+## How to cite
+
+Dahal, U. (2026). *A Longitudinal Natural Language Processing Analysis of Nepal Rastra
+Bank Monetary Policy Documents to Quantify Policy Stance and Epistemic Uncertainty*. MSc
+thesis code and data. https://github.com/meutsabdahal/nrb-monetary-policy
+
+```bibtex
+@misc{dahal2026nrb,
+  author       = {Dahal, Utsab},
+  title        = {A Longitudinal Natural Language Processing Analysis of Nepal Rastra
+                  Bank Monetary Policy Documents to Quantify Policy Stance and
+                  Epistemic Uncertainty},
+  year         = {2026},
+  note         = {MSc thesis code and data},
+  howpublished = {\url{https://github.com/meutsabdahal/nrb-monetary-policy}}
+}
+```
+
+## Licence
+
+MIT; see [LICENSE](LICENSE). The NRB statement PDFs and the Loughran-McDonald dictionary
+are not part of this repository, and their own terms apply.
