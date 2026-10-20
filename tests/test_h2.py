@@ -27,6 +27,7 @@ from nrbnlp.h2 import (
     shock_problems,
     summary_markdown,
     time_trend,
+    uncertainty_figure,
     variant_markdown,
     without_words,
 )
@@ -241,6 +242,17 @@ def test_figure_is_written(tmp_path):
     path = tmp_path / "figures" / "h2.png"
     plot_uncertainty(years, scores(), SHOCKS, path)
     assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_figure_text_covers_no_data_and_no_other_text():
+    import matplotlib.pyplot as plt
+
+    from nrbnlp.figures import overlaps
+
+    years = [f"20{66 + i}/{67 + i}" for i in range(10)]
+    figure = uncertainty_figure(years, scores(), SHOCKS)
+    assert overlaps(figure) == []
+    plt.close(figure)
 
 
 # The script, end to end, on a temporary project.

@@ -33,6 +33,7 @@ from nrbnlp.thesis_outputs import (
     robustness_display,
     robustness_table,
     save_figure,
+    table_figure,
     write_table,
 )
 from test_sensitivity import VALUES, registry_rows, segments
@@ -124,6 +125,38 @@ def test_robustness_table_has_the_summary_rows(tmp_path):
     assert "(" in shown.loc[shown["variant"] == "window 8"].iloc[0, 1]
     plot_table(shown, "Robustness", tmp_path / "robustness.png")
     assert (tmp_path / "robustness.png").read_bytes()[:8] == PNG
+    import matplotlib.pyplot as plt
+
+    from nrbnlp.figures import overlaps
+
+    figure = table_figure(shown, "Robustness")
+    assert overlaps(figure) == []
+    plt.close(figure)
+
+
+def test_agreement_labels_cover_no_point_even_when_crowded():
+    import matplotlib.pyplot as plt
+
+    from nrbnlp.agreement import agreement_figure
+    from nrbnlp.figures import overlaps
+
+    long_b = "net_stance_excluding_rate_terms_and_more"
+    correlations = pd.DataFrame(
+        {"comparison": ["one", "two"], "instrument_a": ["finbert_neutral_share"] * 2,
+         "instrument_b": ["lm_uncertainty", long_b], "spearman_rho": [-0.77, 0.1],
+         "n": [12, 12]}
+    )  # fmt: skip
+    xs = [0.45, 0.452, 0.455, 0.5, 0.52, 0.53, 0.55, 0.6, 0.65, 0.7, 0.72, 0.73]
+    ys = [0.0060, 0.0061, 0.0059, 0.005, 0.0052, 0.0041, 0.0042, 0.004, 0.0033, 0.002, 0.0011,
+          0.0012]  # fmt: skip
+    rows = []
+    for comparison, b in (("one", "lm_uncertainty"), ("two", long_b)):
+        for i, (x, y) in enumerate(zip(xs, ys, strict=True)):
+            rows.append({"comparison": comparison, "doc_id": f"mp_20{66 + i}_{67 + i}",
+                         "finbert_neutral_share": x, b: y, "top": i in (1, 5, 10)})  # fmt: skip
+    figure = agreement_figure(pd.DataFrame(rows), correlations)
+    assert overlaps(figure) == []
+    plt.close(figure)
 
 
 def load_lexicon_values(root: Path):

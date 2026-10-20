@@ -49,6 +49,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy.stats import rankdata  # noqa: E402
 
+from nrbnlp.figures import point_labels, save  # noqa: E402
 from nrbnlp.h1 import GRID, INK, MUTED, SURFACE, correlate  # noqa: E402
 from nrbnlp.stance import VERSIONS, version_of, versioned  # noqa: E402
 
@@ -256,11 +257,20 @@ def summary_markdown(
 
 
 def plot_agreement(documents: pd.DataFrame, correlations: pd.DataFrame, path: Path) -> None:
+    """agreement_figure, saved to path."""
+    figure = agreement_figure(documents, correlations)
+    save(figure, path, dpi=200, facecolor=SURFACE)
+    plt.close(figure)
+
+
+def agreement_figure(documents: pd.DataFrame, correlations: pd.DataFrame) -> plt.Figure:
     """One scatter panel per comparison run: each document as a point, top gaps labelled.
 
     documents and correlations are the rows of agreement_documents.csv and
     agreement.csv. Each panel has its own axes (one scale each); the documents with the
-    largest rank gaps are drawn in the second palette colour and named.
+    largest rank gaps are drawn in the second palette colour and named, each name placed
+    where it covers no point and no other text (nrbnlp.figures). Panel titles take three
+    lines so that none runs past its panel; one legend sits above the panels.
     """
     runs = list(correlations.itertuples())
     plt.rcParams.update({"font.family": "sans-serif", "font.size": 9})
@@ -268,6 +278,7 @@ def plot_agreement(documents: pd.DataFrame, correlations: pd.DataFrame, path: Pa
         1, max(len(runs), 1), figsize=(4.2 * max(len(runs), 1), 4), facecolor=SURFACE
     )
     axes = np.atleast_1d(axes)
+    named = []
     for axis, run in zip(axes, runs, strict=False):
         mine = documents[documents["comparison"] == run.comparison]
         a, b = run.instrument_a, run.instrument_b
@@ -283,23 +294,19 @@ def plot_agreement(documents: pd.DataFrame, correlations: pd.DataFrame, path: Pa
         rest, top = mine[~mine["top"].astype(bool)], mine[mine["top"].astype(bool)]
         axis.scatter(rest[a], rest[b], color=POINT, label="document", **style)
         axis.scatter(top[a], top[b], color=HIGHLIGHT, label="largest rank gap", **style)
-        for doc in top.itertuples():
-            axis.annotate(
-                doc.doc_id,
-                (getattr(doc, a), getattr(doc, b)),
-                xytext=(5, 4),
-                textcoords="offset points",
-                color=INK,
-            )
+        named.append((axis, [(getattr(d, a), getattr(d, b), d.doc_id) for d in top.itertuples()]))
         rho = run.spearman_rho
         shown = f"{rho:.2f}" if math.isfinite(rho) else "n/a"
-        axis.set_title(f"{a} and {b}\nSpearman rho {shown}, {run.n} documents", loc="left",
-                       color=INK)  # fmt: skip
+        axis.set_title(f"{b}\nagainst {a}\nSpearman rho {shown}, {run.n} documents",
+                       loc="left", color=INK)  # fmt: skip
         axis.set_xlabel(a, color=INK)
         axis.set_ylabel(b, color=INK)
-    axes[0].legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 1.12), ncol=2,
-                   labelcolor=INK)  # fmt: skip
-    figure.tight_layout()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path, dpi=200, facecolor=SURFACE)
-    plt.close(figure)
+    handles, labels = axes[0].get_legend_handles_labels()
+    legend = figure.legend(handles, labels, frameon=False, loc="upper left",
+                           bbox_to_anchor=(0.01, 0.99), ncol=2, labelcolor=INK)  # fmt: skip
+    figure.canvas.draw()
+    room = legend.get_window_extent().height / figure.bbox.height
+    figure.tight_layout(rect=(0, 0, 1, 0.99 - room))
+    for axis, items in named:
+        point_labels(figure, axis, items, color=INK)
+    return figure

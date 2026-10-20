@@ -11,6 +11,7 @@ import pytest
 import yaml
 from scipy import stats
 
+from nrbnlp.figures import overlaps
 from nrbnlp.h1 import (
     EXPLORATORY,
     OVERALL,
@@ -24,6 +25,7 @@ from nrbnlp.h1 import (
     rate_type_changes,
     registry_facts,
     summary_markdown,
+    timeline_figure,
 )
 from nrbnlp.registry import COLUMNS, write_registry
 from nrbnlp.stance import VERSIONS, load_lexicon, versioned
@@ -336,6 +338,16 @@ def test_figure_is_written(tmp_path):
     path = tmp_path / "figures" / "h1.png"
     plot_timeline(facts, documents(), path)
     assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_figure_text_covers_no_data_and_no_other_text():
+    import matplotlib.pyplot as plt
+
+    facts, _ = registry_facts(registry(), SCORED)
+    for version in VERSIONS:
+        figure = timeline_figure(facts, documents(), version)
+        assert overlaps(figure) == []
+        plt.close(figure)
 
 
 # The script, end to end, on a temporary project.

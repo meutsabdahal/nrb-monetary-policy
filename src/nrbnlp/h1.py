@@ -42,6 +42,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
+from nrbnlp.figures import end_labels, reserve_top, save  # noqa: E402
 from nrbnlp.registry import (  # noqa: E402
     DIRECTIONS,
     RATE_STATUSES,
@@ -409,15 +410,33 @@ def figure_path(path: str, version: str) -> str:
     return str(path_.with_name(versioned(path_.stem, version) + path_.suffix))
 
 
+# Room, in points: above the rate panel's data for the rate_type names, and between a
+# panel's title and its top for the legend row.
+ERA_BAND, LEGEND_ROW = 18, 17
+
+
 def plot_timeline(
     facts: pd.DataFrame, documents: pd.DataFrame, path: Path, version: str = VERSIONS[0]
 ) -> None:
+    """timeline_figure, saved to path."""
+    figure = timeline_figure(facts, documents, version)
+    save(figure, path, dpi=200, facecolor=SURFACE)
+    plt.close(figure)
+
+
+def timeline_figure(
+    facts: pd.DataFrame, documents: pd.DataFrame, version: str = VERSIONS[0]
+) -> plt.Figure:
     """Policy rate, the two intensities and net stance over fiscal years, one figure.
 
     Three panels share the time axis (one y-scale each, never two on one panel). Each
     rate_type change is a vertical line through every panel, and the policy rate line
     breaks there, so a bank rate is never joined to a repo rate. Missing statements are
     gaps. The stance panels show one version (S12), named in their titles.
+
+    No text covers data or other text: the rate_type names sit in a band above the
+    rate panel's data, the intensities' legend has its own row under the panel title,
+    and the end labels move apart when they would touch (nrbnlp.figures).
     """
     named = version.replace("_", " ")
     years = list(facts["fy_bs"])
@@ -432,9 +451,10 @@ def plot_timeline(
         f"Hawkish and dovish intensity, {named} (segments per 100 prose segments)",
         f"Net stance, secondary, {named}: (hawkish - dovish) / (hawkish + dovish) hits",
     ]
-    for axis, title in zip(axes, titles, strict=True):
+    for k, (axis, title) in enumerate(zip(axes, titles, strict=True)):
         axis.set_facecolor(SURFACE)
-        axis.set_title(title, loc="left", color=INK, fontsize=9)
+        pad = LEGEND_ROW if k == 1 else 6
+        axis.set_title(title, loc="left", color=INK, fontsize=9, pad=pad)
         axis.grid(axis="y", color=GRID, linewidth=0.75)
         axis.set_axisbelow(True)
         for side in ("top", "right"):
@@ -453,45 +473,46 @@ def plot_timeline(
         rates = span["policy_rate"].where(span["era"] == era)
         axes[0].plot([x[fy] for fy in span["fy_bs"]], rates, color=INK, **style)
     values = {m: [scored[versioned(m, version)].get(fy, math.nan) for fy in years] for m in SERIES}
+    ends = []
     for measure, label in (("hawkish_intensity", "hawkish"), ("dovish_intensity", "dovish")):
         axes[1].plot(
             range(len(years)), values[measure], color=SERIES[measure], label=label, **style
         )
         last = max((i for i, v in enumerate(values[measure]) if math.isfinite(v)), default=None)
         if last is not None:
-            axes[1].annotate(
-                label,
-                (last, values[measure][last]),
-                xytext=(6, 0),
-                textcoords="offset points",
-                va="center",
-                color=INK,
-            )
-    axes[1].legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 1), ncol=2, labelcolor=INK)
+            ends.append((last, values[measure][last], label))
+    # The legend's row lies between the title (raised by LEGEND_ROW) and the panel.
+    axes[1].legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 1), ncol=2,
+                   labelcolor=INK, borderaxespad=0.1)  # fmt: skip
     axes[2].axhline(0, color=MUTED, linewidth=0.75)
     axes[2].plot(range(len(years)), values["net_stance"], color=SERIES["net_stance"], **style)
     axes[2].set_ylim(-1.05, 1.05)
 
-    # Each change is a line through every panel, with the rate_type names on either side.
-    for before, after, old, new in rate_type_changes(facts):
-        boundary = (x[before] + x[after]) / 2
+    changes = rate_type_changes(facts)
+    for before, after, _, _ in changes:
         for axis in axes:
-            axis.axvline(boundary, color=INK, linewidth=1)
+            axis.axvline((x[before] + x[after]) / 2, color=INK, linewidth=1)
+    axes[2].set_xticks(range(len(years)), years, rotation=45, ha="right")
+    axes[2].set_xlabel("Fiscal year (Bikram Sambat)", color=INK)
+    figure.align_ylabels(axes)
+    figure.tight_layout()
+
+    # Each change has the rate_type names on either side, in a band above the data.
+    if changes:
+        reserve_top(figure, axes[0], ERA_BAND)
+    for before, after, old, new in changes:
+        boundary = (x[before] + x[after]) / 2
         for name, offset, align in ((old, -4, "right"), (new, 4, "left")):
             axes[0].annotate(
                 name,
                 (boundary, 1),
                 xycoords=("data", "axes fraction"),
-                xytext=(offset, -2),
+                xytext=(offset, -3),
                 textcoords="offset points",
                 ha=align,
                 va="top",
                 color=INK,
             )
-    axes[2].set_xticks(range(len(years)), years, rotation=45, ha="right")
-    axes[2].set_xlabel("Fiscal year (Bikram Sambat)", color=INK)
-    figure.align_ylabels(axes)
+    end_labels(figure, axes[1], ends, color=INK)
     figure.tight_layout()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path, dpi=200, facecolor=SURFACE)
-    plt.close(figure)
+    return figure

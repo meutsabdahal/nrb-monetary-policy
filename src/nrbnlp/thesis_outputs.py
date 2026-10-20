@@ -16,6 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
+from nrbnlp.figures import save  # noqa: E402
 from nrbnlp.h1 import INK, SURFACE  # noqa: E402
 from nrbnlp.sensitivity import largest_drops  # noqa: E402
 from nrbnlp.stance import unversioned, version_of  # noqa: E402
@@ -144,6 +145,13 @@ def robustness_display(table: pd.DataFrame) -> pd.DataFrame:
 
 
 def plot_table(frame: pd.DataFrame, title: str, path: Path, first_width: float = 2.6) -> None:
+    """table_figure, saved to path."""
+    figure = table_figure(frame, title, first_width)
+    save(figure, path, dpi=200, facecolor=SURFACE, bbox_inches="tight")
+    plt.close(figure)
+
+
+def table_figure(frame: pd.DataFrame, title: str, first_width: float = 2.6) -> plt.Figure:
     """A text table drawn as a figure; the first column is first_width times wider."""
     plt.rcParams.update({"font.family": "sans-serif", "font.size": 7})
     columns = len(frame.columns)
@@ -169,9 +177,7 @@ def plot_table(frame: pd.DataFrame, title: str, path: Path, first_width: float =
             cell.set_height(cell.get_height() * 2.2)
             cell.get_text().set_weight("bold")
     figure.tight_layout()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path, dpi=200, facecolor=SURFACE, bbox_inches="tight")
-    plt.close(figure)
+    return figure
 
 
 def selected(frame: pd.DataFrame, columns: Sequence[str]) -> pd.DataFrame:

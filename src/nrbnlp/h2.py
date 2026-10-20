@@ -44,6 +44,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
+from nrbnlp.figures import reserve_top, save  # noqa: E402
 from nrbnlp.lm_scoring import MayMonth, word_hits, words  # noqa: E402
 
 MEASURES = ("uncertainty_prop", "modal_confidence")
@@ -467,17 +468,32 @@ def variant_markdown(effects: pd.DataFrame, context: Sequence[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+# Room, in points: above the data for the shock names, and between the title and the
+# panel for the legend row.
+SHOCK_BAND, LEGEND_ROW = 18, 17
+
+
 def plot_uncertainty(
     years: Sequence[str],
     scores: pd.DataFrame,
     shocks: Mapping[str, Sequence[str]],
     path: Path,
 ) -> None:
+    """uncertainty_figure, saved to path."""
+    figure = uncertainty_figure(years, scores, shocks)
+    save(figure, path, dpi=200, facecolor=SURFACE)
+    plt.close(figure)
+
+
+def uncertainty_figure(
+    years: Sequence[str], scores: pd.DataFrame, shocks: Mapping[str, Sequence[str]]
+) -> plt.Figure:
     """Uncertainty words as a percent of prose words over fiscal years, shocks marked.
 
     years is every fiscal year in the corpus, so a statement without scores is a gap.
-    Shock statements are drawn larger in the second palette colour and labelled with
-    their shock's name; the legend gives stable and shock.
+    Shock statements are drawn larger in the second palette colour; each shock's name
+    is written once, above its statements, in a band that holds no data. The legend
+    (stable and shock) has its own row under the title.
     """
     shock_of = {doc_id: name for name, doc_ids in shocks.items() for doc_id in doc_ids}
     by_year = scores.set_index("fy_bs")
@@ -504,7 +520,7 @@ def plot_uncertainty(
         markeredgewidth=1.5,
         label="stable statement",
     )
-    marked = False
+    marked, positions = False, {}
     for i, fy in enumerate(years):
         doc_id = by_year["doc_id"].get(fy) if fy in by_year.index else None
         if doc_id in shock_of and math.isfinite(y[i]):
@@ -519,23 +535,32 @@ def plot_uncertainty(
                 markeredgewidth=2,
                 label=None if marked else "shock statement",
             )
-            axis.annotate(
-                shock_of[doc_id],
-                (i, y[i]),
-                xytext=(0, 9),
-                textcoords="offset points",
-                ha="center",
-                color=INK,
-            )
+            positions.setdefault(shock_of[doc_id], []).append(i)
             marked = True
     axis.set_title(
-        "LM uncertainty words, percent of prose words, by statement", loc="left", color=INK
+        "LM uncertainty words, percent of prose words, by statement",
+        loc="left",
+        color=INK,
+        pad=LEGEND_ROW,
     )
-    axis.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 1), ncol=2, labelcolor=INK)
+    axis.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 1), ncol=2,
+                labelcolor=INK, borderaxespad=0.1)  # fmt: skip
     axis.set_xticks(x, years, rotation=45, ha="right")
     axis.set_xlabel("Fiscal year (Bikram Sambat)", color=INK)
-    axis.margins(y=0.15)
+    axis.margins(y=0.1)
     figure.tight_layout()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path, dpi=200, facecolor=SURFACE)
-    plt.close(figure)
+    if positions:
+        reserve_top(figure, axis, SHOCK_BAND)
+    for name, places in positions.items():
+        axis.annotate(
+            name,
+            (sum(places) / len(places), 1),
+            xycoords=("data", "axes fraction"),
+            xytext=(0, -3),
+            textcoords="offset points",
+            ha="center",
+            va="top",
+            color=INK,
+        )
+    figure.tight_layout()
+    return figure
