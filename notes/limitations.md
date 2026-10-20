@@ -22,7 +22,12 @@ This is the single list of limitations the thesis states. Started on 2026-10-18 
 
 8. **The Nepali originals use the legacy Preeti font.** All 15 Nepali PDFs extract with a Devanagari share of 0.0000, so the translation check is dropped from the thesis. (Decision 10; `2026-10-18_mt-check.md`.)
 9. **The post-2019 statements were studied before this split.** The archived build counted 14 CRR firings on its development set, mp_2076_77 to mp_2081_82, all now lexicon_test. That count is prior knowledge from held-out statements, disclosed with decision 2. (Decision log, second amendment.)
-10. **One pre-2019 held-out statement.** mp_2066_67 and mp_2068_69 are unavailable, so before FY 2076/77 the held-out set is mp_2074_75 alone. There was no redraw. (Decision 13.)
+10. **Two pre-2019 held-out statements.** Before FY 2076/77 the held-out set is mp_2068_69 and mp_2074_75. (Decision 13; `2026-10-19_registry-status-and-two-statements.md`, `2026-10-19_derivation-set-pinned.md`.)
+    - **Before the freeze,** mp_2066_67 and mp_2068_69 had no PDF, and decision 13 accepted mp_2074_75 alone, with no redraw.
+    - **Both PDFs were found on NRB's site on 2026-10-19,** after the freeze. Each kept its drawn split:
+      - mp_2068_69 is lexicon_test;
+      - mp_2066_67 is lexicon_dev, in the development fit but not in the derivation set.
+    - **There was still no redraw.**
 
 ## Sources
 
@@ -39,9 +44,12 @@ This is the single list of limitations the thesis states. Started on 2026-10-18 
 
 ## LM uncertainty
 
-14. **Four held-out "may" are unjudged.** Four lower-case "may" with a digit within two tokens are in lexicon_test statements, all in the body: 2 in mp_2077_78, 1 in mp_2080_81 and 1 in mp_2081_82. They were counted, not read, and stay unjudged until step 8.10 has run and been logged. (`2026-10-19_lm-fixes.md`.)
+14. **Four held-out "may": resolved on 2026-10-20, each counted correctly.** Four lower-case "may" with a digit within two tokens are in lexicon_test statements, all in the body: 2 in mp_2077_78, 1 in mp_2080_81 and 1 in mp_2081_82. (`2026-10-19_lm-fixes.md`, `2026-10-20_held-out-may.md`.)
     - **Under the rule of `dad3a83`** they were months, in no LM list.
-    - **Since 2026-10-19 (08:38)** a lower-case "may" is a month only after "mid-", so they count as modals, in Uncertainty and Weak_Modal. If any is in fact the month, its statement's counts are one word too high.
+    - **Since 2026-10-19 (08:38)** a lower-case "may" is a month only after "mid-", so they count as modals, in Uncertainty and Weak_Modal.
+    - **The user's judgement.** After step 8.10 was logged, the user read all four, on 2026-10-20, and judged each the modal verb. The current rule counts each correctly, so no count is too high.
+    - **The new statements.** mp_2066_67 and mp_2068_69 hold no such "may".
+    - **The rule was not changed.** The entry stays, marked resolved, because logs refer to it by number.
 15. **LM counts domain and procedural words as uncertainty.** The Uncertainty list counts risk words in their regulatory senses ("risk weight", "risk-based supervision", "risk management") and the procedural REVISED ("will be revised") as uncertainty. (`2026-10-19_lm-risk-shares.md`, `reports/lm_word_shares.csv`.)
     - **Body:** RISK, RISKS, RISKY and REVISED are 196 of the 464 uncertainty hits (0.422), from 0.000 (mp_2076_77) to 0.640 (mp_2082_83) per statement. The risk family alone is 151 (0.325).
     - **Document:** the four words are 342 of 660 (0.518).
