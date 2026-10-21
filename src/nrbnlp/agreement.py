@@ -47,14 +47,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.ticker import MultipleLocator, PercentFormatter  # noqa: E402
 from scipy.stats import rankdata  # noqa: E402
 
-from nrbnlp.figures import point_labels, save  # noqa: E402
-from nrbnlp.h1 import GRID, INK, MUTED, SURFACE, correlate  # noqa: E402
+from nrbnlp import plotstyle as ps  # noqa: E402
+from nrbnlp.figures import point_labels, reserve_top  # noqa: E402
+from nrbnlp.h1 import correlate  # noqa: E402
 from nrbnlp.stance import VERSIONS, version_of, versioned  # noqa: E402
-
-# The validated default palette's first two slots: every document, then the top gaps.
-POINT, HIGHLIGHT = "#2a78d6", "#eb6834"
 
 # FinBERT's score against net stance in each version (S12), then its neutral share
 # against LM uncertainty.
@@ -256,57 +255,83 @@ def summary_markdown(
     return "\n".join(lines) + "\n"
 
 
-def plot_agreement(documents: pd.DataFrame, correlations: pd.DataFrame, path: Path) -> None:
+# Figure names: each instrument's axis label (and the factor its values are shown at), and
+# the panel title of each instrument_b.
+AXIS_NAMES = {
+    "finbert_score": ("FinBERT score", 1),
+    "finbert_neutral_share": ("FinBERT neutral share", 1),
+    "net_stance": ("Net stance (hit balance)", 1),
+    "net_stance_excluding_rate_terms": ("Net stance (hit balance)", 1),
+    "lm_uncertainty": ("Uncertainty (percent of words)", 100),
+}
+PANEL_NAMES = {
+    "net_stance": "All terms",
+    "net_stance_excluding_rate_terms": "Excluding rate terms",
+    "lm_uncertainty": "Uncertainty",
+}
+
+
+def plot_agreement(
+    documents: pd.DataFrame, correlations: pd.DataFrame, calendar: pd.DataFrame, path: Path
+) -> None:
     """agreement_figure, saved to path."""
-    figure = agreement_figure(documents, correlations)
-    save(figure, path, dpi=200, facecolor=SURFACE)
+    figure = agreement_figure(documents, correlations, calendar)
+    ps.save(figure, path)
     plt.close(figure)
 
 
-def agreement_figure(documents: pd.DataFrame, correlations: pd.DataFrame) -> plt.Figure:
-    """One scatter panel per comparison run: each document as a point, top gaps labelled.
+def agreement_figure(
+    documents: pd.DataFrame, correlations: pd.DataFrame, calendar: pd.DataFrame
+) -> plt.Figure:
+    """One scatter panel per comparison run: each statement a point, top gaps named.
 
     documents and correlations are the rows of agreement_documents.csv and
-    agreement.csv. Each panel has its own axes (one scale each); the documents with the
-    largest rank gaps are drawn in the second palette colour and named, each name placed
-    where it covers no point and no other text (nrbnlp.figures). Panel titles take three
-    lines so that none runs past its panel; one legend sits above the panels.
+    agreement.csv; calendar gives each statement's Gregorian fiscal year and rate era
+    (nrbnlp.plotstyle.calendar). Each panel has its own axes, Spearman's rho and n in a
+    band above its data, and the marker's shape is the rate era. Net stance is violet,
+    lighter and hollow for the excluding version, and LM uncertainty green. Only the
+    statements with
+    the largest rank gaps are named, each with a leader line, placed where it covers no
+    point and no other text (nrbnlp.figures).
     """
     runs = list(correlations.itertuples())
-    plt.rcParams.update({"font.family": "sans-serif", "font.size": 9})
-    figure, axes = plt.subplots(
-        1, max(len(runs), 1), figsize=(4.2 * max(len(runs), 1), 4), facecolor=SURFACE
-    )
-    axes = np.atleast_1d(axes)
+    by_doc = calendar.set_index("doc_id")
+    figure, grid = ps.figure(3.3, columns=max(len(runs), 1))
     named = []
-    for axis, run in zip(axes, runs, strict=False):
+    for k, (axis, run) in enumerate(zip(grid[0], runs, strict=False)):
         mine = documents[documents["comparison"] == run.comparison]
         a, b = run.instrument_a, run.instrument_b
-        axis.set_facecolor(SURFACE)
-        axis.grid(color=GRID, linewidth=0.75)
-        axis.set_axisbelow(True)
-        for side in ("top", "right"):
-            axis.spines[side].set_visible(False)
-        for side in ("left", "bottom"):
-            axis.spines[side].set_color(MUTED)
-        axis.tick_params(colors=MUTED, labelcolor=INK)
-        style = {"s": 40, "edgecolors": SURFACE, "linewidths": 1.5}
-        rest, top = mine[~mine["top"].astype(bool)], mine[mine["top"].astype(bool)]
-        axis.scatter(rest[a], rest[b], color=POINT, label="document", **style)
-        axis.scatter(top[a], top[b], color=HIGHLIGHT, label="largest rank gap", **style)
-        named.append((axis, [(getattr(d, a), getattr(d, b), d.doc_id) for d in top.itertuples()]))
-        rho = run.spearman_rho
-        shown = f"{rho:.2f}" if math.isfinite(rho) else "n/a"
-        axis.set_title(f"{b}\nagainst {a}\nSpearman rho {shown}, {run.n} documents",
-                       loc="left", color=INK)  # fmt: skip
-        axis.set_xlabel(a, color=INK)
-        axis.set_ylabel(b, color=INK)
-    handles, labels = axes[0].get_legend_handles_labels()
-    legend = figure.legend(handles, labels, frameon=False, loc="upper left",
-                           bbox_to_anchor=(0.01, 0.99), ncol=2, labelcolor=INK)  # fmt: skip
-    figure.canvas.draw()
-    room = legend.get_window_extent().height / figure.bbox.height
-    figure.tight_layout(rect=(0, 0, 1, 0.99 - room))
-    for axis, items in named:
-        point_labels(figure, axis, items, color=INK)
+        (a_name, a_scale), (b_name, b_scale) = (AXIS_NAMES.get(i, (i, 1)) for i in (a, b))
+        # Net stance violet (the excluding version lighter and hollow), LM uncertainty green.
+        if b in NET_STANCE:
+            colour, hollow = ps.version_style(ps.NET, version_of(b))
+        else:
+            colour, hollow = ps.UNCERTAINTY, False
+        ps.style_axis(axis)
+        rate_types = [by_doc["rate_type"].get(d, "") for d in mine["doc_id"]]
+        for x, y, rate_type in zip(mine[a] * a_scale, mine[b] * b_scale, rate_types, strict=True):
+            axis.scatter(x, y, zorder=3, **ps.scatter_marker(colour, rate_type, hollow))
+        top = mine[mine["top"].astype(bool)]
+        labels = [
+            (getattr(d, a) * a_scale, getattr(d, b) * b_scale,
+             by_doc["fy_gregorian"].get(d.doc_id, d.doc_id))
+            for d in top.itertuples()
+        ]  # fmt: skip
+        named.append((axis, ps.rho_note(run.spearman_rho, run.n), labels))
+        ps.panel_title(axis, "abcdefgh"[k], PANEL_NAMES.get(b, b))
+        axis.set_xlabel(a_name)
+        axis.set_ylabel(b_name)
+        if b_scale == 100:
+            # Ticks every 0.1 percentage points, so one decimal names each one.
+            axis.yaxis.set_major_locator(MultipleLocator(0.1))
+            axis.yaxis.set_major_formatter(PercentFormatter(xmax=100, decimals=1))
+    ps.legend_above(figure, ps.era_keys(list(calendar["rate_type"])))
+    for axis, note, _ in named:
+        reserve_top(figure, axis, ps.TOP_BAND)
+        axis.annotate(note, (0, 1), xycoords="axes fraction", xytext=(2, -2),
+                      textcoords="offset points", ha="left", va="top", color=ps.SECONDARY,
+                      fontsize=ps.TICK_SIZE)  # fmt: skip
+    for axis, _, labels in named:
+        point_labels(figure, axis, labels, leaders_only=True, color=ps.SECONDARY,
+                     fontsize=ps.TICK_SIZE)  # fmt: skip
     return figure

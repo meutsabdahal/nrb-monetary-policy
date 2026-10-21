@@ -1,11 +1,11 @@
 """Build the final thesis figures and tables from the outputs of the earlier scripts.
 
-Figures, as PDF and PNG in thesis.figures_dir: stance and the policy rate over time,
-LM uncertainty over time with shock statements marked, inter-method agreement, and the
-robustness table. The stance figures come once per stance version (S12): all terms
-under the configured stem, excluding rate terms under the same stem with
-_excluding_rate_terms. Tables, as CSV and LaTeX in thesis.tables_dir: the corpus, step
-4.1 (stance against the policy rate), H1 primary and exploratory, H2, agreement,
+Figures, as PNG at 300 dpi in thesis.figures_dir, all in the thesis style
+(nrbnlp.plotstyle): stance and the policy rate over time, LM uncertainty over time with shock statements marked, inter-method
+agreement, and the robustness of the H1 correlations to the lexicon. Each stance figure shows both stance versions
+(S12), all terms and excluding rate terms. Tables, as CSV and LaTeX in
+thesis.tables_dir: the corpus, step 4.1 (stance against the policy rate), H1 primary
+and exploratory, H2, agreement,
 robustness, and the translation check when it has run (it is optional). Every stance
 table holds both versions, labelled by a version column.
 
@@ -23,18 +23,18 @@ from pathlib import Path
 
 import pandas as pd
 
+from nrbnlp import plotstyle as ps
 from nrbnlp.agreement import plot_agreement
 from nrbnlp.config import load_config
 from nrbnlp.h1 import plot_timeline, registry_facts
 from nrbnlp.h2 import plot_uncertainty, shock_problems
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.scope import scope_of, scoped
-from nrbnlp.stance import VERSIONS, load_lexicon, versioned
+from nrbnlp.stance import VERSIONS, load_lexicon
 from nrbnlp.stance_oos import MEASURES
 from nrbnlp.thesis_outputs import (
-    plot_table,
+    plot_robustness,
     read_report,
-    robustness_display,
     robustness_table,
     save_figure,
     selected,
@@ -99,43 +99,39 @@ def main() -> int:
     tables = config.path(scoped(settings["tables_dir"], scope))
     names, written = settings["figures"], []
     documents = stance[["doc_id", "split", *MEASURES]].merge(facts, on="doc_id", validate="1:1")
-    # One H1 figure per stance version (S12): the configured stem, then the same versioned.
-    for version in VERSIONS:
-        written += save_figure(
-            lambda path, version=version: plot_timeline(facts, documents, path, version),
-            versioned(names["stance_rate"], version),
-            figures,
-        )
+    calendar = ps.calendar(registry)
+    gregorian = ps.gregorian(registry)
+    # Both stance versions (S12) in one figure each.
+    written += save_figure(
+        lambda path: plot_timeline(facts, documents, gregorian, path),
+        names["stance_rate"],
+        figures,
+    )
     shocks = {name: list(ids) for name, ids in v["periods"]["shock"].items()}
-    years = sorted(row["fy_bs"] for row in registry)
     lm = load["LM scores"].astype({"fy_bs": str})
     written += save_figure(
-        lambda path: plot_uncertainty(years, lm, shocks, path), names["uncertainty"], figures
+        lambda path: plot_uncertainty(calendar, lm, shocks, path, scope),
+        names["uncertainty"],
+        figures,
     )
     written += save_figure(
         lambda path: plot_agreement(
-            load["agreement documents"], load["agreement correlations"], path
+            load["agreement documents"], load["agreement correlations"], calendar, path
         ),
         names["agreement"],
         figures,
     )
-    # One robustness figure per stance version, each in the one-version layout; the
-    # table holds both, labelled.
+    top_drops = v["sensitivity"]["top_drops"]
+    written += save_figure(
+        lambda path: plot_robustness(load["sensitivity table"], top_drops, path),
+        names["robustness"],
+        figures,
+    )
+    # The robustness table holds both versions, labelled.
     robustness = {
-        version: robustness_table(load["sensitivity table"], v["sensitivity"]["top_drops"], version)
+        version: robustness_table(load["sensitivity table"], top_drops, version)
         for version in VERSIONS
     }
-    for version, frame in robustness.items():
-        written += save_figure(
-            lambda path, frame=frame, version=version: plot_table(
-                robustness_display(frame),
-                "Spearman's rho with the policy rate under each lexicon variant, "
-                f"{version.replace('_', ' ')} (change from the frozen lexicon in brackets)",
-                path,
-            ),
-            versioned(names["robustness"], version),
-            figures,
-        )
     robustness_both = pd.concat(
         [frame.assign(version=version) for version, frame in robustness.items()],
         ignore_index=True,

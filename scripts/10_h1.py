@@ -8,7 +8,7 @@ and hold statements. Every correlation is recomputed leaving out each document, 
 document whose removal reverses its sign is named. Every p-value is diagnostic. Plots
 the policy rate and stance over time on one figure with each rate_type change marked.
 Every stance measure is reported with all terms and excluding rate terms (S12), each
-version labelled, with one figure per version. Reads and writes the outputs of the
+version labelled, and both versions in one figure. Reads and writes the outputs of the
 configured scoring_scope (nrbnlp.scope), named for the scope when it is not the primary
 one.
 
@@ -25,11 +25,11 @@ from pathlib import Path
 
 import pandas as pd
 
+from nrbnlp import plotstyle as ps
 from nrbnlp.config import load_config
 from nrbnlp.h1 import (
     associations,
     direction_means,
-    figure_path,
     plot_timeline,
     rate_type_changes,
     registry_facts,
@@ -37,7 +37,7 @@ from nrbnlp.h1 import (
 )
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.scope import scope_of, scoped
-from nrbnlp.stance import VERSIONS, load_lexicon
+from nrbnlp.stance import load_lexicon
 from nrbnlp.stance_oos import MEASURES
 
 
@@ -95,9 +95,7 @@ def main() -> int:
         out = config.path(names[key])
         out.parent.mkdir(parents=True, exist_ok=True)
         frame.to_csv(out, index=False, lineterminator="\n")
-    figures = [figure_path(names["figure"], version) for version in VERSIONS]
-    for version, figure in zip(VERSIONS, figures, strict=True):
-        plot_timeline(facts, documents, config.path(figure), version)
+    plot_timeline(facts, documents, ps.gregorian(registry), config.path(names["figure"]))
 
     changes = rate_type_changes(facts)
     missing = [
@@ -119,7 +117,6 @@ def main() -> int:
         "terms (names ending in _excluding_rate_terms), scored again without the rate_term "
         f"entries ({', '.join(e.term for e in lexicon.entries if e.rate_term) or 'none'}).",
         f"Scoring scope: {scope} (nrbnlp.scope; scoring_scope in config).",
-        f"Figures: {', '.join(figures)}.",
     ]
     summary = config.path(names["summary"])
     summary.write_text(summary_markdown(table, means, context, names["figure"]), encoding="utf-8")
@@ -131,7 +128,7 @@ def main() -> int:
             index=False, float_format="{:.3f}".format
         )
     )
-    print("wrote " + ", ".join([*(names[key] for key in (*outputs, "summary")), *figures]))
+    print("wrote " + ", ".join(names[key] for key in (*outputs, "summary", "figure")))
     return 0
 
 

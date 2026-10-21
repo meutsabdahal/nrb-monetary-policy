@@ -1,5 +1,6 @@
 """Tests for H1: registry facts, eras, correlations, leave-one-out, the summary, the
-figure and the script's refusals, on synthetic documents and rates only."""
+timeline figure and the script's refusals, on synthetic documents and rates
+only."""
 
 import importlib.util
 import math
@@ -11,6 +12,7 @@ import pytest
 import yaml
 from scipy import stats
 
+from nrbnlp import plotstyle as ps
 from nrbnlp.figures import overlaps
 from nrbnlp.h1 import (
     EXPLORATORY,
@@ -333,21 +335,42 @@ def test_summary_labels_primary_exploratory_pooled_and_p_values():
     assert "flipped by" in text and "`fig.png`" in text
 
 
-def test_figure_is_written(tmp_path):
+# Gregorian fiscal years for the ticks and labels.
+GREGORIAN = {fy: f"G{fy}" for _, fy, *_ in FACTS}
+
+
+def test_figures_are_written(tmp_path):
     facts, _ = registry_facts(registry(), SCORED)
     path = tmp_path / "figures" / "h1.png"
-    plot_timeline(facts, documents(), path)
+    plot_timeline(facts, documents(), GREGORIAN, path)
     assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
 
-def test_figure_text_covers_no_data_and_no_other_text():
+def test_timeline_overlays_both_versions_and_covers_no_data_with_text():
     import matplotlib.pyplot as plt
+    from matplotlib.colors import to_hex
 
     facts, _ = registry_facts(registry(), SCORED)
-    for version in VERSIONS:
-        figure = timeline_figure(facts, documents(), version)
-        assert overlaps(figure) == []
-        plt.close(figure)
+    figure = timeline_figure(facts, documents(), GREGORIAN)
+    assert overlaps(figure) == []
+    rate, hawkish, dovish, net = figure.axes[:4]
+    titles = [axis.get_title(loc="left") for axis in (rate, hawkish, dovish, net)]
+    assert [t[:3] for t in titles] == ["(a)", "(b)", "(c)", "(d)"]
+    # All terms solid in the measure's hue, excluding rate terms dashed and lighter.
+    lines = [line for line in hawkish.lines if len(line.get_xdata()) > 1]
+    styles = {to_hex(line.get_color()): line.get_linestyle() for line in lines}
+    # The thin era divider, then the two versions.
+    assert styles == {ps.AXIS: "-", ps.HAWKISH: "-", ps.LIGHTER[ps.HAWKISH]: "--"}
+    # Every statement here is held out: each marker is hollow.
+    faces = {to_hex(line.get_markerfacecolor()) for line in hawkish.lines
+             if len(line.get_xdata()) == 1}  # fmt: skip
+    assert faces == {ps.SURFACE}
+    # The era names, the era shapes and the Gregorian ticks.
+    assert {t.get_text() for t in rate.texts} == {"Bank-rate era", "Repo-rate era"}
+    shapes = {line.get_marker() for line in rate.lines if len(line.get_xdata()) == 1}
+    assert shapes == {"o", "s"}
+    assert net.get_xticklabels()[0].get_text() == "G2066/67\n2066/67"
+    plt.close(figure)
 
 
 # The script, end to end, on a temporary project.
@@ -448,8 +471,7 @@ def test_script_writes_every_output(tmp_path, monkeypatch, capsys):
     summary = (reports / "h1_summary.md").read_text(encoding="utf-8")
     assert "bank_rate to repo_rate between 2070/71 and 2071/72" in summary
     assert "not scored: mp_c" in summary
-    # One figure per version: the configured name, and the same name versioned.
-    assert (reports / "figures" / "h1.png").is_file()
-    assert (reports / "figures" / "h1_excluding_rate_terms.png").is_file()
+    # One figure, both versions overlaid.
+    assert [p.name for p in (reports / "figures").iterdir()] == ["h1.png"]
     assert "hawkish_intensity_excluding_rate_terms" in summary
     assert "wrote" in capsys.readouterr().out

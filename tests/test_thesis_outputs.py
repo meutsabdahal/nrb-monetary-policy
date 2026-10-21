@@ -1,5 +1,6 @@
-"""Tests for the thesis outputs: the LaTeX writer, the robustness table, figure saving
-and the script, on a synthetic project whose inputs come from the real upstream code."""
+"""Tests for the thesis outputs: the LaTeX writer, the robustness table and figure, figure
+saving and the script, on a synthetic project whose inputs come from the real upstream
+code."""
 
 import importlib.util
 import math
@@ -11,6 +12,7 @@ import pytest
 import yaml
 
 from nrbnlp import agreement as agreement_module
+from nrbnlp import plotstyle as ps
 from nrbnlp.h1 import associations, direction_means, registry_facts
 from nrbnlp.h2 import comparisons
 from nrbnlp.registry import write_registry
@@ -29,12 +31,13 @@ from nrbnlp.stance_oos import MEASURES, oos_table
 from nrbnlp.thesis_outputs import (
     latex_escape,
     latex_table,
-    plot_table,
+    plot_robustness,
     read_report,
-    robustness_display,
+    robustness_figure,
     robustness_table,
+    robustness_variants,
     save_figure,
-    table_figure,
+    variant_name,
     write_table,
 )
 from test_sensitivity import VALUES, registry_rows, segments
@@ -65,7 +68,7 @@ def test_write_table_writes_csv_and_latex(tmp_path):
     assert all(p.is_file() for p in paths)
 
 
-def test_save_figure_writes_every_format_with_truetype_pdf_fonts(tmp_path):
+def test_save_figure_writes_a_png_only(tmp_path):
     import matplotlib.pyplot as plt
 
     def plot(path):
@@ -75,9 +78,8 @@ def test_save_figure_writes_every_format_with_truetype_pdf_fonts(tmp_path):
         plt.close(figure)
 
     paths = save_figure(plot, "fig_x", tmp_path)
-    assert [p.name for p in paths] == ["fig_x.pdf", "fig_x.png"]
-    assert paths[0].read_bytes()[:4] == PDF and paths[1].read_bytes()[:8] == PNG
-    assert plt.rcParams["pdf.fonttype"] == 42
+    assert [p.name for p in paths] == ["fig_x.png"]
+    assert paths[0].read_bytes()[:8] == PNG
 
 
 def sensitivity_table(lexicon, facts) -> pd.DataFrame:
@@ -119,20 +121,44 @@ def test_robustness_table_has_the_summary_rows(tmp_path):
     assert len(table) == 6
     assert "all_documents (pooled): hawkish_intensity rho" in table.columns
     assert "all_documents (pooled): hawkish_intensity change" in table.columns
-    shown = robustness_display(table)
-    assert list(shown.columns[:2]) == ["variant", "all_documents\n(pooled)\nhawkish"]
-    assert "bank_rate\n2070/71 to 2072/73\ndovish" in shown.columns
-    assert shown.iloc[0, 1].count("(") == 0  # the frozen lexicon has no change to show
-    assert "(" in shown.loc[shown["variant"] == "window 8"].iloc[0, 1]
-    plot_table(shown, "Robustness", tmp_path / "robustness.png")
-    assert (tmp_path / "robustness.png").read_bytes()[:8] == PNG
+    assert list(table["variant"]) == robustness_variants(sensitivity, 2)
+
+
+def test_robustness_figure_has_a_panel_per_measure_and_group_and_both_versions(tmp_path):
     import matplotlib.pyplot as plt
 
     from nrbnlp.figures import overlaps
 
-    figure = table_figure(shown, "Robustness")
+    lexicon = load_lexicon_values(tmp_path)
+    facts, _ = registry_facts(registry_rows(), list(segments()))
+    sensitivity = sensitivity_table(lexicon, facts)
+    figure = robustness_figure(sensitivity, 2)
+    groups = sensitivity["group"].nunique()
+    assert len(figure.axes) == 3 * groups
     assert overlaps(figure) == []
+    first = figure.axes[0]
+    variants = robustness_variants(sensitivity, 2)
+    assert [t.get_text() for t in first.get_yticklabels()] == [variant_name(v) for v in variants]
+    # Two dots a row: all terms filled in the measure's colour, excluding rate terms
+    # hollow in its lighter tint (the colour of a hollow dot is its edge).
+    colours = set()
+    for dot in first.collections:
+        face, edge = dot.get_facecolors()[0][:3].round(3), dot.get_edgecolors()[0][:3].round(3)
+        colours.add(tuple(edge if tuple(face) == (1.0, 1.0, 1.0) else face))
+    expected = {ps.HAWKISH, ps.LIGHTER[ps.HAWKISH]}
+    assert colours == {
+        tuple(round(v, 3) for v in plt.matplotlib.colors.to_rgb(c)) for c in expected
+    }
     plt.close(figure)
+    plot_robustness(sensitivity, 2, tmp_path / "robustness.png")
+    assert (tmp_path / "robustness.png").read_bytes()[:8] == PNG
+
+
+def test_variant_names_are_plain_words():
+    assert variant_name("without increase (direction)") == "Without \u201cincrease\u201d"
+    assert variant_name("without reverse repo (one_way)") == "Without \u201creverse repo\u201d"
+    assert variant_name("window 12 (frozen)") == "Window 12 (frozen)"
+    assert variant_name("frozen lexicon") == "Frozen lexicon"
 
 
 def test_agreement_labels_cover_no_point_even_when_crowded():
@@ -141,7 +167,7 @@ def test_agreement_labels_cover_no_point_even_when_crowded():
     from nrbnlp.agreement import agreement_figure
     from nrbnlp.figures import overlaps
 
-    long_b = "net_stance_excluding_rate_terms_and_more"
+    long_b = "net_stance_excluding_rate_terms"
     correlations = pd.DataFrame(
         {"comparison": ["one", "two"], "instrument_a": ["finbert_neutral_share"] * 2,
          "instrument_b": ["lm_uncertainty", long_b], "spearman_rho": [-0.77, 0.1],
@@ -155,8 +181,17 @@ def test_agreement_labels_cover_no_point_even_when_crowded():
         for i, (x, y) in enumerate(zip(xs, ys, strict=True)):
             rows.append({"comparison": comparison, "doc_id": f"mp_20{66 + i}_{67 + i}",
                          "finbert_neutral_share": x, b: y, "top": i in (1, 5, 10)})  # fmt: skip
-    figure = agreement_figure(pd.DataFrame(rows), correlations)
+    calendar = pd.DataFrame(
+        {"doc_id": [f"mp_20{66 + i}_{67 + i}" for i in range(12)],
+         "fy_bs": [f"20{66 + i}/{67 + i}" for i in range(12)],
+         "fy_gregorian": [f"20{9 + i:02d}/{10 + i:02d}" for i in range(12)],
+         "rate_type": ["bank_rate"] * 7 + ["repo_rate"] * 5}
+    )  # fmt: skip
+    figure = agreement_figure(pd.DataFrame(rows), correlations, calendar)
     assert overlaps(figure) == []
+    # The top gaps are named by their Gregorian fiscal year.
+    named = {t.get_text() for t in figure.axes[0].texts}
+    assert {"2010/11", "2014/15", "2019/20"} <= named
     plt.close(figure)
 
 
@@ -297,12 +332,11 @@ def test_script_builds_every_figure_and_table(tmp_path, monkeypatch, capsys):
     config = make_project(tmp_path)
     assert run(monkeypatch, config) == 0
     figures = tmp_path / "reports" / "figures"
-    # One stance and one robustness figure per stance version.
-    stems = ["fig_stance", "fig_stance_excluding_rate_terms", "fig_uncertainty", "fig_agreement",
-             "fig_robustness", "fig_robustness_excluding_rate_terms"]  # fmt: skip
+    # One figure each, every stance figure holding both versions.
+    stems = ["fig_stance", "fig_uncertainty", "fig_agreement", "fig_robustness"]
     for stem in stems:
-        assert (figures / f"{stem}.pdf").read_bytes()[:4] == PDF
         assert (figures / f"{stem}.png").read_bytes()[:8] == PNG
+    assert sorted(p.name for p in figures.iterdir()) == sorted(f"{s}.png" for s in stems)
     tables = tmp_path / "reports" / "tables"
     for stem in ("corpus", "stance_oos", "h1_primary", "h1_exploratory", "h1_direction_means",
                  "h2", "agreement", "robustness"):  # fmt: skip

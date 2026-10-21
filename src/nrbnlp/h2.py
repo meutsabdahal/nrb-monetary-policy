@@ -42,9 +42,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.ticker import MultipleLocator, PercentFormatter  # noqa: E402
 from scipy import stats  # noqa: E402
 
-from nrbnlp.figures import reserve_top, save  # noqa: E402
+from nrbnlp import plotstyle as ps  # noqa: E402
+from nrbnlp.figures import point_labels  # noqa: E402
 from nrbnlp.lm_scoring import MayMonth, word_hits, words  # noqa: E402
 
 MEASURES = ("uncertainty_prop", "modal_confidence")
@@ -61,10 +63,6 @@ EFFECT_COLUMNS = [
     "bootstrap_seed", "undefined_draws", "loo_d_min", "loo_d_max", "loo_sign_flipped_by",
     "shock_doc_ids", "note",
 ]  # fmt: skip
-
-# Figure colours: the validated default palette's first two categorical slots.
-SURFACE, INK, MUTED, GRID = "#fcfcfb", "#52514e", "#898781", "#e1e0d9"
-STABLE_COLOUR, SHOCK_COLOUR = "#2a78d6", "#eb6834"
 
 
 def measure_roles(settings: Mapping[str, Any]) -> dict[str, str]:
@@ -468,99 +466,82 @@ def variant_markdown(effects: pd.DataFrame, context: Sequence[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
-# Room, in points: above the data for the shock names, and between the title and the
-# panel for the legend row.
-SHOCK_BAND, LEGEND_ROW = 18, 17
+TREND_LABEL = "Trend (exploratory)"
+TREND_STYLE = {"color": ps.TREND, "linewidth": ps.px(1.5), "linestyle": (0, (4, 3))}
+
+
+def words_label(scope: str) -> str:
+    """The y label of the uncertainty figure: the words the share is of, by scope."""
+    return "Percent of body words" if scope == "body" else "Percent of prose words"
 
 
 def plot_uncertainty(
-    years: Sequence[str],
+    calendar: pd.DataFrame,
     scores: pd.DataFrame,
     shocks: Mapping[str, Sequence[str]],
     path: Path,
+    scope: str = "body",
 ) -> None:
     """uncertainty_figure, saved to path."""
-    figure = uncertainty_figure(years, scores, shocks)
-    save(figure, path, dpi=200, facecolor=SURFACE)
+    figure = uncertainty_figure(calendar, scores, shocks, scope)
+    ps.save(figure, path)
     plt.close(figure)
 
 
 def uncertainty_figure(
-    years: Sequence[str], scores: pd.DataFrame, shocks: Mapping[str, Sequence[str]]
+    calendar: pd.DataFrame,
+    scores: pd.DataFrame,
+    shocks: Mapping[str, Sequence[str]],
+    scope: str = "body",
 ) -> plt.Figure:
-    """Uncertainty words as a percent of prose words over fiscal years, shocks marked.
+    """Uncertainty words as a percent of the scope's words over fiscal years, shocks marked.
 
-    years is every fiscal year in the corpus, so a statement without scores is a gap.
-    Shock statements are drawn larger in the second palette colour; each shock's name
-    is written once, above its statements, in a band that holds no data. The legend
-    (stable and shock) has its own row under the title.
+    calendar has every fiscal year of the corpus in order (fy_bs, fy_gregorian,
+    rate_type; nrbnlp.plotstyle.calendar), so a statement without scores is a gap. The
+    line and points are the LM uncertainty colour and the marker's shape the rate era;
+    shock statements are red, each named beside its point by its shock. A least-squares
+    line through the statements is drawn light and dashed, and named "Trend
+    (exploratory)" in the legend, never over the data: a guide for the eye, not a test,
+    whose numbers are not reported.
     """
     shock_of = {doc_id: name for name, doc_ids in shocks.items() for doc_id in doc_ids}
     by_year = scores.set_index("fy_bs")
-    x = list(range(len(years)))
-    y = [100 * by_year["uncertainty_prop"].get(fy, math.nan) for fy in years]
-    plt.rcParams.update({"font.family": "sans-serif", "font.size": 9})
-    figure, axis = plt.subplots(figsize=(8, 3.8), facecolor=SURFACE)
-    axis.set_facecolor(SURFACE)
-    axis.grid(axis="y", color=GRID, linewidth=0.75)
-    axis.set_axisbelow(True)
-    for side in ("top", "right"):
-        axis.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        axis.spines[side].set_color(MUTED)
-    axis.tick_params(colors=MUTED, labelcolor=INK)
-    axis.plot(
-        x,
-        y,
-        color=STABLE_COLOUR,
-        linewidth=2,
-        marker="o",
-        markersize=6,
-        markeredgecolor=SURFACE,
-        markeredgewidth=1.5,
-        label="stable statement",
-    )
-    marked, positions = False, {}
-    for i, fy in enumerate(years):
-        doc_id = by_year["doc_id"].get(fy) if fy in by_year.index else None
-        if doc_id in shock_of and math.isfinite(y[i]):
-            axis.plot(
-                i,
-                y[i],
-                linestyle="none",
-                marker="o",
-                markersize=10,
-                color=SHOCK_COLOUR,
-                markeredgecolor=SURFACE,
-                markeredgewidth=2,
-                label=None if marked else "shock statement",
-            )
-            positions.setdefault(shock_of[doc_id], []).append(i)
-            marked = True
-    axis.set_title(
-        "LM uncertainty words, percent of prose words, by statement",
-        loc="left",
-        color=INK,
-        pad=LEGEND_ROW,
-    )
-    axis.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 1), ncol=2,
-                labelcolor=INK, borderaxespad=0.1)  # fmt: skip
-    axis.set_xticks(x, years, rotation=45, ha="right")
-    axis.set_xlabel("Fiscal year (Bikram Sambat)", color=INK)
-    axis.margins(y=0.1)
-    figure.tight_layout()
-    if positions:
-        reserve_top(figure, axis, SHOCK_BAND)
-    for name, places in positions.items():
-        axis.annotate(
-            name,
-            (sum(places) / len(places), 1),
-            xycoords=("data", "axes fraction"),
-            xytext=(0, -3),
-            textcoords="offset points",
-            ha="center",
-            va="top",
-            color=INK,
-        )
-    figure.tight_layout()
+    fys, rate_types = list(calendar["fy_bs"]), list(calendar["rate_type"])
+    y = [100 * by_year["uncertainty_prop"].get(fy, math.nan) for fy in fys]
+    figure, grid = ps.figure(3.1)
+    axis = grid[0, 0]
+    ps.style_axis(axis)
+    axis.plot(range(len(fys)), y, color=ps.UNCERTAINTY, linewidth=ps.LINE, zorder=2,
+              solid_capstyle="round")  # fmt: skip
+    named = []
+    for i, fy in enumerate(fys):
+        if not math.isfinite(y[i]):
+            continue
+        doc_id = by_year["doc_id"].get(fy)
+        shock = shock_of.get(doc_id)
+        colour = ps.SHOCK if shock else ps.UNCERTAINTY
+        axis.plot([i], [y[i]], linestyle="none", zorder=4, **ps.marker(colour, rate_types[i]))
+        if shock:
+            named.append((i, y[i], ps.SHOCK_NAMES.get(shock, shock)))
+    known = [(i, value) for i, value in enumerate(y) if math.isfinite(value)]
+    trend = len(known) > 1
+    if trend:
+        slope, intercept = np.polyfit([i for i, _ in known], [v for _, v in known], 1)
+        ends = [known[0][0], known[-1][0]]
+        axis.plot(ends, [intercept + slope * i for i in ends], zorder=1, **TREND_STYLE)
+    axis.set_title("Uncertainty words by statement", loc="left", color=ps.INK)
+    axis.set_ylabel(words_label(scope))
+    # Ticks every 0.1 percentage points, so one decimal names each one.
+    axis.yaxis.set_major_locator(MultipleLocator(0.1))
+    axis.yaxis.set_major_formatter(PercentFormatter(xmax=100, decimals=1))
+    ps.year_axis(axis, [(g, fy) for g, fy in zip(calendar["fy_gregorian"], fys, strict=True)])
+    axis.set_xlabel(ps.YEAR_LABEL)
+    keys = ps.era_keys(rate_types)
+    if named:
+        keys.append(ps.key("Shock statement", **ps.marker(ps.SHOCK)))
+    if trend:
+        keys.append(ps.key(TREND_LABEL, **TREND_STYLE))
+    ps.legend_above(figure, keys)
+    point_labels(figure, axis, named, avoid_lines=True, color=ps.SECONDARY,
+                 fontsize=ps.TICK_SIZE)  # fmt: skip
     return figure

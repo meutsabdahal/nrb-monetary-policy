@@ -6,7 +6,6 @@
 - Next rate change: the rate_change_bp of the following fiscal year's statement, read from the registry; flagged when it crosses a rate_type change.
 - Every measure is reported in two versions (S12): all terms, and excluding rate terms (names ending in _excluding_rate_terms), scored again without the rate_term entries (bank rate, policy rate).
 - Scoring scope: document (nrbnlp.scope; scoring_scope in config).
-- Figures: reports/figures/h1_stance_rate_document.png, reports/figures/h1_stance_rate_document_excluding_rate_terms.png.
 - **Every p-value below is diagnostic only**, not a test: the samples are a handful of yearly statements, which are not independent of each other.
 - Hawkish and dovish intensity are the measures; net stance is secondary (S9).
 - Groups marked **pooled** mix bank_rate and repo_rate, two different instruments.

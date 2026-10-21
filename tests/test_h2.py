@@ -30,6 +30,7 @@ from nrbnlp.h2 import (
     uncertainty_figure,
     variant_markdown,
     without_words,
+    words_label,
 )
 from nrbnlp.lm_scoring import score
 from nrbnlp.registry import COLUMNS, write_registry
@@ -237,21 +238,44 @@ def test_summary_names_both_measures_the_interval_and_flips():
     assert "Tested in H2: uncertainty_prop, modal_confidence." in both
 
 
+def calendar() -> pd.DataFrame:
+    """Ten fiscal years, the last two without scores, so they are gaps."""
+    return pd.DataFrame(
+        {
+            "doc_id": [f"mp_{i}" for i in range(10)],
+            "fy_bs": [f"20{66 + i}/{67 + i}" for i in range(10)],
+            "fy_gregorian": [f"20{9 + i:02d}/{10 + i:02d}" for i in range(10)],
+            "rate_type": ["bank_rate"] * 4 + ["repo_rate"] * 6,
+        }
+    )
+
+
 def test_figure_is_written(tmp_path):
-    years = [f"20{66 + i}/{67 + i}" for i in range(10)]
     path = tmp_path / "figures" / "h2.png"
-    plot_uncertainty(years, scores(), SHOCKS, path)
+    plot_uncertainty(calendar(), scores(), SHOCKS, path)
     assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
 
-def test_figure_text_covers_no_data_and_no_other_text():
+def test_figure_marks_shocks_and_trend_and_covers_no_data_with_text():
     import matplotlib.pyplot as plt
+    from matplotlib.colors import to_hex
 
+    from nrbnlp import plotstyle as ps
     from nrbnlp.figures import overlaps
 
-    years = [f"20{66 + i}/{67 + i}" for i in range(10)]
-    figure = uncertainty_figure(years, scores(), SHOCKS)
+    figure = uncertainty_figure(calendar(), scores(), SHOCKS, "body")
     assert overlaps(figure) == []
+    axis = figure.axes[0]
+    assert axis.get_ylabel() == "Percent of body words" == words_label("body")
+    assert words_label("document") == "Percent of prose words"
+    assert {t.get_text() for t in axis.texts} == {"quake", "virus"}
+    legend = [t.get_text() for t in figure.legends[0].get_texts()]
+    assert legend == ["Bank-rate era", "Repo-rate era", "Shock statement", "Trend (exploratory)"]
+    # The shock statements, and only they, take the shock colour.
+    shocked = [line for line in axis.lines if len(line.get_xdata()) == 1
+               and to_hex(line.get_markerfacecolor()) == ps.SHOCK]  # fmt: skip
+    assert sorted(int(line.get_xdata()[0]) for line in shocked) == [2, 5, 6]
+    assert axis.yaxis.get_major_formatter()(0.4, 0) == "0.4%"
     plt.close(figure)
 
 

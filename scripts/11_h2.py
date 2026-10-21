@@ -23,6 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from nrbnlp import plotstyle as ps
 from nrbnlp.config import load_config
 from nrbnlp.h2 import (
     MEASURES,
@@ -74,8 +75,7 @@ def main() -> int:
         out = config.path(names[key])
         out.parent.mkdir(parents=True, exist_ok=True)
         frame.to_csv(out, index=False, lineterminator="\n")
-    years = sorted(row["fy_bs"] for row in registry)
-    plot_uncertainty(years, scores, shocks, config.path(names["figure"]))
+    plot_uncertainty(ps.calendar(registry), scores, shocks, config.path(names["figure"]), scope)
 
     unscored = sorted(
         set(row["doc_id"] for row in registry) - set(scores["doc_id"]) - set(unavailable)
