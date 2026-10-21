@@ -43,7 +43,7 @@ import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
 from nrbnlp import plotstyle as ps  # noqa: E402
-from nrbnlp.figures import reserve_top  # noqa: E402
+from nrbnlp.figures import point_labels, reserve_top  # noqa: E402
 from nrbnlp.registry import (  # noqa: E402
     DIRECTIONS,
     RATE_STATUSES,
@@ -500,4 +500,81 @@ def timeline_figure(
                              xycoords=("data", "axes fraction"), xytext=(offset, -2),
                              textcoords="offset points", ha=align, va="top",
                              color=ps.SECONDARY, fontsize=ps.TICK_SIZE)  # fmt: skip
+    return figure
+
+
+def _extremes(frame: pd.DataFrame, column: str) -> list[int]:
+    """The rows holding the largest and the smallest value of column, unless tied."""
+    values = frame[column].astype(float)
+    chosen = []
+    for target in (values.max(), values.min()):
+        rows = list(frame.index[values == target])
+        if len(rows) == 1 and rows[0] not in chosen:
+            chosen.append(rows[0])
+    return chosen
+
+
+def plot_scatter(
+    documents: pd.DataFrame, table: pd.DataFrame, gregorian: Mapping[str, str], path: Path
+) -> None:
+    """scatter_figure, saved to path."""
+    figure = scatter_figure(documents, table, gregorian)
+    ps.save(figure, path)
+    plt.close(figure)
+
+
+def scatter_figure(
+    documents: pd.DataFrame, table: pd.DataFrame, gregorian: Mapping[str, str]
+) -> plt.Figure:
+    """Each intensity against the policy rate: rows hawkish and dovish, columns the versions.
+
+    documents has one row per scored statement (fy_bs, split, rate_type, policy_rate and
+    MEASURES); a statement with no fixed rate is left out. table is the associations()
+    output, from which each panel shows the pooled Spearman rho and n against the policy
+    rate, so the figure states the numbers of the H1 table. The marker's shape is the
+    rate era and a hollow marker a held-out statement; the excluding version takes the
+    lighter tint of the measure's colour, with every marker hollow, so held-out
+    statements are told apart in the all-terms column only. Only the statements with the
+    largest and smallest
+    intensity in a panel are named, by their Gregorian fiscal year.
+    """
+    shown = documents[documents["policy_rate"].astype(float).notna()]
+    figure, grid = ps.figure(5.4, rows=2, columns=2, sharex=True, sharey="row")
+    named = []
+    for row, measure in enumerate(("hawkish_intensity", "dovish_intensity")):
+        colour = ps.MEASURE_COLOURS[measure]
+        for column, version in enumerate(VERSIONS):
+            axis, name = grid[row, column], versioned(measure, version)
+            ps.style_axis(axis)
+            tint, excluding = ps.version_style(colour, version)
+            for item in shown.itertuples():
+                hollow = excluding or item.split == HELD_OUT
+                style = ps.scatter_marker(tint, item.rate_type, hollow)
+                axis.scatter(item.policy_rate, getattr(item, name), zorder=3, **style)
+            short = ps.MEASURE_NAMES[measure].split()[0]
+            ps.panel_title(
+                axis, "abcd"[2 * row + column], f"{short}, {ps.VERSION_NAMES[version].lower()}"
+            )
+            match = table[(table["target"] == "policy_rate") & (table["group"] == OVERALL)
+                          & (table["measure"] == name)]  # fmt: skip
+            note = ""
+            if len(match):
+                rho, n = float(match["spearman_rho"].iloc[0]), int(match["n"].iloc[0])
+                note = ps.rho_note(rho, n)
+            labels = [(shown.loc[i, "policy_rate"], shown.loc[i, name],
+                       gregorian.get(shown.loc[i, "fy_bs"], shown.loc[i, "fy_bs"]))
+                      for i in _extremes(shown, name)]  # fmt: skip
+            named.append((axis, note, labels))
+        grid[row, 0].set_ylabel(INTENSITY_LABEL)
+    for axis in grid[1]:
+        axis.set_xlabel("Policy rate (percent)")
+    ps.legend_above(figure, ps.era_keys(list(shown["rate_type"]),
+                                        bool((shown["split"] == HELD_OUT).any())))  # fmt: skip
+    for axis, _, _ in named[::2]:
+        reserve_top(figure, axis, ps.TOP_BAND)
+    for axis, note, labels in named:
+        axis.annotate(note, (0, 1), xycoords="axes fraction", xytext=(2, -2),
+                      textcoords="offset points", ha="left", va="top", color=ps.SECONDARY,
+                      fontsize=ps.TICK_SIZE)  # fmt: skip
+        point_labels(figure, axis, labels, color=ps.SECONDARY, fontsize=ps.TICK_SIZE)
     return figure

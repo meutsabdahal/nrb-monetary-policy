@@ -1,5 +1,5 @@
 """Tests for H1: registry facts, eras, correlations, leave-one-out, the summary, the
-timeline figure and the script's refusals, on synthetic documents and rates
+timeline and scatter figures and the script's refusals, on synthetic documents and rates
 only."""
 
 import importlib.util
@@ -23,9 +23,11 @@ from nrbnlp.h1 import (
     direction_means,
     eras,
     leave_one_out,
+    plot_scatter,
     plot_timeline,
     rate_type_changes,
     registry_facts,
+    scatter_figure,
     summary_markdown,
     timeline_figure,
 )
@@ -344,6 +346,9 @@ def test_figures_are_written(tmp_path):
     path = tmp_path / "figures" / "h1.png"
     plot_timeline(facts, documents(), GREGORIAN, path)
     assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    table, _ = associations(documents())
+    plot_scatter(documents(), table, GREGORIAN, tmp_path / "scatter.pdf")
+    assert (tmp_path / "scatter.pdf").read_bytes()[:4] == b"%PDF"
 
 
 def test_timeline_overlays_both_versions_and_covers_no_data_with_text():
@@ -370,6 +375,26 @@ def test_timeline_overlays_both_versions_and_covers_no_data_with_text():
     shapes = {line.get_marker() for line in rate.lines if len(line.get_xdata()) == 1}
     assert shapes == {"o", "s"}
     assert net.get_xticklabels()[0].get_text() == "G2066/67\n2066/67"
+    plt.close(figure)
+
+
+def test_scatter_shows_the_tables_rho_and_names_only_the_extremes():
+    import matplotlib.pyplot as plt
+
+    table, _ = associations(documents())
+    figure = scatter_figure(documents(), table, GREGORIAN)
+    assert overlaps(figure) == []
+    assert len(figure.axes) == 4
+    for axis, measure in zip(figure.axes, ["hawkish_intensity", versioned("hawkish_intensity",
+                             EXCLUDING), "dovish_intensity",
+                             versioned("dovish_intensity", EXCLUDING)], strict=True):  # fmt: skip
+        row = pick(table, target="policy_rate", group=OVERALL, measure=measure).iloc[0]
+        texts = [t.get_text() for t in axis.texts]
+        assert ps.rho_note(row.spearman_rho, row.n) in texts
+        # The highest and lowest intensity, each named once.
+        assert len(texts) == 3
+    named = {t.get_text() for t in figure.axes[0].texts[1:]}
+    assert named == {GREGORIAN["2069/70"], GREGORIAN["2073/74"]}  # mp_d highest, mp_h lowest
     plt.close(figure)
 
 

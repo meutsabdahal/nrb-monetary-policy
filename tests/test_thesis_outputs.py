@@ -301,6 +301,7 @@ def make_project(root: Path, confirmed: bool = True, with_mt: bool = False) -> P
                 "uncertainty": "fig_uncertainty",
                 "agreement": "fig_agreement",
                 "robustness": "fig_robustness",
+                "h1_scatter": "fig_h1_scatter",
             },  # fmt: skip
             "tables": {
                 k: f"table_{k}"
@@ -333,7 +334,8 @@ def test_script_builds_every_figure_and_table(tmp_path, monkeypatch, capsys):
     assert run(monkeypatch, config) == 0
     figures = tmp_path / "reports" / "figures"
     # One figure each, every stance figure holding both versions.
-    stems = ["fig_stance", "fig_uncertainty", "fig_agreement", "fig_robustness"]
+    stems = ["fig_stance", "fig_h1_scatter", "fig_uncertainty", "fig_agreement",
+             "fig_robustness"]  # fmt: skip
     for stem in stems:
         assert (figures / f"{stem}.png").read_bytes()[:8] == PNG
     assert sorted(p.name for p in figures.iterdir()) == sorted(f"{s}.png" for s in stems)

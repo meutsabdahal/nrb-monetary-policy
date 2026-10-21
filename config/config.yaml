@@ -271,6 +271,7 @@ thesis:
     uncertainty: fig_uncertainty_shocks
     agreement: fig_agreement
     robustness: fig_robustness
+    h1_scatter: fig_h1_scatter
   tables:
     corpus: table_corpus
     stance_oos: table_stance_oos

@@ -1,7 +1,8 @@
 """Build the final thesis figures and tables from the outputs of the earlier scripts.
 
 Figures, as PNG at 300 dpi in thesis.figures_dir, all in the thesis style
-(nrbnlp.plotstyle): stance and the policy rate over time, LM uncertainty over time with shock statements marked, inter-method
+(nrbnlp.plotstyle): stance and the policy rate over time, each intensity against the
+policy rate, LM uncertainty over time with shock statements marked, inter-method
 agreement, and the robustness of the H1 correlations to the lexicon. Each stance figure shows both stance versions
 (S12), all terms and excluding rate terms. Tables, as CSV and LaTeX in
 thesis.tables_dir: the corpus, step 4.1 (stance against the policy rate), H1 primary
@@ -26,7 +27,7 @@ import pandas as pd
 from nrbnlp import plotstyle as ps
 from nrbnlp.agreement import plot_agreement
 from nrbnlp.config import load_config
-from nrbnlp.h1 import plot_timeline, registry_facts
+from nrbnlp.h1 import plot_scatter, plot_timeline, registry_facts
 from nrbnlp.h2 import plot_uncertainty, shock_problems
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
 from nrbnlp.scope import scope_of, scoped
@@ -105,6 +106,11 @@ def main() -> int:
     written += save_figure(
         lambda path: plot_timeline(facts, documents, gregorian, path),
         names["stance_rate"],
+        figures,
+    )
+    written += save_figure(
+        lambda path: plot_scatter(documents, load["H1 associations"], gregorian, path),
+        names["h1_scatter"],
         figures,
     )
     shocks = {name: list(ids) for name, ids in v["periods"]["shock"].items()}
