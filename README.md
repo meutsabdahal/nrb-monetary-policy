@@ -122,16 +122,17 @@ The reasoning behind each decision is in [docs/decisions.md](docs/decisions.md).
 ## Outputs
 
 `scripts/15_thesis_outputs.py` builds every thesis figure and table, in
-`reports/figures/` (PDF and PNG) and `reports/tables/` (CSV and LaTeX). It reads only
-what the scripts below wrote.
+`reports/figures/` (PNG at 300 dpi, in one shared style, `src/nrbnlp/plotstyle.py`)
+and `reports/tables/` (CSV and LaTeX). It reads only what the scripts below wrote.
 
 | output | from |
 |---|---|
-| `fig_stance_policy_rate`, `table_h1_primary`, `table_h1_exploratory`, `table_h1_direction_means` | `10_h1.py` (stance scores from `09_stance_oos.py`) |
+| `fig_stance_policy_rate`, `fig_h1_scatter`, `table_h1_primary`, `table_h1_exploratory`, `table_h1_direction_means` | `10_h1.py` (stance scores from `09_stance_oos.py`) |
 | `table_stance_oos`, `table_corpus` | `09_stance_oos.py`, `06_score_lm.py` |
 | `fig_uncertainty_shocks`, `table_h2` | `11_h2.py` (LM scores from `06_score_lm.py`) |
 | `fig_agreement`, `table_agreement` | `12_agreement.py` |
 | `fig_robustness`, `table_robustness` | `14_sensitivity.py` |
+| `fig_rq2_funnel` | `09c_rq2_funnel.py` (saved segments and stance scores) |
 
 ## Limitations
 

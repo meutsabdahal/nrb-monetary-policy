@@ -67,7 +67,8 @@ behind each decision are in [decisions.md](decisions.md).
 | `08_score_finbert.py` | FinBERT probabilities per sentence (cached per statement) and per statement | `data/processed/finbert_*.csv` |
 | `09_stance_oos.py` | Stance scores of every statement, both versions; fits on the policy rate on lexicon_dev, held-out residuals, all documents and leave-one-out | `data/processed/stance_scores.csv`, `reports/stance_oos.*` |
 | `09b_stance_oos_summary.py` | Rewrites the stance summary from the saved table, scoring nothing (`make oos-summary`) | `reports/stance_oos.md` |
-| `10_h1.py` | H1: primary and exploratory associations, leave-one-out, figures | `reports/h1_*` |
+| `09c_rq2_funnel.py` | RQ2 funnel: segments at each stage from all segments, through those containing a stance term (an instrument or one-way term), to a scored hit, per statement and in total, from the saved segments and the frozen lexicon; refuses unless its counts reproduce the saved stance scores | `reports/rq2_funnel.csv` |
+| `10_h1.py` | H1: primary and exploratory associations, leave-one-out, figure | `reports/h1_*` |
 | `11_h2.py` | H2: Cohen's d with a seeded bootstrap interval, leave-one-out, figure; modal confidence as group means only | `reports/h2_*` |
 | `11b_h2_excluding_risk.py` | The declared H2 variant without RISK, RISKS and RISKY | `reports/h2_excluding_risk*` |
 | `11c_h2_exploratory.py` | Exploratory: the time trend of uncertainty, and each shock statement against its neighbours | `reports/h2_exploratory.*` |
@@ -188,14 +189,30 @@ On 2026-10-20 this was done from a fresh clone, with no interim or processed dat
 
 ## Where each thesis figure and table comes from
 
-`15_thesis_outputs.py` scores and fits nothing. Each figure is written as PDF and PNG.
+`15_thesis_outputs.py` scores and fits nothing. Each figure is written as a 300 dpi
+PNG, 6.3 inches wide, in the shared thesis style of `nrbnlp.plotstyle`:
+
+- **Type and chrome:** 9 pt DejaVu Sans with 8 pt ticks on white; hairline horizontal
+  gridlines only; no top or right spine.
+- **Fixed colour roles:** hawkish `#2a78d6`, dovish `#eb6834`, net stance `#6250d6`,
+  LM uncertainty `#199e70`, shock statements `#e34948`, the policy rate `#52514e`
+  (context), the exploratory trend `#898781`.
+- **The excluding-rate-terms version** is always the lighter tint of the same colour,
+  with a dashed line and hollow markers.
+- **Marks:** the marker's shape is the rate era (circle bank rate, square repo rate),
+  and a hollow marker is a held-out statement. In a panel that shows only the excluding
+  version, every marker is hollow, so held-out statements are not told apart there.
+- **Labels:** the Gregorian fiscal year over the Bikram Sambat one; plain names, no code
+  names. Point labels never cover a marker or another label (`nrbnlp.figures`).
 
 | output | shows | built from |
 |---|---|---|
-| `fig_stance_policy_rate`, `..._excluding_rate_terms` | policy rate, intensities and net stance by fiscal year, rate_type change marked; one figure per version | stance scores (09), registry |
-| `fig_uncertainty_shocks` | LM uncertainty by fiscal year, shock statements marked | LM scores (06), `periods.shock` |
-| `fig_agreement` | FinBERT against net stance (both versions) and FinBERT neutral share against LM uncertainty, largest rank gaps named | `reports/agreement*.csv` (12) |
-| `fig_robustness`, `..._excluding_rate_terms` | H1 primary correlations under the document scope, each window and the largest drops | `reports/sensitivity.csv` (14) |
+| `fig_stance_policy_rate` | (a) policy rate, (b) hawkish and (c) dovish intensity, (d) net stance by fiscal year, both versions overlaid, eras divided, held-out statements hollow | stance scores (09), registry |
+| `fig_h1_scatter` | each intensity against the policy rate, rows hawkish and dovish, columns the versions, with the pooled rho and n of the H1 table; only the extremes named | stance scores (09), `reports/h1_associations.csv` (10), registry |
+| `fig_uncertainty_shocks` | LM uncertainty in percent of body words by fiscal year, shock statements marked and named beside their points, a least-squares trend labelled exploratory | LM scores (06), `periods.shock` |
+| `fig_agreement` | FinBERT against net stance (both versions) and FinBERT neutral share against LM uncertainty, rho and n in a corner, largest rank gaps named | `reports/agreement*.csv` (12) |
+| `fig_robustness` | Spearman's rho with the policy rate under each variant (document scope, each window, the largest drops), one panel per measure and era, both versions | `reports/sensitivity.csv` (14) |
+| `fig_rq2_funnel` | segments at each stage from all segments to a scored hit, all 17 statements, with each stage's share of the one before | `reports/rq2_funnel.csv` (09c) |
 | `table_corpus` | the statements analysed | stance scores (09), LM scores (06), registry |
 | `table_stance_oos` | development and all-document fits | `reports/stance_oos.csv` (09) |
 | `table_h1_primary`, `table_h1_exploratory`, `table_h1_direction_means` | H1 | `reports/h1_*.csv` (10) |
