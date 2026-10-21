@@ -44,6 +44,52 @@ def test_point_labels_avoid_crowded_points():
     plt.close(figure)
 
 
+def test_a_label_without_a_leader_sits_nearest_its_own_point():
+    figure, axis = panel()
+    # Two close points mid-panel: a label right of the first would sit by the second.
+    xs, ys = [0, 1.5, 1.56, 3], [0, 1.5, 1.5, 3]
+    axis.scatter(xs, ys, s=40)
+    figure.tight_layout()
+    (note,) = point_labels(figure, axis, [(1.5, 1.5, "2015/16")])
+    assert note.arrow_patch is None
+    box = note.get_window_extent(figure.canvas.get_renderer())
+    gaps = []
+    for x, y in (axis.transData.transform(p) for p in ((1.5, 1.5), (1.56, 1.5))):
+        nearest = (min(max(x, box.x0), box.x1), min(max(y, box.y0), box.y1))
+        gaps.append(((nearest[0] - x) ** 2 + (nearest[1] - y) ** 2) ** 0.5)
+    assert gaps[0] <= gaps[1] + 1.0
+    plt.close(figure)
+
+
+def test_leaders_only_labels_have_leaders_that_do_not_cross_and_keep_their_order():
+    from nrbnlp.figures import _crosses
+
+    figure, axis = panel()
+    xs, ys = [1.0, 1.05, 1.1, 1.5, 2, 3], [1.0, 1.0, 1.05, 1.5, 2, 3]
+    axis.scatter(xs, ys, s=40)
+    figure.tight_layout()
+    items = [(1.0, 1.0, "first"), (1.05, 1.0, "second"), (1.1, 1.05, "third")]
+    notes = point_labels(figure, axis, items, leaders_only=True)
+    assert [n.get_text() for n in notes] == ["first", "second", "third"]
+    assert all(n.arrow_patch is not None for n in notes)
+    assert overlaps(figure) == []
+    renderer = figure.canvas.get_renderer()
+    ends = []
+    for note, (x, y, _) in zip(notes, items, strict=True):
+        box = note.get_window_extent(renderer)
+        ends.append((tuple(axis.transData.transform((x, y))),
+                     ((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2)))  # fmt: skip
+    assert not any(_crosses(a, b) for i, a in enumerate(ends) for b in ends[i + 1 :])
+    plt.close(figure)
+
+
+def test_crossing_segments_are_found():
+    from nrbnlp.figures import _crosses
+
+    assert _crosses(((0, 0), (2, 2)), ((0, 2), (2, 0)))
+    assert not _crosses(((0, 0), (1, 1)), ((2, 0), (3, 1)))
+
+
 def test_end_labels_that_would_touch_are_moved_apart():
     figure, axis = panel()
     axis.plot([0, 1], [0, 1.0], marker="o")
