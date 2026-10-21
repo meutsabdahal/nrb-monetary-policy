@@ -35,6 +35,7 @@ all:
 	$(PY) scripts/07b_audit.py
 	$(PY) scripts/08_score_finbert.py
 	$(PY) scripts/09_stance_oos.py
+	$(PY) scripts/09c_rq2_funnel.py
 	$(PY) scripts/10_h1.py
 	$(PY) scripts/11_h2.py
 	$(PY) scripts/11b_h2_excluding_risk.py

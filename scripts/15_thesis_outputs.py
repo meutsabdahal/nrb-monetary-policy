@@ -3,7 +3,8 @@
 Figures, as PNG at 300 dpi in thesis.figures_dir, all in the thesis style
 (nrbnlp.plotstyle): stance and the policy rate over time, each intensity against the
 policy rate, LM uncertainty over time with shock statements marked, inter-method
-agreement, and the robustness of the H1 correlations to the lexicon. Each stance figure shows both stance versions
+agreement, the robustness of the H1 correlations to the lexicon, and the RQ2 funnel of
+segments up to a scored stance hit. Each stance figure shows both stance versions
 (S12), all terms and excluding rate terms. Tables, as CSV and LaTeX in
 thesis.tables_dir: the corpus, step 4.1 (stance against the policy rate), H1 primary
 and exploratory, H2, agreement,
@@ -27,6 +28,7 @@ import pandas as pd
 from nrbnlp import plotstyle as ps
 from nrbnlp.agreement import plot_agreement
 from nrbnlp.config import load_config
+from nrbnlp.funnel import TOTAL, plot_funnel
 from nrbnlp.h1 import plot_scatter, plot_timeline, registry_facts
 from nrbnlp.h2 import plot_uncertainty, shock_problems
 from nrbnlp.registry import read_registry, unavailable_line, unavailable_statements
@@ -62,6 +64,7 @@ def main() -> int:
         "agreement correlations": v["agreement"]["correlations"],
         "agreement documents": v["agreement"]["documents"],
         "sensitivity table": v["sensitivity"]["table"],
+        "RQ2 funnel": v["stance"]["funnel"],
     }
     reports = {name: scoped(path, scope) for name, path in reports.items()}
     missing = [
@@ -131,6 +134,13 @@ def main() -> int:
     written += save_figure(
         lambda path: plot_robustness(load["sensitivity table"], top_drops, path),
         names["robustness"],
+        figures,
+    )
+    funnel = load["RQ2 funnel"]
+    total = funnel[funnel["doc_id"] == TOTAL].iloc[0]
+    written += save_figure(
+        lambda path: plot_funnel(total, int((funnel["doc_id"] != TOTAL).sum()), scope, path),
+        names["funnel"],
         figures,
     )
     # The robustness table holds both versions, labelled.

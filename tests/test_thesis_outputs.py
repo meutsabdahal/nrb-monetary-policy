@@ -13,6 +13,7 @@ import yaml
 
 from nrbnlp import agreement as agreement_module
 from nrbnlp import plotstyle as ps
+from nrbnlp.funnel import STAGES, with_total
 from nrbnlp.h1 import associations, direction_means, registry_facts
 from nrbnlp.h2 import comparisons
 from nrbnlp.registry import write_registry
@@ -267,6 +268,9 @@ def make_project(root: Path, confirmed: bool = True, with_mt: bool = False) -> P
     pd.DataFrame(correlations).to_csv(root / "reports" / "agreement.csv", index=False)
     pd.concat(docs).to_csv(root / "reports" / "agreement_documents.csv", index=False)
     sensitivity_table(lexicon, facts).to_csv(root / "reports" / "sensitivity.csv", index=False)
+    counts = [[400, 120, 80, 30, 3, 2]] * len(stance)
+    funnel = pd.DataFrame(counts, columns=list(STAGES)).assign(doc_id=list(stance["doc_id"]))
+    with_total(funnel).to_csv(root / "reports" / "rq2_funnel.csv", index=False)
     if with_mt:
         pd.DataFrame([{"measure": "net_stance", "n": 6, "mean_abs_diff": 0.1}]).to_csv(
             root / "reports" / "mt_check.csv", index=False
@@ -278,6 +282,7 @@ def make_project(root: Path, confirmed: bool = True, with_mt: bool = False) -> P
             "lexicon": "lexicon.yaml",
             "scores": "processed/stance_scores.csv",
             "oos_report": "reports/stance_oos.csv",
+            "funnel": "reports/rq2_funnel.csv",
             **SETTINGS,
         },  # fmt: skip
         "h1": {
@@ -302,6 +307,7 @@ def make_project(root: Path, confirmed: bool = True, with_mt: bool = False) -> P
                 "agreement": "fig_agreement",
                 "robustness": "fig_robustness",
                 "h1_scatter": "fig_h1_scatter",
+                "funnel": "fig_funnel",
             },  # fmt: skip
             "tables": {
                 k: f"table_{k}"
@@ -335,7 +341,7 @@ def test_script_builds_every_figure_and_table(tmp_path, monkeypatch, capsys):
     figures = tmp_path / "reports" / "figures"
     # One figure each, every stance figure holding both versions.
     stems = ["fig_stance", "fig_h1_scatter", "fig_uncertainty", "fig_agreement",
-             "fig_robustness"]  # fmt: skip
+             "fig_robustness", "fig_funnel"]  # fmt: skip
     for stem in stems:
         assert (figures / f"{stem}.png").read_bytes()[:8] == PNG
     assert sorted(p.name for p in figures.iterdir()) == sorted(f"{s}.png" for s in stems)
@@ -376,7 +382,9 @@ def test_script_adds_the_translation_check_when_it_has_run(tmp_path, monkeypatch
     assert (tmp_path / "reports" / "tables" / "table_mt_check.tex").is_file()
 
 
-@pytest.mark.parametrize("missing", ["reports/h2_effects.csv", "reports/sensitivity.csv"])
+@pytest.mark.parametrize(
+    "missing", ["reports/h2_effects.csv", "reports/sensitivity.csv", "reports/rq2_funnel.csv"]
+)
 def test_script_writes_nothing_without_every_input(tmp_path, monkeypatch, capsys, missing):
     config = make_project(tmp_path)
     (tmp_path / missing).unlink()

@@ -214,6 +214,10 @@ stance:
   # Stance scores of every segmented document, each with the lexicon's sha256. Held-out
   # scores made with a different lexicon are never replaced (G3).
   scores: data/processed/stance_scores.csv
+  # RQ2 funnel (scripts/09c_rq2_funnel.py): per statement and in total, the segments at
+  # each stage from all segments to those with a scored hit, from the saved segments and
+  # the frozen lexicon. Counts only; it writes no score.
+  funnel: reports/rq2_funnel.csv
   # Each measure against policy_rate: the lexicon_dev fit and lexicon_test residuals,
   # all documents together and leave-one-out, by rate_type. Every p-value is diagnostic.
   oos_report: reports/stance_oos.csv
@@ -272,6 +276,7 @@ thesis:
     agreement: fig_agreement
     robustness: fig_robustness
     h1_scatter: fig_h1_scatter
+    funnel: fig_rq2_funnel
   tables:
     corpus: table_corpus
     stance_oos: table_stance_oos
