@@ -36,7 +36,7 @@
 
 ## The clone
 
-- **Clone:** `git clone --branch rewrite/english-primary` of this repository, into the scratchpad (`clean/`).
+- **Clone:** `git clone --branch rewrite/english-primary` (the branch is `main` since the 2026-10-21 cutover; `2026-10-21_branch-cutover.md`) of this repository, into the scratchpad (`clean/`).
 - **Copied in:** only the local inputs that git does not hold:
   - the 17 English and 17 Nepali PDFs (`data/raw/en/`, `data/raw/ne/`);
   - the Loughran-McDonald CSV.
